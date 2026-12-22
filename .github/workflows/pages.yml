@@ -1,0 +1,61 @@
+name: Deploy GitHub Pages preview
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Build static preview for GitHub Pages subpath
+        env:
+          SITE_URL: https://mbbcp.github.io/texas-tabc-leads
+        run: |
+          npm run build:local
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const base = "/texas-tabc-leads";
+            function walk(dir) {
+              for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, ent.name);
+                if (ent.isDirectory()) walk(full);
+                else if (/\.(html|js)$/.test(ent.name)) {
+                  let s = fs.readFileSync(full, "utf8");
+                  s = s.replace(/(href|src)="\/(?!\/)/g, `$1="${base}/`);
+                  s = s.replace(/fetch\("\/(?!\/)/g, `fetch("${base}/`);
+                  fs.writeFileSync(full, s);
+                }
+              }
+            }
+            walk("dist");
+          '
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
