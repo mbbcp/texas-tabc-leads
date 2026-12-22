@@ -1,0 +1,23 @@
+{
+  "name": "texas-tabc-leads",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LoneStarPour Leads - Texas pending liquor license application leads (static site + protected delivery)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sync": "node scripts/sync-tabc.mjs",
+    "build": "node scripts/sync-tabc.mjs && node scripts/build.mjs",
+    "build:local": "node scripts/build.mjs",
+    "export:paid": "node scripts/export-paid-csv.mjs",
+    "deliver": "node scripts/deliver-subscribers.mjs",
+    "check": "node scripts/check-dist.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "typescript": "^7.1.2"
+  }
+}
