@@ -15,7 +15,7 @@ const cfg = JSON.parse(await readFile(path.join(root, "site", "config.json"), "u
 const SITE = (process.env.SITE_URL || cfg.siteUrl).replace(/\/$/, "");
 const BRAND = cfg.brand || "Liquor Permit Leads";
 const TARGET_DOMAIN = cfg.targetDomain || "liquorpermitleads.com";
-const PRICE_STATE = cfg.priceStatewide || 99;
+const PRICE_STATE = cfg.priceState || 99;
 const PRICE_NATIONAL = cfg.priceNational || 199;
 const summaryPath = path.join(root, "site", "data", "states-summary.json");
 if (!existsSync(summaryPath)) {
@@ -49,7 +49,7 @@ const metroPath = (st, m) => "/states/" + st.slug + "/" + m.slug + "/";
 const ALL_METROS = STATES.flatMap((st) => st.metros.map((m) => ({ st, m })));
 
 function checkout(plan, ref) {
-  const base = plan === "national" ? cfg.stripeNationalLink : cfg.stripeStateLink || cfg.stripeStatewideLink;
+  const base = plan === "national" ? cfg.stripeNationalLink : cfg.stripeStateLink;
   if (!base) return "/pricing/#checkout-setup";
   const r = plan === "national" ? "national" : ref || "state";
   return base + (base.includes("?") ? "&" : "?") + "client_reference_id=" + encodeURIComponent(r);
@@ -373,7 +373,7 @@ function pricingPage() {
     ["Can I switch plans later?", "Yes. Reply to any delivery email to switch states or move between Single State and National, or to cancel anytime."],
     ["Which states does National include?", "National ($" + PRICE_NATIONAL + "/mo) includes 10 live states today: CA, NY, VA, TX, PA, CT, IN, WA, CO, and MO, with more states on the way. Subscribe directly through secure Stripe checkout."],
   ];
-  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Pricing", "/pricing/"]]) + "<h1>Pricing</h1><p class=\"lead\">Two plans: Single State ($" + PRICE_STATE + "/mo) for any one of the 10 live states, or National ($" + PRICE_NATIONAL + "/mo) for all 10.</p></div></section>\n<section><div class=\"wrap\">" + pricingCards() + '<p class="muted" id="checkout-setup">Checkout links are Stripe test-mode links until launch.</p></div></section>\n' + csvColumnsSection() + '<section class="alt"><div class="wrap"><h2>Pricing FAQ</h2>' + faqHtml(faqs) + "</div></section>";
+  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Pricing", "/pricing/"]]) + "<h1>Pricing</h1><p class=\"lead\">Two plans: Single State ($" + PRICE_STATE + "/mo) for any one of the 10 live states, or National ($" + PRICE_NATIONAL + "/mo) for all 10.</p></div></section>\n<section><div class=\"wrap\">" + pricingCards() + '<p class="muted">Secure Stripe checkout · card or ACH · cancel anytime.</p></div></section>\n' + csvColumnsSection() + '<section class="alt"><div class="wrap"><h2>Pricing FAQ</h2>' + faqHtml(faqs) + "</div></section>";
   return layout({ path: "/pricing/", title: "Pricing – Single State & National Liquor License Leads | " + BRAND, description: "Single State $" + PRICE_STATE + "/mo for any one of 10 live states, or National $" + PRICE_NATIONAL + "/mo for all 10. Daily liquor license application lead files.", body,
     schemas: [breadcrumb([["Home", "/"], ["Pricing", "/pricing/"]]), faqSchema(faqs), productSchema("/pricing/")] });
 }
