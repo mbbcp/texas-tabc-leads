@@ -67,8 +67,8 @@ export function normalizeMetro(input: string | null | undefined): string | null 
   const s = input.toLowerCase();
   if (s.includes("statewide") || s.includes("all texas")) return "statewide";
   if (s.includes("houston") || s.includes("harris")) return "houston";
-  if (s.includes("fort worth") || s.includes("fort-worth") || s.includes("tarrant")) return "fort-worth";
-  if (s.includes("san antonio") || s.includes("san-antonio") || s.includes("bexar")) return "san-antonio";
+  if (s.includes("fort worth") || s.includes("fort-worth") || s.includes("fortworth") || s.includes("tarrant")) return "fort-worth";
+  if (s.includes("san antonio") || s.includes("san-antonio") || s.includes("sanantonio") || s.includes("bexar")) return "san-antonio";
   if (s.includes("austin") || s.includes("travis")) return "austin";
   if (s.includes("dallas")) return "dallas";
   return null;
