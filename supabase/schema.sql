@@ -1,4 +1,4 @@
--- LoneStarPour Leads: subscriber + delivery tables.
+-- Liquor Permit Leads: subscriber + delivery tables.
 -- Run in Supabase: SQL Editor -> New query -> paste -> Run.
 -- RLS is enabled with NO policies, so only the service role key (used server-side
 -- by the Stripe webhook and the daily GitHub Action) can read or write these tables.

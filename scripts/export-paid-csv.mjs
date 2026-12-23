@@ -17,7 +17,7 @@ const getArg = (name) => {
 };
 const metro = getArg("--metro") || "statewide";
 const stamp = new Date().toISOString().slice(0, 10);
-const out = getArg("--out") || path.join(root, "private", `lonestarpour-${metro}-${stamp}.csv`);
+const out = getArg("--out") || path.join(root, "private", `liquor-permit-leads-${metro}-${stamp}.csv`);
 
 if (path.resolve(out).startsWith(path.join(root, "dist"))) {
   throw new Error("Refusing to write the paid CSV into dist/.");
@@ -31,7 +31,7 @@ console.log(`Wrote ${count} rows for ${metro} -> ${out}`);
 if (args.includes("--all")) {
   for (const m of METROS) {
     const r = toPaidCsv(rows, { county: m.slug });
-    const p = path.join(root, "private", `lonestarpour-${m.slug}-${stamp}.csv`);
+    const p = path.join(root, "private", `liquor-permit-leads-${m.slug}-${stamp}.csv`);
     await writeFile(p, r.csv);
     console.log(`Wrote ${r.count} rows for ${m.slug} -> ${p}`);
   }

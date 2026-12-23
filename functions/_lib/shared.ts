@@ -29,7 +29,7 @@ export const METRO_LABELS: Record<string, string> = {
   austin: "Austin (Travis County)",
   "san-antonio": "San Antonio (Bexar County)",
   "fort-worth": "Fort Worth (Tarrant County)",
-  statewide: "Texas Statewide",
+  statewide: "Texas",
 };
 
 const LICENSE_TYPES: Record<string, string> = {
@@ -181,7 +181,7 @@ export async function sendCsvEmail(env: Env, opts: { to: string; metro: string; 
       to: [opts.to],
       subject,
       html,
-      attachments: [{ filename: `liquor-permit-leads-${opts.metro}-${today}.csv`, content: toBase64(opts.csv) }],
+      attachments: [{ filename: `liquor-permit-leads-${opts.metro === "statewide" ? "tx" : opts.metro}-${today}.csv`, content: toBase64(opts.csv) }],
     }),
   });
   const body = await res.json().catch(() => ({} as any));

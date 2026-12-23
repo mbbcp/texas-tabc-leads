@@ -45,7 +45,7 @@ for (const f of files) {
   if (t) { if (titles.has(t)) errors.push("duplicate title: " + t); titles.set(t, rel); }
   if (d) { if (descs.has(d)) errors.push("duplicate description in " + rel); descs.set(d, rel); }
   if (!/property="og:title"/.test(html)) errors.push(rel + ": missing OpenGraph");
-  if (/LoneStarPour/.test(html) && !/Formerly LoneStarPour|formerly LoneStarPour|alternateName/.test(html)) errors.push(rel + ": stale LoneStarPour branding");
+  if (/lonestar|lone star pour/i.test(html)) errors.push(rel + ": legacy LoneStarPour branding");
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try { JSON.parse(m[1]); } catch (e) { errors.push(rel + ": invalid JSON-LD " + e.message); }
   }

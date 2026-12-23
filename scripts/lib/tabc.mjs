@@ -59,7 +59,7 @@ export async function fetchJson(url, tries = 4) {
   let lastErr;
   for (let i = 0; i < tries; i++) {
     try {
-      const res = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "LoneStarPourLeads/1.0 (+data sync)" } });
+      const res = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "LiquorPermitLeads/1.0 (+data sync)" } });
       if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
       return await res.json();
     } catch (e) {
@@ -186,7 +186,7 @@ export function buildPublicSummary(rows, sourceUpdatedAt, now = new Date()) {
 
   const sorted = newestFirst(rows);
   return {
-    brand: "LoneStarPour Leads",
+    brand: "Liquor Permit Leads",
     source: {
       name: "Texas Alcoholic Beverage Commission – Pending Original New Primary and Subordinate License Application(s)",
       datasetId: "mxm5-tdpj",

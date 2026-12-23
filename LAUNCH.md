@@ -1,12 +1,12 @@
-# LoneStarPour Leads: launch checklist
+# Liquor Permit Leads: launch checklist
 
 The site, data sync, and delivery code are built and pushed. Four setup steps take it live and able to accept payments. No secret values are stored in this repo.
 
 ## 1. Stripe: connect your bank and create the 2 Payment Links
 1. In the [Stripe Dashboard](https://dashboard.stripe.com), finish account activation and add your bank account under **Settings -> Bank accounts and scheduling** (this is where payouts go).
 2. Turn on **ACH Direct Debit** under **Settings -> Payment methods**.
-3. Create product **LoneStarPour Leads: Single Metro**, price **$49.00 USD, recurring monthly**. Then go to **Payment Links -> New**, choose that product, and set it to collect the customer email. Under **Custom fields**, add a **Dropdown** labeled "Which metro?" with these options: Houston (Harris County), Dallas County, Austin (Travis County), San Antonio (Bexar County), Fort Worth (Tarrant County). Under payment methods, make sure **Card** and **ACH Direct Debit** are enabled. Create the link and copy its URL (`https://buy.stripe.com/...`).
-4. Create product **LoneStarPour Leads: Texas Statewide**, price **$99.00 USD, recurring monthly**. Create a Payment Link for it with Card and ACH Direct Debit enabled, and copy its URL.
+3. Create product **Liquor Permit Leads: Single Metro**, price **$49.00 USD, recurring monthly**. Then go to **Payment Links -> New**, choose that product, and set it to collect the customer email. Under **Custom fields**, add a **Dropdown** labeled "Which metro?" with these options: Houston (Harris County), Dallas County, Austin (Travis County), San Antonio (Bexar County), Fort Worth (Tarrant County). Under payment methods, make sure **Card** and **ACH Direct Debit** are enabled. Create the link and copy its URL (`https://buy.stripe.com/...`).
+4. Create product **Liquor Permit Leads — Single State**, price **$99.00 USD, recurring monthly**. Create a Payment Link for it with Card and ACH Direct Debit enabled, and copy its URL.
 5. Paste the two URLs into `site/config.json` as `stripeMetroLink` and `stripeStatewideLink`, then commit and push. The Subscribe buttons will switch from the "checkout being connected" notice to Stripe checkout. Metro page buttons add `?client_reference_id=<metro>` automatically so the delivery system knows which metro was bought.
 
 ## 2. Supabase: create the subscriber tables
@@ -17,7 +17,7 @@ The site, data sync, and delivery code are built and pushed. Four setup steps ta
 ## 3. Resend: set up email delivery
 1. Create a free account at [resend.com](https://resend.com) and add and verify a sending domain (for example your site's domain) under **Domains**.
 2. Create an API key.
-3. Pick the From address, for example `LoneStarPour Leads <leads@yourdomain.com>`.
+3. Pick the From address, for example `Liquor Permit Leads <leads@yourdomain.com>`.
 
 ## 4. Cloudflare Pages: deploy the site and add the secrets
 1. In the [Cloudflare dashboard](https://dash.cloudflare.com), go to **Workers & Pages -> Create -> Pages -> Connect to Git**, authorize GitHub, and pick `mbbcp/texas-tabc-leads`.

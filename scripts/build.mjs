@@ -61,7 +61,6 @@ const org = {
   "@type": "Organization",
   "@id": SITE + "/#org",
   name: BRAND,
-  alternateName: ["LoneStarPour Leads"],
   url: SITE + "/",
   logo: SITE + "/og-image.svg",
   description: "Daily lead lists of pending liquor license and permit applications (and newly issued licenses where states publish those instead) from official state alcohol agencies in 10 states.",
@@ -86,7 +85,7 @@ schemas.map(jsonLd).join("\n") + '\n</head>\n<body>\n<a class="skip" href="#main
 '<nav class="main" aria-label="Main">\n' + navItems.map(([h, t]) => '<a href="' + h + '"' + (nav === h ? ' aria-current="page"' : "") + ">" + t + "</a>").join("\n") +
 '\n<a class="btn btn-primary" href="/pricing/">Subscribe</a>\n</nav>\n</div></header>\n<main id="main">\n' + body + "\n</main>\n" +
 '<footer class="site"><div class="wrap">\n<div class="foot-grid">\n' +
-"<div><h4>" + esc(BRAND) + "</h4><p>Daily lists of pending liquor license and permit applications for hospitality vendors: POS, distributors, insurance, commercial kitchen equipment, merchant services, signage, and more. Formerly LoneStarPour Leads.</p></div>\n" +
+"<div><h4>" + esc(BRAND) + "</h4><p>Daily lists of pending liquor license and permit applications for hospitality vendors: POS, distributors, insurance, commercial kitchen equipment, merchant services, signage, and more.</p></div>\n" +
 '<div><h4>States</h4><ul>\n' + STATES.map((st) => '<li><a href="' + statePath(st) + '">' + st.name + (isIssued(st) ? " (newly issued)" : "") + "</a></li>").join("\n") +
 '\n<li><a href="/states/">All states</a></li></ul></div>\n' +
 '<div><h4>Product</h4><ul><li><a href="/pricing/">Pricing</a></li><li><a href="/free-sample/">Get Free Sample List</a></li><li><a href="/methodology/">Data &amp; methodology</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></div>\n' +
@@ -217,7 +216,7 @@ const freshness = (st, d) => d.freshestDate ? "newest record dated " + fmtDate(d
 // ---------------- Home ----------------
 function homePage() {
   const faqs = [
-    ["What is " + BRAND + "?", BRAND + " (formerly LoneStarPour Leads) tracks pending liquor license and permit applications published by official state alcohol agencies and turns them into clean daily lead lists for hospitality vendors. Coverage today: Texas, California, New York, Virginia, Pennsylvania, Connecticut, Indiana, and Washington pending applications, plus newly issued licenses for Colorado and Missouri."],
+    ["What is " + BRAND + "?", BRAND + " tracks pending liquor license and permit applications published by official state alcohol agencies and turns them into clean daily lead lists for hospitality vendors. Coverage today: Texas, California, New York, Virginia, Pennsylvania, Connecticut, Indiana, and Washington pending applications, plus newly issued licenses for Colorado and Missouri."],
     ["Why are Colorado and Missouri labeled newly issued?", "Colorado and Missouri do not publish pending new-application lists. Their official feeds list recently approved or newly issued licenses, so we label them newly issued everywhere and never present them as pending applications."],
     ["Why pay for cleaned daily feeds instead of using the raw state portals?", "Raw state portals mix permit codes, add-on certificates, renewals, transfers, tobacco, and event permits, use different formats (Socrata JSON, ZIP/CSV, XLSX, HTML reports), and have no daily 'what's new' view or email delivery. We normalize all 10 states into one format, filter to the relevant records, deduplicate, and deliver a fresh CSV every morning."],
     ["Who buys liquor permit leads?", "POS and payments reps, beverage distributors, commercial insurance brokers, hood and kitchen equipment dealers, signage companies, merchant services providers, and other vendors who want to reach bars, restaurants, and stores before or just after they open."],
@@ -443,7 +442,7 @@ const today = DATA.generatedAt.slice(0, 10);
 await write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + pages.map((p) => "  <url><loc>" + SITE + p.path + "</loc><lastmod>" + today + "</lastmod></url>").join("\n") + "\n</urlset>\n");
 await write("robots.txt", "User-agent: *\nAllow: /\nDisallow: /api/\n\n# AI search crawlers are welcome to index public pages\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: " + SITE + "/sitemap.xml\n");
 
-const llms = "# " + BRAND + " (" + TARGET_DOMAIN + ")\n\n> " + BRAND + " (formerly LoneStarPour Leads) publishes daily lead lists of pending liquor license and permit applications from official state alcohol agencies, for POS, insurance, distributor, kitchen equipment, and other hospitality vendors. Current site: " + SITE + "/\n\n" +
+const llms = "# " + BRAND + " (" + TARGET_DOMAIN + ")\n\n> " + BRAND + " publishes daily lead lists of pending liquor license and permit applications from official state alcohol agencies, for POS, insurance, distributor, kitchen equipment, and other hospitality vendors. Current site: " + SITE + "/\n\n" +
   "Live counts as of " + genDate + ": " + fmt(N.pendingTotal) + " pending applications across " + N.pendingStates + " states; " + fmt(N.newlyIssuedTotal) + " newly issued licenses in Colorado and Missouri (newly issued, NOT pending). Total " + fmt(N.allTotal) + " records.\n\n" +
   "## States and official agencies\n\n" + STATES.map((st) => { const d = stateData(st); return "- [" + st.name + "](" + SITE + statePath(st) + "): " + st.agency + " (" + st.acronym + "), " + (isIssued(st) ? "newly issued licenses" : "pending applications") + ", " + fmt(d.count) + " records, compiled from official " + st.acronym + " filings"; }).join("\n") +
   "\n\n## Metro and county pages\n\n" + ALL_METROS.map(({ st, m }) => "- [" + m.label + ", " + st.name + "](" + SITE + metroPath(st, m) + "): " + fmt(metroData(st, m).count) + " " + nounFor(st)).join("\n") +
