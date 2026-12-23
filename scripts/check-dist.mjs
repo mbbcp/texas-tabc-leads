@@ -12,7 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 const required = ["index.html", "states/index.html", "free-sample/index.html", "pricing/index.html", "methodology/index.html",
   "houston/index.html", "dallas/index.html", "austin/index.html", "san-antonio/index.html", "fort-worth/index.html", "texas-statewide/index.html",
-  "sitemap.xml", "robots.txt", "llms.txt", "data/public-summary.json", "data/states-summary.json", "styles.css", "preview.js", "lead-form.js", "_redirects"];
+  "sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt", "how-to-find-new-restaurants-before-they-open/index.html", "for-pos-sales/index.html", "for-commercial-insurance/index.html", "for-liquor-distributors/index.html", "data/public-summary.json", "data/states-summary.json", "styles.css", "preview.js", "lead-form.js", "_redirects"];
 const statePages = STATES.map((s) => "states/" + s.slug + "/index.html");
 const metroPages = STATES.flatMap((s) => s.metros.map((m) => "states/" + s.slug + "/" + m.slug + "/index.html"));
 required.push(...statePages, ...metroPages);
@@ -143,6 +143,31 @@ for (const f of files) {
   for (const a of txt.matchAll(/<a\s[^>]*href="(https?:\/\/[^"]+)"/g)) {
     if (!/^https:\/\/(texas-tabc-leads\.pages\.dev|buy\.stripe\.com|liquorpermitleads\.com)/.test(a[1])) errors.push(path.relative(dist, f) + ": unexpected outbound link " + a[1]);
   }
+}
+
+// SEO / AI-search launch checks: guide pages in sitemap + linked from home, robots allows named crawlers, IndexNow key file
+const guidePages = ["how-to-find-new-restaurants-before-they-open", "for-pos-sales", "for-commercial-insurance", "for-liquor-distributors"];
+const home = await readFile(path.join(dist, "index.html"), "utf8").catch(() => "");
+for (const g of guidePages) {
+  if (!smPaths.has("/" + g + "/")) errors.push("sitemap missing /" + g + "/");
+  if (!home.includes('href="/' + g + '/"')) errors.push("homepage does not link /" + g + "/");
+  const html = await readFile(path.join(dist, g, "index.html"), "utf8").catch(() => "");
+  if (!/"@type":"(Article|WebPage)"/.test(html)) errors.push(g + ": missing Article/WebPage schema");
+  if (!html.includes('href="/free-sample/"') || !html.includes('href="/pricing/"')) errors.push(g + ": missing free-sample/pricing CTA");
+}
+const robots = await readFile(path.join(dist, "robots.txt"), "utf8").catch(() => "");
+for (const bot of ["Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ChatGPT-User", "ClaudeBot", "PerplexityBot", "Google-Extended"]) {
+  if (!new RegExp("^User-agent: " + bot + "$", "m").test(robots)) errors.push("robots.txt missing " + bot);
+}
+if (!robots.includes("Sitemap: https://liquorpermitleads.com/sitemap.xml")) errors.push("robots.txt missing Sitemap line");
+try {
+  const key = (await readFile(path.join(root, "site", "indexnow-key.txt"), "utf8")).trim();
+  const kf = (await readFile(path.join(dist, key + ".txt"), "utf8")).trim();
+  if (kf !== key) errors.push("IndexNow key file content mismatch");
+} catch { errors.push("IndexNow key file missing"); }
+for (const f of ["llms.txt", "llms-full.txt"]) {
+  const t = await readFile(path.join(dist, f), "utf8").catch(() => "");
+  for (const need of ["google_search_url", "google_maps_url", "entity_lookup_url", "$99", "$199", "TX", "MO"]) if (!t.includes(need)) errors.push(f + " missing " + need);
 }
 
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
