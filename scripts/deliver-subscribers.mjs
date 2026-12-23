@@ -1,10 +1,16 @@
 #!/usr/bin/env node
 // PRIVATE server-side delivery (GitHub Actions only).
-// Emails every active subscriber the latest full CSV for their plan/metro via Resend,
+// Emails every active subscriber the latest full CSV for their plan via Resend,
 // and logs each delivery to Supabase. Skips cleanly if secrets are not configured.
+//
+// Two-plan model:
+//   plan 'national' (or state_code 'ALL')  -> one CSV with all 10 live states
+//   plan 'state'                          -> CSV for the subscriber's state_code
+// Legacy rows: 'statewide' -> Texas statewide; 'metro' -> Texas metro (legacy filter).
 //
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, DELIVERY_FROM_EMAIL
 import { fetchPendingApplications, toPaidCsv, METROS } from "./lib/tabc.mjs";
+import { buildSubscriberCsv, coverageLabel, isLiveState } from "./lib/subscriber-csv.mjs";
 
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY } = process.env;
 const FROM = process.env.DELIVERY_FROM_EMAIL || "Liquor Permit Leads <leads@example.com>";
@@ -26,33 +32,71 @@ const sb = (path, init = {}) =>
     },
   });
 
-const LABELS = Object.fromEntries(METROS.map((m) => [m.slug, m.label]));
-LABELS.statewide = "Texas Statewide";
+const LEGACY_METRO_LABELS = Object.fromEntries(METROS.map((m) => [m.slug, m.label]));
 
-const res = await sb("subscribers?status=eq.active&select=id,email,plan,metro,welcome_sent_at");
-if (!res.ok) throw new Error(`Supabase read failed HTTP ${res.status}: ${await res.text()}`);
-const subs = await res.json();
+/** Decide what a subscriber receives. */
+export function coverageFor(s) {
+  const plan = String(s.plan || "").toLowerCase();
+  const code = String(s.state_code || "").toUpperCase();
+  if (plan === "national" || code === "ALL") return { kind: "multi", coverage: "ALL", plan: "national" };
+  if (plan === "state") return { kind: "multi", coverage: isLiveState(code) ? code : "TX", plan: "state" };
+  if (plan === "metro" && s.metro && s.metro !== "statewide") return { kind: "legacy-metro", coverage: s.metro, plan: "metro" };
+  return { kind: "multi", coverage: "TX", plan: "statewide" };
+}
+
+async function readSubscribers() {
+  let res = await sb("subscribers?status=eq.active&select=id,email,plan,metro,state_code,welcome_sent_at");
+  if (!res.ok) {
+    // Before the state_code migration, fall back to the legacy columns.
+    res = await sb("subscribers?status=eq.active&select=id,email,plan,metro,welcome_sent_at");
+  }
+  if (!res.ok) throw new Error(`Supabase read failed HTTP ${res.status}: ${await res.text()}`);
+  return res.json();
+}
+
+const subs = await readSubscribers();
 console.log(`Active subscribers: ${subs.length}`);
 if (!subs.length) process.exit(0);
 
-const rows = await fetchPendingApplications();
 const cache = new Map();
-const csvFor = (metro) => {
-  if (!cache.has(metro)) cache.set(metro, toPaidCsv(rows, { county: metro }));
-  return cache.get(metro);
-};
+async function csvFor(cov) {
+  const key = cov.kind + ":" + cov.coverage;
+  if (!cache.has(key)) {
+    if (cov.kind === "legacy-metro") {
+      const rows = await fetchPendingApplications();
+      cache.set(key, toPaidCsv(rows, { county: cov.coverage }));
+    } else {
+      cache.set(key, await buildSubscriberCsv(cov.coverage));
+    }
+  }
+  return cache.get(key);
+}
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let sent = 0, failed = 0;
 const today = new Date().toISOString().slice(0, 10);
 
 for (const s of subs) {
-  const metro = s.plan === "statewide" ? "statewide" : s.metro || "statewide";
-  const { csv, count } = csvFor(metro);
-  const label = LABELS[metro] || metro;
+  const cov = coverageFor(s);
+  const label = cov.kind === "legacy-metro"
+    ? (LEGACY_METRO_LABELS[cov.coverage] || cov.coverage) + ", Texas"
+    : cov.coverage === "ALL" ? "all 10 live states (National)" : coverageLabel(cov.coverage);
+  const fileTag = cov.kind === "legacy-metro" ? "tx-" + cov.coverage : cov.coverage === "ALL" ? "national" : cov.coverage.toLowerCase();
+  let csv, count;
+  try {
+    ({ csv, count } = await csvFor(cov));
+  } catch (e) {
+    failed++;
+    console.error(`Skipping subscriber ${s.id}: ${e.message}`);
+    if (!DRY) await sb("deliveries", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ subscriber_id: s.id, email: s.email, kind: "daily", metro: fileTag, status: "failed", error: String(e.message || e).slice(0, 500) }) });
+    continue;
+  }
   const welcome = !s.welcome_sent_at;
-  if (DRY) { console.log(`[dry-run] ${s.email} -> ${metro} (${count} rows)`); continue; }
-  let log = { subscriber_id: s.id, email: s.email, kind: welcome ? "welcome" : "daily", metro, row_count: count };
+  if (DRY) { console.log(`[dry-run] ${s.email} plan=${s.plan} state_code=${s.state_code ?? "-"} -> ${fileTag} (${count} rows)`); continue; }
+  let log = { subscriber_id: s.id, email: s.email, kind: welcome ? "welcome" : "daily", metro: fileTag, row_count: count };
+  const scope = cov.coverage === "ALL" && cov.kind === "multi"
+    ? "pending liquor license applications (and newly issued licenses for Colorado and Missouri) across all 10 live states"
+    : "liquor license records for " + esc(label);
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -61,10 +105,10 @@ for (const s of subs) {
         from: FROM,
         to: [s.email],
         subject: welcome
-          ? `Welcome to Liquor Permit Leads: your ${label} pending liquor license leads`
-          : `Liquor Permit Leads daily update: ${label} pending liquor license leads (${today})`,
-        html: `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><p>${welcome ? "Thanks for subscribing to Liquor Permit Leads. " : ""}Attached is the latest list of pending Texas Alcoholic Beverage Commission (TABC) applications for ${esc(label)}.</p><p><strong>${count}</strong> pending applications are included, newest filings first.</p><p>You'll receive a refreshed file every day while your subscription is active. To change coverage or cancel, just reply to this email.</p><p>— Liquor Permit Leads</p></div>`,
-        attachments: [{ filename: `liquor-permit-leads-${metro}-${today}.csv`, content: Buffer.from(csv, "utf8").toString("base64") }],
+          ? `Welcome to Liquor Permit Leads: your ${label} liquor license leads`
+          : `Liquor Permit Leads daily update: ${label} liquor license leads (${today})`,
+        html: `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><p>${welcome ? "Thanks for subscribing to Liquor Permit Leads. " : ""}Attached is the latest list of ${scope}, cleaned into one consistent format and sorted newest first.</p><p><strong>${count}</strong> records are included.</p><p>You'll receive a refreshed file every day while your subscription is active. To change coverage or cancel, just reply to this email.</p><p>— Liquor Permit Leads</p></div>`,
+        attachments: [{ filename: `liquor-permit-leads-${fileTag}-${today}.csv`, content: Buffer.from(csv, "utf8").toString("base64") }],
       }),
     });
     const body = await r.json().catch(() => ({}));
@@ -81,4 +125,3 @@ for (const s of subs) {
 }
 console.log(`Deliveries sent: ${sent}, failed: ${failed}`);
 if (failed && !sent) process.exit(1);
-

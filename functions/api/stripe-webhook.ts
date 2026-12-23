@@ -5,6 +5,7 @@
 import {
   Env, verifyStripeSignature, stripeGet, normalizeMetro, sbUpsertSubscriber, sbUpdateBySubscription,
   sbUpdateByCustomer, sbLogDelivery, fetchPendingApplications, toPaidCsv, sendCsvEmail, mapStripeStatus,
+  normalizeStateCode, sendWelcomeConfirmation, NATIONAL_PRICE_ID,
 } from "../_lib/shared";
 
 const json = (body: unknown, status = 200) =>
@@ -73,31 +74,51 @@ async function handleCheckout(env: Env, session: any) {
   const subscriptionId: string | null = typeof session.subscription === "string" ? session.subscription : session.subscription?.id || null;
   const customerId: string | null = typeof session.customer === "string" ? session.customer : session.customer?.id || null;
 
-  // Determine plan and metro.
-  let plan: string | null = session.metadata?.plan || null;
-  let metro: string | null = normalizeMetro(session.metadata?.metro) || normalizeMetro(session.client_reference_id);
-  for (const f of session.custom_fields || []) {
-    const v = f?.dropdown?.value || f?.text?.value;
-    const label = (f?.label?.custom || f?.key || "").toLowerCase();
-    if (v && (label.includes("metro") || label.includes("coverage") || f.type === "dropdown")) {
-      metro = metro || normalizeMetro(String(v).replace(/_/g, " "));
+  // Determine plan and state (two-plan model: Single State = 'state', National = 'national').
+  const fields: any[] = Array.isArray(session.custom_fields) ? session.custom_fields : [];
+  const fieldValue = (f: any) => f?.dropdown?.value || f?.text?.value || null;
+  const ref = String(session.client_reference_id || "");
+
+  const planHint: string | null = session.metadata?.plan || null;
+  let pricePlan: string | null = null;
+  let amount: number | null = null;
+  const priceIds: string[] = [];
+  if (env.STRIPE_SECRET_KEY && session.id) {
+    try {
+      const items = await stripeGet(env, `checkout/sessions/${session.id}/line_items?limit=5`);
+      for (const li of items.data || []) {
+        const price = li.price || {};
+        if (price.id) priceIds.push(price.id);
+        if (!pricePlan && price.metadata?.plan) pricePlan = price.metadata.plan;
+        if (amount === null && typeof price.unit_amount === "number") amount = price.unit_amount;
+        if (!pricePlan && li.description && /national/i.test(li.description)) pricePlan = "national";
+      }
+    } catch (err: any) {
+      console.error("Could not read checkout line items", err?.message || err);
     }
   }
-  if (!plan && env.STRIPE_SECRET_KEY && session.id) {
-    const items = await stripeGet(env, `checkout/sessions/${session.id}/line_items?limit=5`);
-    for (const li of items.data || []) {
-      const price = li.price || {};
-      if (price.metadata?.plan) plan = price.metadata.plan;
-      if (!metro && price.metadata?.metro) metro = normalizeMetro(price.metadata.metro);
-      if (!plan && typeof price.unit_amount === "number") plan = price.unit_amount >= 9900 ? "statewide" : "metro";
-      if (!plan && li.description) plan = /statewide/i.test(li.description) ? "statewide" : null;
+
+  // State chosen in the required "Select your state" dropdown (custom field key "state").
+  let chosenState: string | null = null;
+  for (const f of fields) {
+    const key = String(f?.key || "").toLowerCase();
+    const label = String(f?.label?.custom || "").toLowerCase();
+    if (key === "state" || (label.includes("state") && !label.includes("metro"))) {
+      chosenState = chosenState || normalizeStateCode(fieldValue(f));
     }
   }
-  if (!plan) plan = metro === "statewide" ? "statewide" : metro ? "metro" : "statewide";
-  if (plan === "statewide") metro = "statewide";
-  // Metro plan bought without a metro choice (generic pricing link, no dropdown): deliver statewide until the buyer tells us their metro.
-  const metroMissing = plan === "metro" && (!metro || metro === "statewide");
-  if (!metro) metro = "statewide";
+  chosenState = chosenState || normalizeStateCode(session.metadata?.state_code) || normalizeStateCode(session.metadata?.state) || normalizeStateCode(ref);
+
+  const hint = String(planHint || pricePlan || "").toLowerCase();
+  let plan: "state" | "national";
+  if (hint === "national" || ref.toLowerCase() === "national" || priceIds.includes(NATIONAL_PRICE_ID) || amount === 19900) plan = "national";
+  else plan = "state"; // Single State, the legacy Texas statewide link, and legacy Single Metro checkouts
+
+  const stateCode = plan === "national" ? "ALL" : chosenState || "TX";
+  const metro = "statewide"; // legacy column; coverage is driven by plan + state_code
+  const notes = plan === "state" && !chosenState
+    ? (hint === "metro" ? "Legacy Single Metro checkout; delivered as Single State (TX)." : "Single State checkout without a detected state selection; defaulted to TX.")
+    : null;
 
   // ACH Direct Debit can complete checkout while payment is still processing.
   const paid = session.payment_status === "paid" || session.payment_status === "no_payment_required";
@@ -107,24 +128,34 @@ async function handleCheckout(env: Env, session: any) {
     email,
     plan,
     metro,
+    state_code: stateCode,
     stripe_customer_id: customerId,
     stripe_subscription_id: subscriptionId || `checkout_${session.id}`,
     stripe_checkout_session_id: session.id,
     status,
-    notes: metroMissing ? "Metro plan purchased without metro selection; delivering statewide until confirmed." : null,
+    notes,
   });
 
   if (!paid) return { subscriber: saved?.id, status, delivered: false };
   if (saved?.welcome_sent_at) return { subscriber: saved?.id, status, delivered: false, note: "welcome already sent" };
   if (!env.RESEND_API_KEY) return { subscriber: saved?.id, status, delivered: false, note: "RESEND_API_KEY not set" };
 
+  const coverage = plan === "national" ? "ALL" : stateCode;
   try {
-    const rows = await fetchPendingApplications();
-    const { csv, count } = toPaidCsv(rows, metro);
-    const resendId = await sendCsvEmail(env, { to: email, metro, csv, count, kind: "welcome" });
-    await sbUpdateBySubscription(env, subscriptionId || `checkout_${session.id}`, { welcome_sent_at: new Date().toISOString() });
-    await sbLogDelivery(env, { subscriber_id: saved?.id, email, kind: "welcome", metro, row_count: count, status: "sent", provider_id: resendId });
-    return { subscriber: saved?.id, status, delivered: true, rows: count };
+    if (coverage === "TX") {
+      // Texas: the live TABC feed is fetched here and the full CSV is emailed right away.
+      const rows = await fetchPendingApplications();
+      const { csv, count } = toPaidCsv(rows, metro);
+      const resendId = await sendCsvEmail(env, { to: email, metro, csv, count, kind: "welcome" });
+      await sbUpdateBySubscription(env, subscriptionId || `checkout_${session.id}`, { welcome_sent_at: new Date().toISOString() });
+      await sbLogDelivery(env, { subscriber_id: saved?.id, email, kind: "welcome", metro: "tx", row_count: count, status: "sent", provider_id: resendId });
+      return { subscriber: saved?.id, status, plan, state_code: stateCode, delivered: true, rows: count };
+    }
+    // Other states and National: the multi-state files are built by the daily delivery job,
+    // which sends the welcome CSV (welcome_sent_at stays empty until then). Send a confirmation now.
+    const resendId = await sendWelcomeConfirmation(env, email, plan, stateCode);
+    await sbLogDelivery(env, { subscriber_id: saved?.id, email, kind: "welcome", metro: coverage.toLowerCase(), status: "sent", provider_id: resendId });
+    return { subscriber: saved?.id, status, plan, state_code: stateCode, delivered: false, note: "confirmation sent; first CSV via daily delivery" };
   } catch (err: any) {
     await sbLogDelivery(env, { subscriber_id: saved?.id, email, kind: "welcome", metro, status: "failed", error: String(err?.message || err).slice(0, 500) });
     throw err;

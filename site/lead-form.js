@@ -5,7 +5,7 @@
   var plan=params.get('plan');
   var note=document.getElementById('plan-note');
   if(note&&plan==='national') note.innerHTML='Want all 10 states? <a href="/pricing/">Subscribe to National ($199/mo)</a> and check out directly. Or request a free sample below by choosing "All 10 states".';
-  if(note&&plan==='state') note.textContent='Requesting Single State coverage outside Texas: choose your state and we will follow up.';
+  if(note&&plan==='state') note.innerHTML='Want one state? <a href="/pricing/">Subscribe to Single State ($99/mo)</a> and choose any of the 10 live states at checkout. Or request a free sample below.';
   forms.forEach(function(form){
     var stateSel=form.querySelector('select[name=state]');
     var metroSel=form.querySelector('select[name=metro]');

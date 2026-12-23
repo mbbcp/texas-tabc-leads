@@ -8,9 +8,11 @@ create extension if not exists "pgcrypto";
 create table if not exists public.subscribers (
   id uuid primary key default gen_random_uuid(),
   email text not null,
-  plan text not null check (plan in ('metro', 'statewide')),
+  plan text not null check (plan in ('metro', 'statewide', 'state', 'national')), -- 'state' = Single State, 'national' = National; 'metro'/'statewide' are legacy
   metro text not null default 'statewide'
     check (metro in ('houston', 'dallas', 'austin', 'san-antonio', 'fort-worth', 'statewide')),
+  state_code text default 'TX'
+    check (state_code is null or state_code in ('CA', 'NY', 'VA', 'TX', 'PA', 'CT', 'IN', 'WA', 'CO', 'MO', 'ALL')),
   stripe_customer_id text,
   stripe_subscription_id text unique,
   stripe_checkout_session_id text,

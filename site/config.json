@@ -1,12 +1,12 @@
 {
   "brand": "Liquor Permit Leads",
   "siteUrl": "https://liquorpermitleads.com",
-  "priceMetro": 49,
   "priceStatewide": 99,
   "stripeMetroLink": "https://buy.stripe.com/test_6oUbJ0fmv1FSdogcopb7y01",
   "stripeStatewideLink": "https://buy.stripe.com/test_6oUfZgden5W89802NPb7y00",
   "targetDomain": "liquorpermitleads.com",
   "priceNational": 199,
   "previousBrand": "LoneStarPour Leads",
-  "stripeNationalLink": "https://buy.stripe.com/test_6oU7sKb6fdoA6ZSbklb7y02"
+  "stripeNationalLink": "https://buy.stripe.com/test_6oU7sKb6fdoA6ZSbklb7y02",
+  "stripeStateLink": "https://buy.stripe.com/test_00w00i0rB2JWdogdstb7y03"
 }

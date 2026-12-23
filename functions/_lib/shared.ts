@@ -276,3 +276,47 @@ export function mapStripeStatus(stripeStatus: string): string {
   return stripeStatus;
 }
 
+
+export const NATIONAL_PRICE_ID = "price_1UpgKBA2lx32y9p58jldMjHC";
+export const LIVE_STATE_CODES = ["CA", "NY", "VA", "TX", "PA", "CT", "IN", "WA", "CO", "MO"];
+const STATE_NAMES: Record<string, string> = {
+  CA: "California", NY: "New York", VA: "Virginia", TX: "Texas", PA: "Pennsylvania",
+  CT: "Connecticut", IN: "Indiana", WA: "Washington", CO: "Colorado", MO: "Missouri",
+};
+
+/** Map a checkout value such as "CA", "ca", "California" or "state_NY" to a live state code. */
+export function normalizeStateCode(input: unknown): string | null {
+  if (input == null) return null;
+  const raw = String(input).trim();
+  if (!raw) return null;
+  const up = raw.toUpperCase().replace(/^STATE[_-]/, "");
+  if (LIVE_STATE_CODES.includes(up)) return up;
+  const lower = raw.toLowerCase().replace(/[_-]+/g, " ");
+  for (const [code, name] of Object.entries(STATE_NAMES)) {
+    if (lower === name.toLowerCase() || lower.includes(name.toLowerCase())) return code;
+  }
+  return null;
+}
+
+/** Confirmation email for non-Texas Single State and National buyers; the first CSV follows from the daily delivery. */
+export async function sendWelcomeConfirmation(env: Env, to: string, plan: string, stateCode: string) {
+  const label = plan === "national" || stateCode === "ALL"
+    ? "all 10 live states (CA, NY, VA, TX, PA, CT, IN, WA, CO, MO)"
+    : `${STATE_NAMES[stateCode] || stateCode} (${stateCode})`;
+  const planName = plan === "national" ? "National" : "Single State";
+  const html = `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5">
+<p>Thanks for subscribing to ${BRAND} ${planName}.</p>
+<p>Your coverage: <strong>${escapeHtml(label)}</strong>.</p>
+<p>Your first full CSV will arrive by email with the next daily delivery (about 8:15 a.m. Eastern), and a refreshed file will follow every day while your subscription is active.</p>
+<p>To change your state or cancel, just reply to this email.</p>
+<p>— ${BRAND}</p></div>`;
+  const from = env.DELIVERY_FROM_EMAIL || `${BRAND} <leads@example.com>`;
+  const res = await fetch(env.RESEND_API_URL || "https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from, to: [to], subject: `Welcome to ${BRAND}: your ${planName} subscription is active`, html }),
+  });
+  const body = await res.json().catch(() => ({} as any));
+  if (!res.ok) throw new Error(`Resend error HTTP ${res.status}: ${JSON.stringify(body).slice(0, 300)}`);
+  return (body as any).id as string | undefined;
+}

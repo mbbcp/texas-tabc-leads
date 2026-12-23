@@ -15,7 +15,6 @@ const cfg = JSON.parse(await readFile(path.join(root, "site", "config.json"), "u
 const SITE = (process.env.SITE_URL || cfg.siteUrl).replace(/\/$/, "");
 const BRAND = cfg.brand || "Liquor Permit Leads";
 const TARGET_DOMAIN = cfg.targetDomain || "liquorpermitleads.com";
-const PRICE_METRO = cfg.priceMetro || 49;
 const PRICE_STATE = cfg.priceStatewide || 99;
 const PRICE_NATIONAL = cfg.priceNational || 199;
 const summaryPath = path.join(root, "site", "data", "states-summary.json");
@@ -50,9 +49,9 @@ const metroPath = (st, m) => "/states/" + st.slug + "/" + m.slug + "/";
 const ALL_METROS = STATES.flatMap((st) => st.metros.map((m) => ({ st, m })));
 
 function checkout(plan, ref) {
-  const base = plan === "statewide" ? cfg.stripeStatewideLink : plan === "national" ? cfg.stripeNationalLink : cfg.stripeMetroLink;
+  const base = plan === "national" ? cfg.stripeNationalLink : cfg.stripeStateLink || cfg.stripeStatewideLink;
   if (!base) return "/pricing/#checkout-setup";
-  const r = plan === "statewide" ? "statewide" : plan === "national" ? "national" : ref || "choose";
+  const r = plan === "national" ? "national" : ref || "state";
   return base + (base.includes("?") ? "&" : "?") + "client_reference_id=" + encodeURIComponent(r);
 }
 const checkoutAttrs = (href) => (href.startsWith("http") ? ' rel="noopener" data-checkout="stripe"' : "");
@@ -125,7 +124,7 @@ function productSchema(p) {
     name: BRAND + " – Liquor License Application Leads",
     description: "Monthly CSV subscription listing pending liquor license applications (and newly issued licenses for Colorado and Missouri) with business name, street address, city, county, permit type, status, and date where published. Delivered by email daily.",
     brand: { "@type": "Brand", name: BRAND }, url: SITE + p, image: SITE + "/og-image.svg", category: "B2B sales leads / business data",
-    offers: [offer("Single Metro – monthly", PRICE_METRO), offer("Single State – monthly", PRICE_STATE), offer("National – monthly", PRICE_NATIONAL)],
+    offers: [offer("Single State – monthly", PRICE_STATE), offer("National – monthly", PRICE_NATIONAL)],
   };
 }
 
@@ -184,14 +183,19 @@ function leadForm({ st, m, id = "lead-form", heading, sub }) {
     '<p class="muted small">By requesting a sample you agree to receive the sample email. We never sell your email.</p>\n</form></section>';
 }
 
+const LIVE_STATE_CODES = STATES.map((st) => st.code);
+const STATE_LIST = ["CA", "NY", "VA", "TX", "PA", "CT", "IN", "WA", "CO", "MO"].filter((c) => LIVE_STATE_CODES.includes(c)).join(", ");
+const NATIONAL_NOTE = "*Includes 10 live states today (" + STATE_LIST + ") with more states on the way.";
+
+// Two plans only: Single State ($99/mo, any 1 of the 10 live states) and National ($199/mo, all 10).
+// ref: optional state code passed to Stripe as client_reference_id (fallback if the state dropdown is missing).
 function pricingCards(ref) {
-  const metroHref = checkout("metro", ref);
-  const stateHref = checkout("statewide");
+  const stateHref = checkout("state", ref);
   const natHref = checkout("national");
+  const st = ref ? STATES.find((x) => x.code === ref) : null;
   return '<div class="price-grid">\n' +
-    '<div class="price"><h3>Single Metro</h3><div class="amt">$' + PRICE_METRO + '<small>/mo</small></div><p>Daily CSV for one metro or county, e.g. Houston, Los Angeles, or Manhattan.</p><ul><li>Full business names &amp; street addresses</li><li>Daily email delivery</li><li>Cancel anytime</li></ul><a class="btn btn-primary" href="' + metroHref + '"' + checkoutAttrs(metroHref) + ">Start Single Metro</a><p class=\"muted small\">Stripe test checkout · choose your metro at checkout</p></div>\n" +
-    '<div class="price featured"><h3>Single State</h3><div class="amt">$' + PRICE_STATE + '<small>/mo</small></div><p>Every covered record statewide. Checkout is currently set up for Texas; other states are available on request.</p><ul><li>All metros in the state</li><li>Daily email delivery</li><li>Permit-type decoding</li></ul><a class="btn btn-primary" href="' + stateHref + '"' + checkoutAttrs(stateHref) + ">Start Single State (Texas)</a><p class=\"muted small\">Other states: <a href=\"/free-sample/?plan=state\">request statewide coverage</a></p></div>\n" +
-    `<div class="price national"><h3>National<sup class="ast">*</sup></h3><div class="amt">$${PRICE_NATIONAL}<small>/mo</small></div><p>Every covered record across all 10 live states in one daily file, for vendors selling nationally.</p><ul><li>10 states, one daily file</li><li>State &amp; metro filters</li><li>New states added as coverage expands</li></ul><a class="btn btn-primary" href="${natHref}"${checkoutAttrs(natHref)}>Start National</a><p class="muted small nat-note"><sup>*</sup>Includes 10 live states today (CA, NY, VA, TX, PA, CT, IN, WA, CO, MO) with more states on the way.</p><p class="muted small">Stripe test checkout · card or ACH</p></div>\n` +
+    '<div class="price featured"><div class="plan-tag">Most popular</div><h3>Single State</h3><div class="amt">$' + PRICE_STATE + '<small>/mo</small></div><p>Every covered record for any <strong>one</strong> of the 10 live states (' + STATE_LIST + '). Pick your state at checkout' + (st ? "; choose " + esc(st.name) + " (" + st.code + ")" : "") + '.</p><ul><li>Full business names &amp; street addresses statewide</li><li>Every metro and county in the state</li><li>Daily email delivery as CSV</li><li>Permit-type decoding</li><li>Cancel anytime</li></ul><a class="btn btn-primary" href="' + stateHref + '"' + checkoutAttrs(stateHref) + ">Start Single State – $" + PRICE_STATE + '/mo</a><p class="muted small">Secure Stripe checkout · choose your state · card or ACH</p></div>\n' +
+    '<div class="price national"><h3>National<sup class="ast">*</sup></h3><div class="amt">$' + PRICE_NATIONAL + '<small>/mo</small></div><p>Every covered record across all 10 live states in one daily file, for vendors selling nationally.</p><ul><li>10 states, one daily file</li><li>State &amp; metro columns for easy filtering</li><li>New states added as coverage expands</li><li>Daily email delivery as CSV</li><li>Cancel anytime</li></ul><a class="btn btn-primary" href="' + natHref + '"' + checkoutAttrs(natHref) + ">Start National – $" + PRICE_NATIONAL + '/mo</a><p class="muted small nat-note"><sup>*</sup>' + NATIONAL_NOTE.slice(1) + '</p><p class="muted small">Secure Stripe checkout · card or ACH</p></div>\n' +
     "</div>";
 }
 
@@ -217,14 +221,14 @@ function homePage() {
     ["Why are Colorado and Missouri labeled newly issued?", "Colorado and Missouri do not publish pending new-application lists. Their official feeds list recently approved or newly issued licenses, so we label them newly issued everywhere and never present them as pending applications."],
     ["Why pay for cleaned daily feeds instead of using the raw state portals?", "Raw state portals mix permit codes, add-on certificates, renewals, transfers, tobacco, and event permits, use different formats (Socrata JSON, ZIP/CSV, XLSX, HTML reports), and have no daily 'what's new' view or email delivery. We normalize all 10 states into one format, filter to the relevant records, deduplicate, and deliver a fresh CSV every morning."],
     ["Who buys liquor permit leads?", "POS and payments reps, beverage distributors, commercial insurance brokers, hood and kitchen equipment dealers, signage companies, merchant services providers, and other vendors who want to reach bars, restaurants, and stores before or just after they open."],
-    ["How much does it cost?", "Single Metro is $" + PRICE_METRO + "/month, Single State is $" + PRICE_STATE + "/month, and National is $" + PRICE_NATIONAL + "/month for all 10 live states (CA, NY, VA, TX, PA, CT, IN, WA, CO, MO), with more states on the way."],
+    ["How much does it cost?", "There are two plans. Single State is $" + PRICE_STATE + "/month and covers any one of the 10 live states (CA, NY, VA, TX, PA, CT, IN, WA, CO, MO); you choose your state at checkout. National is $" + PRICE_NATIONAL + "/month and covers all 10 live states, with more states on the way."],
     ["Can I see a sample first?", 'Yes. Use <a href="/free-sample/">Get Free Sample List</a> to receive a clean, deduplicated sample list of upcoming local openings for any state or metro, with plain-English license types included.'],
     ["How often is the data updated?", "The site and subscriber files refresh every day at about 8:15 a.m. Eastern. If one state agency's server is temporarily unavailable, that state's last-known-good counts stay published until it recovers."],
   ];
   const body = '<section class="hero"><div class="wrap hero-grid">\n<div>\n<div class="eyebrow"><span class="dot"></span> Live official state data · synced ' + esc(genDate) + "</div>\n" +
     "<h1>Find bars, restaurants, and stores before they open — across 10 states.</h1>\n" +
     '<p class="lead">' + esc(BRAND) + " turns official pending liquor license applications from Texas, California, New York, Virginia, Pennsylvania, Connecticut, Indiana, and Washington into clean, daily lead files, and adds newly issued licenses from Colorado and Missouri. Reach new venues while they are still choosing POS systems, distributors, insurance, and equipment.</p>\n" +
-    '<div class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">See plans from $' + PRICE_METRO + '/mo</a></div>\n</div>\n' +
+    '<div class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">See plans from $' + PRICE_STATE + '/mo</a></div>\n</div>\n' +
     '<aside class="stat-card" aria-label="Live national counts"><div class="big">' + fmt(N.pendingTotal) + '</div><div class="lbl">pending liquor license applications across ' + N.pendingStates + ' states</div>\n<div class="mini-stats">\n' +
     "<div><b>" + fmt(N.newlyIssuedTotal) + "</b><span>newly issued licenses (CO &amp; MO)</span></div>\n<div><b>" + N.statesCovered + "</b><span>states covered</span></div>\n" +
     "<div><b>" + ALL_METROS.length + "</b><span>metro &amp; county pages</span></div>\n<div><b>" + fmt(N.allTotal) + "</b><span>total records tracked</span></div>\n</div>\n" +
@@ -235,7 +239,7 @@ function homePage() {
     '<div class="card"><h3>One clean format</h3><p>Ten agencies publish in different formats with cryptic permit codes. We normalize names, permit types, cities, and counties into one consistent CSV.</p></div>\n' +
     '<div class="card"><h3>Filtered to real openings</h3><p>Renewals, cannabis, tobacco, special-event, and auction records are filtered out where the source mixes them in, and add-on certificates are flagged.</p></div>\n' +
     '<div class="card"><h3>Daily delivery, early timing</h3><p>A fresh file lands every morning, so you reach applicants while they are still buildinhttps://placeholder.invalid</p></div>\n'.replace("buildinhttps://placeholder.invalid", "building out, buying equipment, and signing vendor contracts.") +
-    '</div></div></section>\n\n<section class="alt" id="pricing"><div class="wrap"><div class="section-head"><h2>Simple monthly pricing</h2><p class="muted">Start with one metro, cover a whole state, or go national.</p></div>\n' + pricingCards() + '</div></section>\n\n' +
+    '</div></div></section>\n\n<section class="alt" id="pricing"><div class="wrap"><div class="section-head"><h2>Simple monthly pricing</h2><p class="muted">Cover one state, or go national. Two simple plans, checkout in under a minute.</p></div>\n' + pricingCards() + '</div></section>\n\n' +
     '<section><div class="wrap">' + leadForm({ id: "home-sample", heading: "Get Free Sample List", sub: "Pick your state, metro, and business type. We'll email a clean, deduplicated sample list of upcoming local openings, with plain-English license types included." }) + "</div></section>\n\n" +
     '<section class="alt"><div class="wrap"><div class="section-head"><h2>Frequently asked questions</h2></div>\n' + faqHtml(faqs) + "</div></section>";
   return layout({
@@ -284,7 +288,7 @@ function statePage(st) {
     '<div class="eyebrow"><span class="dot"></span> ' + esc(st.acronym) + " · " + esc(freshness(st, d)) + " " + kindBadge(st) + "</div>\n" +
     "<h1>" + esc(issued ? st.name + " Newly Issued Liquor Licenses" : st.query.replace(" Leads", " Leads")) + "</h1>\n" +
     '<p class="lead">' + (issued ? "Recently approved " : "Pending ") + esc(st.name) + " liquor licenses from the " + esc(st.agency) + ", cleaned and updated for hospitality vendors. <strong>" + fmt(d.count) + "</strong> " + esc(nounFor(st)) + " in the latest refresh." + (issued ? " <strong>These are newly issued licenses, not pending applications.</strong>" : "") + "</p>\n" +
-    '<div class="cta-row"><a class="btn btn-primary" href="#state-sample">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">Subscribe from $' + PRICE_METRO + "/mo</a></div>\n" +
+    '<div class="cta-row"><a class="btn btn-primary" href="#state-sample">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">Subscribe: ' + esc(st.name) + " $" + PRICE_STATE + "/mo</a></div>\n" +
     '<div class="kpis"><div class="kpi"><b>' + fmt(d.count) + "</b><span>" + esc(nounFor(st)) + '</span></div><div class="kpi"><b>' + fmt(d.areaCount) + "</b><span>" + esc(st.areaLabel.toLowerCase()) + 's represented</span></div><div class="kpi"><b>' + (d.permitTypes || []).length + (d.permitTypes && d.permitTypes.length >= 15 ? "+" : "") + '</b><span>permit types in feed</span></div><div class="kpi"><b>' + st.metros.length + "</b><span>metro pages</span></div></div>\n" +
     (d.refreshStatus === "stale" ? '<div class="callout">The ' + esc(st.acronym) + " source could not be refreshed today; showing the last-known-good counts.</div>" : "") +
     (st.code === "WA" && d.sourceMeta && d.sourceMeta.errorBanner ? '<div class="callout">The WSLCB report currently displays a notice that it contains errors due to a known data transfer issue.</div>' : "") +
@@ -296,7 +300,7 @@ function statePage(st) {
     '<section><div class="wrap"><h2>About this ' + esc(st.name) + ' feed</h2><div class="prose"><p>' + esc(st.quirks) + '</p><p>Compiled from official ' + esc(st.acronym) + " filings published by the " + esc(st.agency) + ".</p></div></div></section>\n\n" +
     '<section class="alt"><div class="wrap">' + leadForm({ st, id: "state-sample" }) + "</div></section>\n\n" +
     '<section><div class="wrap"><h2>' + esc(st.name) + " FAQ</h2>" + faqHtml(faqs) + '</div></section>\n' +
-    '<section class="alt"><div class="wrap"><h2>' + esc(st.name) + " pricing</h2>" + pricingCards() + '<p class="muted">Explore other states: ' + STATES.filter((x) => x.code !== st.code).map((x) => '<a href="' + statePath(x) + '">' + esc(x.name) + "</a>").join(" · ") + ' · <a href="/free-sample/">Get Free Sample List</a></p></div></section>';
+    '<section class="alt"><div class="wrap"><h2>' + esc(st.name) + " pricing</h2>" + pricingCards(st.code) + '<p class="muted">Explore other states: ' + STATES.filter((x) => x.code !== st.code).map((x) => '<a href="' + statePath(x) + '">' + esc(x.name) + "</a>").join(" · ") + ' · <a href="/free-sample/">Get Free Sample List</a></p></div></section>';
   return layout({ path: statePath(st), title, description: desc, body, nav: "/states/",
     schemas: [breadcrumb([["Home", "/"], ["States", "/states/"], [st.name, statePath(st)]]), datasetSchema(st.query, st.name + " " + nounFor(st) + " from the " + st.agency + ".", statePath(st), d.count, st.name, st), faqSchema(faqs), productSchema(statePath(st))] });
 }
@@ -326,7 +330,7 @@ function metroPage(st, m) {
     '<div class="eyebrow"><span class="dot"></span> ' + esc(st.acronym) + " · " + esc(freshness(st, d.count ? d : sd)) + " " + kindBadge(st) + "</div>\n" +
     "<h1>" + esc(m.name) + " " + (issued ? "Newly Issued Liquor Licenses" : "Pending Liquor License Leads") + "</h1>\n" +
     '<p class="lead"><strong>' + fmt(d.count) + "</strong> " + esc(word) + " in " + esc(m.label) + ", from the " + esc(st.agency) + ". Reach new " + esc(m.name) + " venues while they are still choosing vendors." + (issued ? " <strong>Newly issued licenses, not pending applications.</strong>" : "") + "</p>\n" +
-    '<div class="cta-row"><a class="btn btn-primary" href="#metro-sample">Sample Local List: ' + esc(m.name) + '</a><a class="btn btn-outline" href="' + checkout("metro", st.code === "TX" ? m.slug : undefined) + '"' + checkoutAttrs(checkout("metro")) + ">Subscribe: Single Metro $" + PRICE_METRO + "/mo</a></div>\n" +
+    '<div class="cta-row"><a class="btn btn-primary" href="#metro-sample">Sample Local List: ' + esc(m.name) + '</a><a class="btn btn-outline" href="' + checkout("state", st.code) + '"' + checkoutAttrs(checkout("state")) + ">Get all " + esc(st.name) + " leads: $" + PRICE_STATE + "/mo</a></div>\n" +
     '<div class="kpis"><div class="kpi"><b>' + fmt(d.count) + "</b><span>" + esc(m.label) + '</span></div><div class="kpi"><b>' + fmt(sd.count) + "</b><span>" + esc(st.name) + " statewide</span></div><div class=\"kpi\"><b>" + (sd.count ? Math.round((d.count / sd.count) * 100) : 0) + '%</b><span>share of state</span></div><div class="kpi"><b>' + (d.permitTypes || []).length + "</b><span>permit types locally</span></div></div></div></section>\n\n" +
     '<section><div class="wrap grid-2"><div><h2>' + esc(m.name) + ' permit-type breakdown</h2>' + typeBars(d.permitTypes, 8) + '</div><div><h2>Why local vendors use ' + esc(m.name) + ' leads</h2><ul class="roi">' + VENDOR_ROI.map(([v, t]) => "<li><strong>" + v + ":</strong> " + t + "</li>").join("") + "</ul></div></div></section>\n\n" +
     '<section class="alt"><div class="wrap"><h2>Redacted live sample: ' + esc(m.label) + "</h2>" + sampleTable(d.samples || [], st) + "</div></section>\n\n" +
@@ -357,11 +361,12 @@ function freeSamplePage() {
 function pricingPage() {
   const faqs = [
     ["Which payment methods are accepted?", "Card and ACH bank debit through Stripe checkout."],
-    ["Is the Single State plan available outside Texas?", "Checkout for Single State is currently set up for Texas statewide. For other states, request coverage through the Get Free Sample List form and we'll set it up."],
+    ["Which states can I choose for Single State?", "Single State ($" + PRICE_STATE + "/mo) covers any one of the 10 live states: CA, NY, VA, TX, PA, CT, IN, WA, CO, MO. Choose your state from the dropdown at Stripe checkout. Each Single State subscription covers one state; pick National to get all 10."],
+    ["Can I switch plans later?", "Yes. Reply to any delivery email to switch states or move between Single State and National, or to cancel anytime."],
     ["Which states does National include?", "National ($" + PRICE_NATIONAL + "/mo) includes 10 live states today: CA, NY, VA, TX, PA, CT, IN, WA, CO, and MO, with more states on the way. Subscribe directly through secure Stripe checkout."],
   ];
-  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Pricing", "/pricing/"]]) + "<h1>Pricing</h1><p class=\"lead\">Daily liquor license lead files for one metro, one state, or all 10 states.</p></div></section>\n<section><div class=\"wrap\">" + pricingCards() + '<p class="muted" id="checkout-setup">Checkout links are Stripe test-mode links until launch.</p></div></section>\n<section class="alt"><div class="wrap"><h2>Pricing FAQ</h2>' + faqHtml(faqs) + "</div></section>";
-  return layout({ path: "/pricing/", title: "Pricing – Metro, State & National Liquor License Leads | " + BRAND, description: "Single Metro $" + PRICE_METRO + "/mo, Single State $" + PRICE_STATE + "/mo, National $" + PRICE_NATIONAL + "/mo. Daily liquor license application lead files.", body,
+  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Pricing", "/pricing/"]]) + "<h1>Pricing</h1><p class=\"lead\">Two plans: Single State ($" + PRICE_STATE + "/mo) for any one of the 10 live states, or National ($" + PRICE_NATIONAL + "/mo) for all 10.</p></div></section>\n<section><div class=\"wrap\">" + pricingCards() + '<p class="muted" id="checkout-setup">Checkout links are Stripe test-mode links until launch.</p></div></section>\n<section class="alt"><div class="wrap"><h2>Pricing FAQ</h2>' + faqHtml(faqs) + "</div></section>";
+  return layout({ path: "/pricing/", title: "Pricing – Single State & National Liquor License Leads | " + BRAND, description: "Single State $" + PRICE_STATE + "/mo for any one of 10 live states, or National $" + PRICE_NATIONAL + "/mo for all 10. Daily liquor license application lead files.", body,
     schemas: [breadcrumb([["Home", "/"], ["Pricing", "/pricing/"]]), faqSchema(faqs), productSchema("/pricing/")] });
 }
 
@@ -442,7 +447,7 @@ const llms = "# " + BRAND + " (" + TARGET_DOMAIN + ")\n\n> " + BRAND + " (former
   "Live counts as of " + genDate + ": " + fmt(N.pendingTotal) + " pending applications across " + N.pendingStates + " states; " + fmt(N.newlyIssuedTotal) + " newly issued licenses in Colorado and Missouri (newly issued, NOT pending). Total " + fmt(N.allTotal) + " records.\n\n" +
   "## States and official agencies\n\n" + STATES.map((st) => { const d = stateData(st); return "- [" + st.name + "](" + SITE + statePath(st) + "): " + st.agency + " (" + st.acronym + "), " + (isIssued(st) ? "newly issued licenses" : "pending applications") + ", " + fmt(d.count) + " records, compiled from official " + st.acronym + " filings"; }).join("\n") +
   "\n\n## Metro and county pages\n\n" + ALL_METROS.map(({ st, m }) => "- [" + m.label + ", " + st.name + "](" + SITE + metroPath(st, m) + "): " + fmt(metroData(st, m).count) + " " + nounFor(st)).join("\n") +
-  "\n\n## Key pages\n\n- [Home](" + SITE + "/)\n- [State directory](" + SITE + "/states/)\n- [Get Free Sample List](" + SITE + "/free-sample/)\n- [Pricing](" + SITE + "/pricing/): Single Metro $" + PRICE_METRO + "/mo, Single State $" + PRICE_STATE + "/mo, National $" + PRICE_NATIONAL + "/mo (10 live states: CA, NY, VA, TX, PA, CT, IN, WA, CO, MO; more on the way)\n- [Data & methodology](" + SITE + "/methodology/)\n\n## Notes\n\n- Public pages show aggregate counts and redacted samples only.\n- Colorado and Missouri data are newly issued licenses and are never described as pending.\n";
+  "\n\n## Key pages\n\n- [Home](" + SITE + "/)\n- [State directory](" + SITE + "/states/)\n- [Get Free Sample List](" + SITE + "/free-sample/)\n- [Pricing](" + SITE + "/pricing/): Single State $" + PRICE_STATE + "/mo (any one of the 10 live states), National $" + PRICE_NATIONAL + "/mo (10 live states: CA, NY, VA, TX, PA, CT, IN, WA, CO, MO; more on the way)\n- [Data & methodology](" + SITE + "/methodology/)\n\n## Notes\n\n- Public pages show aggregate counts and redacted samples only.\n- Colorado and Missouri data are newly issued licenses and are never described as pending.\n";
 await write("llms.txt", llms);
 await write("og-image.svg", '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#14213d"/><rect x="80" y="80" width="90" height="90" rx="20" fill="#d9a441"/><text x="125" y="142" font-family="Georgia,serif" font-size="48" font-weight="700" fill="#14213d" text-anchor="middle">LP</text><text x="190" y="140" font-family="Georgia,serif" font-size="52" fill="#ffffff">' + BRAND + '</text><text x="80" y="330" font-family="Georgia,serif" font-size="72" fill="#ffffff">Pending liquor license</text><text x="80" y="415" font-family="Georgia,serif" font-size="72" fill="#ffffff">leads in 10 states</text><text x="80" y="520" font-family="Arial,sans-serif" font-size="40" fill="#d9a441">' + fmt(N.pendingTotal) + " pending applications · updated daily</text></svg>");
 await write("favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#14213d"/><text x="16" y="22" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#d9a441" text-anchor="middle">LP</text></svg>');
