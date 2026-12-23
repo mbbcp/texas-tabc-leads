@@ -46,7 +46,7 @@
       fetch(form.getAttribute('action')||'/api/sample-lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
         .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
         .then(function(res){
-          if(res.ok){status.textContent=res.j.message||'Thanks! Check your inbox for your free sample and permit decoder.';status.className='form-status ok';form.reset();filterMetros();}
+          if(res.ok){status.textContent=res.j.message||'Thanks! Check your inbox for your free sample list.';status.className='form-status ok';form.reset();filterMetros();}
           else{status.textContent=(res.j&&res.j.error)||'Something went wrong. Please try again.';status.className='form-status err';}
         })
         .catch(function(){status.textContent='Network error. Please try again.';status.className='form-status err';})

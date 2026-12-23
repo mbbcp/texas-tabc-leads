@@ -131,5 +131,18 @@ if (await exists(privDir)) {
   }
 }
 
+// No outbound links or URLs to raw government data portals anywhere in dist
+const PORTAL = /\.gov\b|data\.texas\.gov|data\.ny\.gov|abc\.ca\.gov|plcbplus|myfloridalicense|blob\.core\.windows\.net|data\.ct\.gov|data\.colorado\.gov|data\.mo\.gov|licensinginfo\.lcb|datavizpublic|salicenseeexport|isBasedOn/i;
+let portalHits = 0;
+for (const f of files) {
+  if (!/\.(html|json|txt|xml|js|svg)$/.test(f)) continue;
+  const txt = await readFile(f, "utf8");
+  const m = txt.match(PORTAL);
+  if (m) { portalHits++; errors.push(path.relative(dist, f) + ": government portal reference '" + m[0] + "'"); }
+  for (const a of txt.matchAll(/<a\s[^>]*href="(https?:\/\/[^"]+)"/g)) {
+    if (!/^https:\/\/(texas-tabc-leads\.pages\.dev|buy\.stripe\.com|liquorpermitleads\.com)/.test(a[1])) errors.push(path.relative(dist, f) + ": unexpected outbound link " + a[1]);
+  }
+}
+
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log("dist OK: " + required.length + " required files present (" + statePages.length + " state hubs, " + metroPages.length + " metro pages), " + titles.size + " HTML pages with unique titles, " + links + " internal links checked, no protected data.");
+console.log("dist OK: " + required.length + " required files present (" + statePages.length + " state hubs, " + metroPages.length + " metro pages), " + titles.size + " HTML pages with unique titles, " + links + " internal links checked, no protected data, " + portalHits + " government portal references.");

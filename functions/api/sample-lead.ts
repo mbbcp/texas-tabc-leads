@@ -119,7 +119,7 @@ function decoderHtml(state: string): string {
     MO: [["By Drink", "Retail by the Drink"], ["Sunday", "Sunday by the Drink"], ["Original Package", "Packaged liquor store"], ["Caterer", "Caterer – Retail by the Drink"]],
   };
   const list = state === "ALL" ? Object.entries(codes).flatMap(([s, arr]) => arr.slice(0, 2).map(([c, n]) => [s + " " + c, n] as [string, string])) : codes[state] || [];
-  return "<h3>Permit-code cheat sheet</h3><ul>" + list.map(([c, n]) => "<li><strong>" + esc(c) + "</strong>: " + esc(n) + "</li>").join("") + "</ul>";
+  return "<h3>License types in plain English</h3><ul>" + list.map(([c, n]) => "<li><strong>" + esc(c) + "</strong>: " + esc(n) + "</li>").join("") + "</ul>";
 }
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
@@ -127,7 +127,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!body) return json({ error: "Invalid request body" }, 400);
 
   // Honeypot: bots fill the hidden field. Pretend success without storing anything.
-  if (str(body.company_website)) return json({ ok: true, message: "Thanks! Check your inbox for your free sample." });
+  if (str(body.company_website)) return json({ ok: true, message: "Thanks! Check your inbox for your free sample list." });
 
   const email = str(body.email, 254).toLowerCase();
   if (!EMAIL_RE.test(email)) return json({ error: "Please enter a valid email address." }, 400);
@@ -165,14 +165,14 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       const summary = await loadSummary(env, request);
       const place = state === "ALL" ? "all 10 states" : metro !== "statewide" ? METROS[state][metro] : STATES[state].name;
       const notify = env.LEAD_NOTIFY_EMAIL || "breezelichen87@mail.grokbot.com";
-      const html = '<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><h2>Your free ' + esc(place) + " sample from " + BRAND + "</h2>" +
+      const html = '<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><h2>Your free ' + esc(place) + " sample list from " + BRAND + "</h2>" +
         summaryHtml(summary, state, metro, site) + decoderHtml(state) +
-        "<p>Public samples are redacted. Subscribers receive every row with full business names, street addresses, and available contact details, delivered daily. " +
+        "<p>Free sample lists are clean, deduplicated, and redacted, with license types shown in plain English. Subscribers receive every row with full business names, street addresses, and available contact details, delivered daily. " +
         '<a href="' + site + '/pricing/">See plans</a>.</p><p>— ' + BRAND + "</p></div>";
       const payload: Record<string, unknown> = {
         from: env.DELIVERY_FROM_EMAIL || BRAND + " <onboarding@resend.dev>",
         to: [email],
-        subject: "Your free " + place + " liquor license sample + permit decoder",
+        subject: "Your free " + place + " sample list",
         html,
       };
       if (notify && notify.toLowerCase() !== email) payload.bcc = [notify];
@@ -192,7 +192,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     ok: true,
     stored,
     emailed,
-    message: emailed ? "Thanks! Check your inbox for your free sample and permit decoder." : "Thanks! Your request was received. We'll email your free sample and permit decoder shortly.",
+    message: emailed ? "Thanks! Check your inbox for your free sample list." : "Thanks! Your request was received. We'll email your free sample list shortly.",
   });
 };
 
