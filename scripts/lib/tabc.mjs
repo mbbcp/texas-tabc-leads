@@ -1,6 +1,8 @@
 // Shared TABC data helpers used by the sync, export, and delivery scripts.
 // Source: Texas Open Data Portal, "Pending Original New Primary and Subordinate
 // License Application(s)" published by the Texas Alcoholic Beverage Commission.
+import { LOOKUP_COLUMNS, lookupUrls } from "./lookup-urls.mjs";
+
 export const SOURCE_URL = "https://data.texas.gov/resource/mxm5-tdpj.json";
 export const SOURCE_PAGE = "https://data.texas.gov/dataset/Pending-Original-New-Primary-and-Subordinate-Licen/mxm5-tdpj";
 export const SOURCE_META = "https://data.texas.gov/api/views/mxm5-tdpj.json";
@@ -230,6 +232,7 @@ export const PAID_COLUMNS = [
   ["proposed_loc_line_1", "Proposed Location"],
   ["proposed_city", "Proposed City"],
   ["proposed_county", "Proposed County"],
+  ...LOOKUP_COLUMNS,
 ];
 
 function csvCell(v) {
@@ -256,6 +259,11 @@ export function toPaidCsv(rows, { county } = {}) {
       county: countyOf(r),
       zip: r.zip ? String(r.zip).slice(0, 5) : "",
     };
+    Object.assign(rec, lookupUrls("TX", {
+      name: r.trade_name || r.owner || "", dba: "",
+      address: [r.address, r.address_2].filter(Boolean).join(", "), city: r.city || "", zip: rec.zip,
+    }));
+    if (r.owner) rec.entity_lookup_url = lookupUrls("TX", { name: r.owner }).entity_lookup_url;
     lines.push(PAID_COLUMNS.map(([k]) => csvCell(rec[k])).join(","));
   }
   return { csv: lines.join("\r\n") + "\r\n", count: sorted.length };

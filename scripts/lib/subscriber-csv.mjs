@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { STATES } from "./states-meta.mjs";
 import { fetchPendingApplications } from "./tabc.mjs";
+import { LOOKUP_COLUMNS, lookupUrls } from "./lookup-urls.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const priv = path.join(root, "private", "states");
@@ -66,6 +67,7 @@ const COLUMNS = [
   ["feed", "Feed Type"],
   ["date", "Date"],
   ["phone", "Phone"],
+  ...LOOKUP_COLUMNS,
 ];
 
 function permitName(code, type) {
@@ -102,6 +104,7 @@ export async function buildSubscriberCsv(coverage) {
       feed: FEED_KIND[r.state] === "newly-issued" ? "Newly issued license" : r.state === "WA" ? "New application (last 30 days)" : "Pending application",
       date: r.date ? String(r.date).slice(0, 10) : "",
     };
+    Object.assign(rec, lookupUrls(r.state, rec));
     lines.push(COLUMNS.map(([k]) => cell(rec[k])).join(","));
   }
   return { csv: lines.join("\r\n") + "\r\n", count: rows.length, coverage: cov, missing };

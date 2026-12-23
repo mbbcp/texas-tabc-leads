@@ -1,3 +1,5 @@
+import { LOOKUP_COLUMNS, lookupUrls } from "../../scripts/lib/lookup-urls.mjs";
+
 // Shared helpers for Cloudflare Pages Functions (Workers runtime, Web Crypto + fetch only).
 // The paid CSV is generated here on the server and only ever sent by email to active subscribers.
 
@@ -112,6 +114,7 @@ const PAID_COLUMNS: [string, string][] = [
   ["county", "County"],
   ["state", "State"],
   ["zip", "ZIP"],
+  ...LOOKUP_COLUMNS,
 ];
 
 function csvCell(v: unknown): string {
@@ -140,6 +143,11 @@ export function toPaidCsv(rows: Row[], metro: string): { csv: string; count: num
       county: countyOf(r),
       zip: r.zip ? String(r.zip).slice(0, 5) : "",
     };
+    Object.assign(rec, lookupUrls("TX", {
+      name: r.trade_name || r.owner || "", dba: "",
+      address: [r.address, r.address_2].filter(Boolean).join(", "), city: r.city || "", zip: rec.zip,
+    }));
+    if (r.owner) rec.entity_lookup_url = lookupUrls("TX", { name: r.owner }).entity_lookup_url;
     lines.push(PAID_COLUMNS.map(([k]) => csvCell(rec[k])).join(","));
   }
   return { csv: lines.join("\r\n") + "\r\n", count: sorted.length };

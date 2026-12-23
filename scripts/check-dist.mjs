@@ -59,6 +59,7 @@ for (const f of files) {
   for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     let l = m[1];
     if (/^(https?:|mailto:|tel:|data:)/.test(l)) continue;
+    if (/^\/api\/sample-csv\?state=(ALL|[A-Z]{2})$/.test(l)) { links++; continue; } // Pages Function download
     links++;
     const [p, hash] = l.split("#");
     let target;
