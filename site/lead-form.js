@@ -4,7 +4,7 @@
   var params=new URLSearchParams(location.search);
   var plan=params.get('plan');
   var note=document.getElementById('plan-note');
-  if(note&&plan==='national') note.textContent='You are joining the All 10 States National waitlist. Tell us your coverage needs by choosing "All 10 states".';
+  if(note&&plan==='national') note.innerHTML='Want all 10 states? <a href="/pricing/">Subscribe to National ($199/mo)</a> and check out directly. Or request a free sample below by choosing "All 10 states".';
   if(note&&plan==='state') note.textContent='Requesting Single State coverage outside Texas: choose your state and we will follow up.';
   forms.forEach(function(form){
     var stateSel=form.querySelector('select[name=state]');

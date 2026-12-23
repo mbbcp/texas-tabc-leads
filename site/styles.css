@@ -67,7 +67,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 select,input[type=search]{padding:9px 12px;border:1px solid #cfcbc0;border-radius:9px;background:#fff;font:inherit;min-width:200px}
 .locked{color:var(--muted);font-style:italic;white-space:nowrap}
 .note{font-size:.88rem;color:var(--muted);margin-top:10px}
-.price-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;max-width:860px}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:1140px}
+.price .ast{font-size:.6em;top:-.6em}
+.price .nat-note{margin-top:10px}
+@media (max-width:900px){.price-grid{grid-template-columns:1fr;max-width:520px}}
 .price{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column}
 .price.featured{border:2px solid var(--ink)}
 .price .amt{font-family:"Source Serif 4",Georgia,serif;font-size:2.8rem;line-height:1}

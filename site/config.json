@@ -7,5 +7,6 @@
   "stripeStatewideLink": "https://buy.stripe.com/test_6oUfZgden5W89802NPb7y00",
   "targetDomain": "liquorpermitleads.com",
   "priceNational": 199,
-  "previousBrand": "LoneStarPour Leads"
+  "previousBrand": "LoneStarPour Leads",
+  "stripeNationalLink": "https://buy.stripe.com/test_6oU7sKb6fdoA6ZSbklb7y02"
 }
