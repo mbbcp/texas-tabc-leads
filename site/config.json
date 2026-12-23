@@ -1,8 +1,11 @@
 {
-  "brand": "LoneStarPour Leads",
+  "brand": "Liquor Permit Leads",
   "siteUrl": "https://texas-tabc-leads.pages.dev",
   "priceMetro": 49,
   "priceStatewide": 99,
   "stripeMetroLink": "https://buy.stripe.com/test_6oUbJ0fmv1FSdogcopb7y01",
-  "stripeStatewideLink": "https://buy.stripe.com/test_6oUfZgden5W89802NPb7y00"
+  "stripeStatewideLink": "https://buy.stripe.com/test_6oUfZgden5W89802NPb7y00",
+  "targetDomain": "liquorpermitleads.com",
+  "priceNational": 199,
+  "previousBrand": "LoneStarPour Leads"
 }

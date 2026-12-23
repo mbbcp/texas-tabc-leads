@@ -7,7 +7,7 @@
 import { fetchPendingApplications, toPaidCsv, METROS } from "./lib/tabc.mjs";
 
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY } = process.env;
-const FROM = process.env.DELIVERY_FROM_EMAIL || "LoneStarPour Leads <leads@example.com>";
+const FROM = process.env.DELIVERY_FROM_EMAIL || "Liquor Permit Leads <leads@example.com>";
 const DRY = process.argv.includes("--dry-run");
 
 if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || (!RESEND_API_KEY && !DRY)) {
@@ -61,10 +61,10 @@ for (const s of subs) {
         from: FROM,
         to: [s.email],
         subject: welcome
-          ? `Welcome to LoneStarPour Leads: your ${label} pending liquor license leads`
-          : `LoneStarPour Leads daily update: ${label} pending liquor license leads (${today})`,
-        html: `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><p>${welcome ? "Thanks for subscribing to LoneStarPour Leads. " : ""}Attached is the latest list of pending Texas Alcoholic Beverage Commission (TABC) applications for ${esc(label)}.</p><p><strong>${count}</strong> pending applications are included, newest filings first.</p><p>You'll receive a refreshed file every day while your subscription is active. To change coverage or cancel, just reply to this email.</p><p>— LoneStarPour Leads</p></div>`,
-        attachments: [{ filename: `lonestarpour-${metro}-${today}.csv`, content: Buffer.from(csv, "utf8").toString("base64") }],
+          ? `Welcome to Liquor Permit Leads: your ${label} pending liquor license leads`
+          : `Liquor Permit Leads daily update: ${label} pending liquor license leads (${today})`,
+        html: `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><p>${welcome ? "Thanks for subscribing to Liquor Permit Leads. " : ""}Attached is the latest list of pending Texas Alcoholic Beverage Commission (TABC) applications for ${esc(label)}.</p><p><strong>${count}</strong> pending applications are included, newest filings first.</p><p>You'll receive a refreshed file every day while your subscription is active. To change coverage or cancel, just reply to this email.</p><p>— Liquor Permit Leads</p></div>`,
+        attachments: [{ filename: `liquor-permit-leads-${metro}-${today}.csv`, content: Buffer.from(csv, "utf8").toString("base64") }],
       }),
     });
     const body = await r.json().catch(() => ({}));

@@ -1,0 +1,56 @@
+(function(){
+  var forms=document.querySelectorAll('form[data-sample-form]');
+  if(!forms.length) return;
+  var params=new URLSearchParams(location.search);
+  var plan=params.get('plan');
+  var note=document.getElementById('plan-note');
+  if(note&&plan==='national') note.textContent='You are joining the All 10 States National waitlist. Tell us your coverage needs by choosing "All 10 states".';
+  if(note&&plan==='state') note.textContent='Requesting Single State coverage outside Texas: choose your state and we will follow up.';
+  forms.forEach(function(form){
+    var stateSel=form.querySelector('select[name=state]');
+    var metroSel=form.querySelector('select[name=metro]');
+    var status=form.querySelector('.form-status');
+    var src=form.querySelector('input[name=source_page]');
+    if(src) src.value=location.pathname+(plan?'?plan='+plan:'');
+    if(plan==='national'&&stateSel&&!form.getAttribute('data-state')) stateSel.value='ALL';
+    function filterMetros(){
+      if(!stateSel||!metroSel) return;
+      var st=stateSel.value;
+      var keep=false;
+      Array.prototype.forEach.call(metroSel.options,function(o){
+        if(o.value==='statewide'){o.hidden=false;return;}
+        var show=!st||st==='ALL'||o.getAttribute('data-state')===st;
+        o.hidden=!show;
+        if(show&&o.selected) keep=true;
+      });
+      if(!keep) metroSel.value='statewide';
+    }
+    if(stateSel){stateSel.addEventListener('change',filterMetros);filterMetros();}
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      var email=(form.querySelector('input[name=email]')||{}).value||'';
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())){status.textContent='Please enter a valid email address.';status.className='form-status err';return;}
+      if(!stateSel.value){status.textContent='Please choose a state.';status.className='form-status err';return;}
+      var payload={
+        email:email.trim(),
+        state:stateSel.value,
+        metro:metroSel?metroSel.value:'statewide',
+        vendor_type:(form.querySelector('select[name=vendor_type]')||{}).value||'',
+        source_page:src?src.value:location.pathname,
+        company_website:(form.querySelector('input[name=company_website]')||{}).value||''
+      };
+      if(plan) payload.plan=plan;
+      var btn=form.querySelector('button[type=submit]');
+      if(btn) btn.disabled=true;
+      status.textContent='Sending…';status.className='form-status';
+      fetch(form.getAttribute('action')||'/api/sample-lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+        .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
+        .then(function(res){
+          if(res.ok){status.textContent=res.j.message||'Thanks! Check your inbox for your free sample and permit decoder.';status.className='form-status ok';form.reset();filterMetros();}
+          else{status.textContent=(res.j&&res.j.error)||'Something went wrong. Please try again.';status.className='form-status err';}
+        })
+        .catch(function(){status.textContent='Network error. Please try again.';status.className='form-status err';})
+        .then(function(){if(btn) btn.disabled=false;});
+    });
+  });
+})();

@@ -1,8 +1,8 @@
-name: Daily TABC sync
+name: Daily multi-state liquor license sync
 
 on:
   schedule:
-    # 13:15 UTC daily (~7-8 AM Central), after the TABC open-data refresh
+    # 13:15 UTC daily (8:15 AM Eastern), after the state open-data refreshes
     - cron: "15 13 * * *"
   workflow_dispatch:
   push:
@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: daily-tabc-sync
+  group: daily-state-sync
   cancel-in-progress: false
 
 jobs:
@@ -25,23 +25,28 @@ jobs:
         with:
           node-version: 22
 
-      - name: Pull live TABC data and rebuild redacted public summary
-        run: node scripts/sync-tabc.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pull live data for 10 states and rebuild redacted public summaries
+        # Per-state failures keep that state's last-known-good public summary.
+        run: node scripts/sync-states.mjs
 
       - name: Build site and verify output
         run: |
           node scripts/build.mjs
           node scripts/check-dist.mjs
 
-      - name: Commit redacted public summary (triggers Cloudflare Pages redeploy)
+      - name: Commit redacted public summaries
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/public-summary.json
+          git add site/data/states-summary.json data/public-summary.json
           if git diff --cached --quiet; then
             echo "No data changes."
           else
-            git commit -m "Daily TABC sync: refresh redacted public summary [skip ci]"
+            git commit -m "Daily multi-state sync: refresh redacted public summaries [skip ci]"
             git push
           fi
 
@@ -53,4 +58,3 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           DELIVERY_FROM_EMAIL: ${{ secrets.DELIVERY_FROM_EMAIL }}
         run: node scripts/deliver-subscribers.mjs
-

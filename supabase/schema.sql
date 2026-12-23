@@ -49,3 +49,20 @@ alter table public.deliveries enable row level security;
 revoke all on public.subscribers from anon, authenticated;
 revoke all on public.deliveries from anon, authenticated;
 
+
+-- Free lead-magnet requests from /free-sample/ and the state/metro lead forms.
+create table if not exists public.sample_leads (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  state text not null,
+  metro text not null default 'statewide',
+  vendor_type text,
+  source_page text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists sample_leads_created_idx on public.sample_leads (created_at desc);
+create index if not exists sample_leads_email_idx on public.sample_leads (email);
+
+alter table public.sample_leads enable row level security;
+revoke all on public.sample_leads from anon, authenticated;

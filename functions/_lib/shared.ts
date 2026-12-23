@@ -13,7 +13,7 @@ export interface Env {
   SITE_URL?: string;
 }
 
-export const BRAND = "LoneStarPour Leads";
+export const BRAND = "Liquor Permit Leads";
 const SOURCE_URL = "https://data.texas.gov/resource/mxm5-tdpj.json";
 
 export const METRO_COUNTIES: Record<string, string> = {
@@ -181,7 +181,7 @@ export async function sendCsvEmail(env: Env, opts: { to: string; metro: string; 
       to: [opts.to],
       subject,
       html,
-      attachments: [{ filename: `lonestarpour-${opts.metro}-${today}.csv`, content: toBase64(opts.csv) }],
+      attachments: [{ filename: `liquor-permit-leads-${opts.metro}-${today}.csv`, content: toBase64(opts.csv) }],
     }),
   });
   const body = await res.json().catch(() => ({} as any));

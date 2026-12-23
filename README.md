@@ -1,4 +1,4 @@
-# LoneStarPour Leads
+# Liquor Permit Leads
 
 Daily lead lists of **pending Texas liquor license applications**, built from the official Texas Alcoholic Beverage Commission (TABC) open-data feed on the Texas Open Data Portal (dataset `mxm5-tdpj`). The product is a static, SEO and AI-search optimized site on Cloudflare Pages, plus a protected Stripe, Supabase, and Resend delivery layer.
 

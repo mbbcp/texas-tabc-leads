@@ -1,16 +1,24 @@
 #!/usr/bin/env node
-// Verifies dist/: required pages/files exist, internal links resolve, JSON-LD parses,
-// titles/descriptions are unique, and no paid-only data or CSV is present.
+// Verifies dist/: required pages/files exist (home, state directory, 10 state hubs,
+// all metro pages, free-sample hub, legacy Texas routes), internal links resolve,
+// JSON-LD parses, titles/descriptions are unique, lead forms are present, and no
+// paid-only data or CSV is present.
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { STATES } from "./lib/states-meta.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
-const required = ["index.html", "houston/index.html", "dallas/index.html", "austin/index.html", "san-antonio/index.html", "fort-worth/index.html", "texas-statewide/index.html", "pricing/index.html", "methodology/index.html", "sitemap.xml", "robots.txt", "llms.txt", "data/public-summary.json", "styles.css", "preview.js"];
+const required = ["index.html", "states/index.html", "free-sample/index.html", "pricing/index.html", "methodology/index.html",
+  "houston/index.html", "dallas/index.html", "austin/index.html", "san-antonio/index.html", "fort-worth/index.html", "texas-statewide/index.html",
+  "sitemap.xml", "robots.txt", "llms.txt", "data/public-summary.json", "data/states-summary.json", "styles.css", "preview.js", "lead-form.js", "_redirects"];
+const statePages = STATES.map((s) => "states/" + s.slug + "/index.html");
+const metroPages = STATES.flatMap((s) => s.metros.map((m) => "states/" + s.slug + "/" + m.slug + "/index.html"));
+required.push(...statePages, ...metroPages);
 const errors = [];
 for (const f of required) {
-  try { await stat(path.join(dist, f)); } catch { errors.push(`missing ${f}`); }
+  try { await stat(path.join(dist, f)); } catch { errors.push("missing " + f); }
 }
 async function walk(dir) {
   const out = [];
@@ -24,25 +32,30 @@ const files = await walk(dist);
 const exists = async (p) => { try { await stat(p); return true; } catch { return false; } };
 const titles = new Map(), descs = new Map();
 let links = 0;
+const legacy = new Set(["houston/index.html", "dallas/index.html", "austin/index.html", "san-antonio/index.html", "fort-worth/index.html", "texas-statewide/index.html"]);
 for (const f of files) {
-  if (f.endsWith(".csv")) errors.push(`CSV in dist: ${f}`);
+  if (f.endsWith(".csv")) errors.push("CSV in dist: " + f);
   if (!f.endsWith(".html")) continue;
   const html = await readFile(f, "utf8");
   const rel = path.relative(dist, f);
   const t = html.match(/<title>(.*?)<\/title>/)?.[1];
   const d = html.match(/<meta name="description" content="(.*?)">/)?.[1];
-  if (!t) errors.push(`${rel}: no title`);
-  if (!d) errors.push(`${rel}: no description`);
-  if (t) { if (titles.has(t)) errors.push(`duplicate title: ${t}`); titles.set(t, rel); }
-  if (d) { if (descs.has(d)) errors.push(`duplicate description in ${rel}`); descs.set(d, rel); }
-  if (!/property="og:title"/.test(html)) errors.push(`${rel}: missing OpenGraph`);
+  if (!t) errors.push(rel + ": no title");
+  if (!d) errors.push(rel + ": no description");
+  if (t) { if (titles.has(t)) errors.push("duplicate title: " + t); titles.set(t, rel); }
+  if (d) { if (descs.has(d)) errors.push("duplicate description in " + rel); descs.set(d, rel); }
+  if (!/property="og:title"/.test(html)) errors.push(rel + ": missing OpenGraph");
+  if (/LoneStarPour/.test(html) && !/Formerly LoneStarPour|formerly LoneStarPour|alternateName/.test(html)) errors.push(rel + ": stale LoneStarPour branding");
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
-    try { JSON.parse(m[1]); } catch (e) { errors.push(`${rel}: invalid JSON-LD ${e.message}`); }
+    try { JSON.parse(m[1]); } catch (e) { errors.push(rel + ": invalid JSON-LD " + e.message); }
   }
-  if (rel !== "404.html") {
-    for (const type of ["Dataset", "FAQPage"]) if (rel !== "pricing/index.html" || type !== "Dataset") if (!html.includes(`"@type":"${type}"`)) errors.push(`${rel}: missing ${type} schema`);
-    if (!html.includes('"@type":"Product"') && rel !== "methodology/index.html") errors.push(`${rel}: missing Product schema`);
+  if (rel !== "404.html" && !legacy.has(rel)) {
+    for (const type of ["FAQPage"]) if (!html.includes('"@type":"' + type + '"')) errors.push(rel + ": missing " + type + " schema");
+    if (rel !== "pricing/index.html" && rel !== "methodology/index.html" && !html.includes('"@type":"Product"')) errors.push(rel + ": missing Product schema");
+    if ((statePages.includes(rel) || metroPages.includes(rel)) && !html.includes('"@type":"BreadcrumbList"')) errors.push(rel + ": missing BreadcrumbList schema");
+    if ((statePages.includes(rel) || metroPages.includes(rel) || rel === "free-sample/index.html") && !html.includes("data-sample-form")) errors.push(rel + ": missing lead magnet form");
   }
+  if (legacy.has(rel) && !/http-equiv="refresh"/.test(html)) errors.push(rel + ": legacy route missing redirect");
   for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     let l = m[1];
     if (/^(https?:|mailto:|tel:|data:)/.test(l)) continue;
@@ -55,24 +68,68 @@ for (const f of files) {
       target = clean.startsWith("/") ? path.join(dist, clean) : path.resolve(path.dirname(f), clean);
       if (clean.endsWith("/")) target = path.join(target, "index.html");
     }
-    if (!(await exists(target))) { errors.push(`${rel}: broken link ${l}`); continue; }
+    if (!(await exists(target))) { errors.push(rel + ": broken link " + l); continue; }
     if (hash && target.endsWith(".html")) {
       const th = await readFile(target, "utf8");
-      if (!th.includes(`id="${hash}"`)) errors.push(`${rel}: missing anchor #${hash} in ${l}`);
+      if (!th.includes('id="' + hash + '"')) errors.push(rel + ": missing anchor #" + hash + " in " + l);
     }
   }
 }
-// Sitemap URLs resolve
+// Sitemap URLs resolve and cover every indexable page
 const sm = await readFile(path.join(dist, "sitemap.xml"), "utf8");
+const smPaths = new Set();
 for (const m of sm.matchAll(/<loc>(.*?)<\/loc>/g)) {
   const u = new URL(m[1]).pathname;
+  smPaths.add(u);
   const target = path.join(dist, u.endsWith("/") ? u + "index.html" : u);
-  if (!(await exists(target))) errors.push(`sitemap: ${u} not found`);
+  if (!(await exists(target))) errors.push("sitemap: " + u + " not found");
 }
-// Protected fields
-const pub = await readFile(path.join(dist, "data/public-summary.json"), "utf8");
-for (const bad of ['"owner"', '"address"', '"zip"', '"phone"', '"application_id"']) if (pub.includes(bad)) errors.push(`public summary contains ${bad}`);
+for (const rel of [...statePages, ...metroPages, "free-sample/index.html", "states/index.html"]) {
+  const u = "/" + rel.replace(/index\.html$/, "");
+  if (!smPaths.has(u)) errors.push("sitemap missing " + u);
+}
+// Newly-issued states must never be described as pending in their own pages' titles
+for (const s of STATES.filter((x) => x.feedKind === "newly-issued")) {
+  for (const rel of ["states/" + s.slug + "/index.html", ...s.metros.map((m) => "states/" + s.slug + "/" + m.slug + "/index.html")]) {
+    const html = await readFile(path.join(dist, rel), "utf8").catch(() => "");
+    const t = html.match(/<title>(.*?)<\/title>/)?.[1] || "";
+    if (/pending/i.test(t)) errors.push(rel + ": newly-issued state titled as pending");
+    if (!/newly issued/i.test(html)) errors.push(rel + ": missing newly issued label");
+  }
+}
+// Protected fields in public data
+for (const pf of ["data/public-summary.json", "data/states-summary.json"]) {
+  const pub = await readFile(path.join(dist, pf), "utf8").catch(() => "");
+  for (const bad of ['"owner"', '"address"', '"zip"', '"phone"', '"application_id"', '"dba"', '"licensee"', '"legalname"', '"id"']) if (pub.includes(bad)) errors.push(pf + " contains " + bad);
+}
+// No leaked street addresses or phone numbers in public HTML/JSON:
+// compare against full private rows when they exist locally (private/ is git-ignored).
+const privDir = path.join(root, "private", "states");
+let leakChecked = 0;
+if (await exists(privDir)) {
+  const secrets = new Set();
+  for (const st of STATES) {
+    try {
+      const p = JSON.parse(await readFile(path.join(privDir, st.code + ".json"), "utf8"));
+      for (const r of p.rows) {
+        const a = String(r.address || "").trim();
+        if (a.length >= 10 && /^\d/.test(a)) secrets.add(a.toLowerCase());
+        const ph = String(r.phone || "").replace(/\D/g, "");
+        if (ph.length === 10) secrets.add(ph);
+      }
+    } catch {}
+  }
+  for (const f of files) {
+    if (!/\.(html|json|txt|xml)$/.test(f)) continue;
+    const txt = (await readFile(f, "utf8")).toLowerCase();
+    const digits = txt.replace(/[^\d]/g, " ");
+    for (const s of secrets) {
+      leakChecked++;
+      if (/^\d+$/.test(s)) { if (new RegExp("(^|\\D)" + s + "(\\D|$)").test(txt)) { errors.push(path.relative(dist, f) + ": leaked phone number"); break; } }
+      else if (txt.includes(s)) { errors.push(path.relative(dist, f) + ": leaked street address '" + s + "'"); break; }
+    }
+  }
+}
 
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log(`dist OK: ${required.length} required files present, ${titles.size} HTML pages with unique titles, ${links} internal links checked, no protected data.`);
-
+console.log("dist OK: " + required.length + " required files present (" + statePages.length + " state hubs, " + metroPages.length + " metro pages), " + titles.size + " HTML pages with unique titles, " + links + " internal links checked, no protected data.");

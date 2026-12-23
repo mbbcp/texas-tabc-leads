@@ -1,0 +1,198 @@
+#!/usr/bin/env node
+// Multi-state daily sync for Liquor Permit Leads.
+// 1. Runs scripts/fetch_states.py, which pulls live data for TX, NY, CA, VA, PA, CT,
+//    IN, WA (pending / new applications) and CO, MO (newly issued) into
+//    private/states/<ST>.json (git-ignored, full records).
+// 2. Builds the REDACTED public summary site/data/states-summary.json: aggregate
+//    counts, freshest dates, agency metadata, top areas, permit-type breakdowns and
+//    5 masked sample rows per state and per metro. No street addresses, ZIPs,
+//    phones, license IDs, or unmasked business names.
+// 3. Per-state resilience: if a state fails to refresh, its last-known-good public
+//    summary is kept and flagged "stale".
+// 4. Also refreshes the legacy Texas data/public-summary.json used by existing pages.
+import { spawnSync } from "node:child_process";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { STATES } from "./lib/states-meta.mjs";
+import { fetchPendingApplications, fetchSourceUpdatedAt, buildPublicSummary } from "./lib/tabc.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const priv = path.join(root, "private", "states");
+const outFile = path.join(root, "site", "data", "states-summary.json");
+const args = process.argv.slice(2);
+const now = new Date();
+
+if (!args.includes("--no-fetch")) {
+  const py = spawnSync("python3", [path.join(root, "scripts", "fetch_states.py")], { stdio: "inherit" });
+  if (py.status !== 0) console.error("fetch_states.py exited with " + py.status + "; falling back to last-known-good data where needed");
+}
+
+const readJson = async (p) => JSON.parse(await readFile(p, "utf8"));
+const previous = existsSync(outFile) ? await readJson(outFile).catch(() => null) : null;
+
+function maskName(name) {
+  const s = String(name || "").trim();
+  if (!s) return "Not listed";
+  return s
+    .split(/\s+/)
+    .map((w) => {
+      const lead = w.match(/^[^A-Za-z0-9]*/)?.[0] || "";
+      const core = w.slice(lead.length);
+      if (!core) return w;
+      if (/^\d/.test(core)) return lead + "•••";
+      const keep = core.length <= 3 ? 1 : 2;
+      return lead + core.slice(0, keep) + "•".repeat(Math.min(4, Math.max(2, core.length - keep)));
+    })
+    .join(" ");
+}
+
+function countBy(rows, fn) {
+  const m = new Map();
+  for (const r of rows) {
+    const k = fn(r) || "Unknown";
+    m.set(k, (m.get(k) || 0) + 1);
+  }
+  return [...m.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
+}
+
+function newestFirst(rows) {
+  return [...rows].sort((a, b) => (b.date || "").localeCompare(a.date || "") || String(b.id).localeCompare(String(a.id), undefined, { numeric: true }));
+}
+
+function samples(rows, n = 5) {
+  const sorted = newestFirst(rows);
+  const good = sorted.filter((r) => r.city || (r.area && !/unknown|not listed|out of state|no premises/i.test(r.area)));
+  const pool = good.length >= n ? good : sorted;
+  const pick = [];
+  const seen = new Set();
+  for (const r of pool) {
+    const k = (r.name || r.dba || "") + "|" + (r.city || "");
+    if (seen.has(k)) continue;
+    seen.add(k);
+    pick.push(r);
+    if (pick.length >= n) break;
+  }
+  return pick.map((r) => ({
+    date: r.date || "",
+    name: maskName(r.name || r.dba),
+    permitType: r.permitType || "Unknown",
+    city: r.city || "",
+    area: r.area || "",
+    status: r.status || "",
+  }));
+}
+
+function summarize(state, payload) {
+  const rows = payload.rows;
+  const dates = rows.map((r) => r.date).filter(Boolean).sort();
+  const areas = countBy(rows, (r) => r.area).map(([name, count]) => ({ name, count }));
+  const types = countBy(rows, (r) => r.permitType).map(([type, count]) => ({ type, count }));
+  const statuses = Object.fromEntries(countBy(rows, (r) => r.status));
+  const metros = {};
+  for (const m of state.metros) {
+    const set = new Set(m.areas.map((a) => a.toLowerCase()));
+    const list = rows.filter((r) => set.has(String(r.area || "").toLowerCase()));
+    metros[m.slug] = {
+      slug: m.slug,
+      name: m.name,
+      label: m.label,
+      count: list.length,
+      permitTypes: countBy(list, (r) => r.permitType).slice(0, 8).map(([type, count]) => ({ type, count })),
+      samples: samples(list, 5),
+      freshestDate: list.map((r) => r.date).filter(Boolean).sort().pop() || "",
+    };
+  }
+  return {
+    code: state.code,
+    slug: state.slug,
+    name: state.name,
+    feedKind: state.feedKind,
+    count: rows.length,
+    freshestDate: dates.pop() || "",
+    fetchedAt: payload.fetchedAt,
+    sourceMeta: payload.meta || {},
+    areaCount: areas.filter((a) => !/unknown|not listed|out of state|no premises/i.test(a.name)).length,
+    topAreas: areas.slice(0, 12),
+    permitTypes: types.slice(0, 15),
+    statuses,
+    samples: samples(rows, 5),
+    metros,
+  };
+}
+
+const states = {};
+const log = [];
+for (const st of STATES) {
+  const file = path.join(priv, st.code + ".json");
+  const errFile = path.join(priv, st.code + ".error");
+  const failed = existsSync(errFile);
+  const prev = previous && previous.states ? previous.states[st.code] : null;
+  let payload = null;
+  if (existsSync(file)) {
+    try { payload = await readJson(file); } catch { payload = null; }
+  }
+  if (payload && !failed) {
+    const s = summarize(st, payload);
+    s.refreshStatus = "fresh";
+    s.lastGoodAt = payload.fetchedAt;
+    states[st.code] = s;
+    log.push({ state: st.code, status: "fresh", count: s.count });
+  } else if (prev) {
+    states[st.code] = { ...prev, feedKind: st.feedKind, refreshStatus: "stale" };
+    let err = "no private data";
+    if (failed) err = (await readFile(errFile, "utf8")).slice(0, 200);
+    log.push({ state: st.code, status: "stale (kept last-known-good)", count: prev.count, error: err });
+  } else if (payload) {
+    const s = summarize(st, payload);
+    s.refreshStatus = "stale";
+    s.lastGoodAt = payload.fetchedAt;
+    states[st.code] = s;
+    log.push({ state: st.code, status: "stale (from previous private snapshot)", count: s.count });
+  } else {
+    log.push({ state: st.code, status: "missing", count: 0 });
+  }
+}
+
+const have = Object.values(states);
+const pending = have.filter((s) => s.feedKind === "pending");
+const issued = have.filter((s) => s.feedKind === "newly-issued");
+const summary = {
+  brand: "Liquor Permit Leads",
+  generatedAt: now.toISOString(),
+  national: {
+    statesCovered: have.length,
+    pendingStates: pending.length,
+    newlyIssuedStates: issued.length,
+    pendingTotal: pending.reduce((a, s) => a + s.count, 0),
+    newlyIssuedTotal: issued.reduce((a, s) => a + s.count, 0),
+    allTotal: have.reduce((a, s) => a + s.count, 0),
+  },
+  refreshLog: log,
+  states,
+};
+
+const json = JSON.stringify(summary, null, 2);
+const FORBIDDEN = ['"address"', '"zip"', '"phone"', '"owner"', '"application_id"', '"id"', '"dba"', '"licensee"', '"legalname"'];
+for (const f of FORBIDDEN) if (json.includes(f)) throw new Error("Public states summary contains protected field " + f);
+await mkdir(path.dirname(outFile), { recursive: true });
+await writeFile(outFile, json + "\n");
+
+console.log("\nMulti-state sync summary:");
+for (const l of log) console.log("  " + l.state + ": " + l.status + " - " + l.count + (l.error ? " - " + l.error : ""));
+console.log("  Pending total (8 states): " + summary.national.pendingTotal + "; newly issued (CO, MO): " + summary.national.newlyIssuedTotal);
+if (!have.length) { console.error("No state data available at all."); process.exit(1); }
+
+try {
+  const [rows, updatedAt] = await Promise.all([fetchPendingApplications(), fetchSourceUpdatedAt()]);
+  const tx = buildPublicSummary(rows, updatedAt);
+  tx.brand = "Liquor Permit Leads";
+  const t = JSON.stringify(tx, null, 2);
+  for (const f of ['"owner"', '"address"', '"zip"', '"phone"', '"application_id"']) if (t.includes(f)) throw new Error("legacy summary contains " + f);
+  await mkdir(path.join(root, "data"), { recursive: true });
+  await writeFile(path.join(root, "data", "public-summary.json"), t + "\n");
+  console.log("  Legacy Texas summary refreshed: " + tx.statewide.total + " pending");
+} catch (e) {
+  console.error("  Legacy Texas summary not refreshed (kept previous): " + e.message);
+}

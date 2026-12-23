@@ -1,5 +1,5 @@
 {
-  "brand": "LoneStarPour Leads",
+  "brand": "Liquor Permit Leads",
   "source": {
     "name": "Texas Alcoholic Beverage Commission – Pending Original New Primary and Subordinate License Application(s)",
     "datasetId": "mxm5-tdpj",
@@ -7,7 +7,7 @@
     "page": "https://data.texas.gov/dataset/Pending-Original-New-Primary-and-Subordinate-Licen/mxm5-tdpj",
     "sourceUpdatedAt": "2026-12-22T12:55:03.000Z"
   },
-  "generatedAt": "2026-12-23T00:17:13.746Z",
+  "generatedAt": "2026-12-23T02:04:33.221Z",
   "statewide": {
     "total": 796,
     "primaryApplications": 545,
