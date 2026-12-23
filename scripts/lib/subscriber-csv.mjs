@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { STATES } from "./states-meta.mjs";
 import { fetchPendingApplications } from "./tabc.mjs";
 import { LOOKUP_COLUMNS, lookupUrls } from "./lookup-urls.mjs";
+import { venueCategory, statusStage, eventType } from "./harmonize.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const priv = path.join(root, "private", "states");
@@ -65,6 +66,9 @@ const COLUMNS = [
   ["permitName", "Permit Type"],
   ["status", "Status"],
   ["feed", "Feed Type"],
+  ["venueCategory", "Venue Category"],
+  ["statusStage", "Status Stage"],
+  ["eventType", "Event Type"],
   ["date", "Date"],
   ["phone", "Phone"],
   ...LOOKUP_COLUMNS,
@@ -103,6 +107,9 @@ export async function buildSubscriberCsv(coverage) {
       permitName: permitName(r.state, r.permitType),
       feed: FEED_KIND[r.state] === "newly-issued" ? "Newly issued license" : r.state === "WA" ? "New application (last 30 days)" : "Pending application",
       date: r.date ? String(r.date).slice(0, 10) : "",
+      venueCategory: venueCategory(permitName(r.state, r.permitType), r.permitType),
+      statusStage: statusStage(r.status, FEED_KIND[r.state]),
+      eventType: eventType(r.status, FEED_KIND[r.state]),
     };
     Object.assign(rec, lookupUrls(r.state, rec));
     lines.push(COLUMNS.map(([k]) => cell(rec[k])).join(","));

@@ -1,0 +1,48 @@
+// Harmonized national schema layer.
+// Raw state feeds are normalized to one record shape in fetch_states.py
+// (id,name,dba,address,city,county,area,permitType,status,date,phone,zip).
+// This module adds the cross-state semantics the national product needs:
+// venue_category, status_stage, and event_type, derived from the decoded
+// permit name + raw status so every state filters the same way.
+const CATEGORY_RULES = [
+  [/hotel|lodging/i, "Hotel"],
+  [/grocery|supermarket|drug store/i, "Grocery"],
+  [/package store|liquor store|off-sale general|off-premise.*liquor|original package/i, "Liquor / package store"],
+  [/off-sale|off-premise|to go|retail dealer.*off/i, "Retail (off-premise)"],
+  [/cater/i, "Caterer / event venue"],
+  [/banquet|event venue|wedding/i, "Event venue"],
+  [/brew|winery|winegrower|distill|manufacturer/i, "Producer (brewery/winery/distillery)"],
+  [/private club|club/i, "Private club"],
+  [/restaurant|eating place|cafe|food|snack bar|rest lounge|takeout/i, "Restaurant"],
+  [/bar|tavern|nightclub|public premises|mixed beverage|on-premise|on-sale|retail by drink|fermented malt|beer & wine \(city\)|late hours/i, "Bar / on-premise"],
+  [/distributor|wholesale/i, "Distributor / wholesale"],
+  [/tobacco/i, "Tobacco (non-venue)"],
+  [/shipper|carrier|transport|import personal|direct shipment|importer/i, "Shipper / carrier (non-venue)"],
+  [/specialty establishment/i, "Retail (off-premise)"],
+];
+export function venueCategory(permitName, permitType) {
+  const s = `${permitName || ""} ${permitType || ""}`;
+  for (const [re, cat] of CATEGORY_RULES) if (re.test(s)) return cat;
+  return "Other / unclassified";
+}
+export function statusStage(status, feedKind) {
+  const s = String(status || "").toLowerCase();
+  if (/out of business|closed|expired|cancel|denied|withdrawn|revoked/.test(s)) return "closed";
+  if (/transfer|assumption/.test(s)) return "transfer";
+  if (/conditionally approved|approved for provisional|provisional/.test(s)) return "conditionally_approved";
+  if (/final inspection/.test(s)) return "final_inspection";
+  if (/hearing|reconsideration|protest/.test(s)) return "hearing";
+  if (/issued|recently approved|active/.test(s) || feedKind === "newly-issued") return "issued";
+  if (/received|intake|new application|application accepted/.test(s)) return "intake";
+  if (/incomplete|deficiency/.test(s)) return "incomplete";
+  if (/review|pending|placard|approval needed|no action/.test(s)) return "in_review";
+  return "in_review";
+}
+export function eventType(status, feedKind) {
+  const stage = statusStage(status, feedKind);
+  if (stage === "transfer") return "transfer";
+  if (stage === "issued") return "newly_issued";
+  if (stage === "closed") return "closed";
+  return "new_application";
+}
+export const OPEN_STAGES = ["intake", "incomplete", "in_review", "hearing", "conditionally_approved", "final_inspection", "transfer"];

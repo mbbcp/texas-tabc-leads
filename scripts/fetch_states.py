@@ -360,8 +360,11 @@ def fetch_co(today):
 def fetch_mo(today):
     b, _ = get("https://data.mo.gov/resource/dymb-xy5c.json?$limit=50000")
     rows = json.loads(b)
-    out = []
+    out, excluded = [], 0
     for r in rows:
+        if clean(r.get("current_status")).lower() != "active":
+            excluded += 1
+            continue
         county = title(clean(r.get("county")))
         county = county.replace("St. Louis", "St. Louis").replace("St Louis", "St. Louis")
         addr = clean(f"{clean(r.get('street_number'))} {clean(r.get('street'))}")
@@ -369,7 +372,7 @@ def fetch_mo(today):
                        title(r.get("city")), county, county or "Unknown", r.get("license_type"),
                        clean(r.get("current_status")) or "Issued", sane_date(iso_date(r.get("original_date")), today),
                        "", r.get("zip_code")))
-    return out, {"rawRows": len(rows)}
+    return out, {"rawRows": len(rows), "closedOrInactiveExcluded": excluded}
 
 
 FETCHERS = {"TX": fetch_tx, "NY": fetch_ny, "CA": fetch_ca, "VA": fetch_va, "PA": fetch_pa,

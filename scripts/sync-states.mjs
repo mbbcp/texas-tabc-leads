@@ -16,6 +16,8 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { STATES } from "./lib/states-meta.mjs";
+import { venueCategory, statusStage, eventType, OPEN_STAGES } from "./lib/harmonize.mjs";
+import { createHash } from "node:crypto";
 import { fetchPendingApplications, fetchSourceUpdatedAt, buildPublicSummary } from "./lib/tabc.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -31,6 +33,30 @@ if (!args.includes("--no-fetch")) {
 
 const readJson = async (p) => JSON.parse(await readFile(p, "utf8"));
 const previous = existsSync(outFile) ? await readJson(outFile).catch(() => null) : null;
+// First-seen tracking: hashed record IDs -> [firstSeenDate, source].
+// source "date" = backfilled from filing date, "backfill" = present when
+// tracking started (excluded from new-add counts), "observed" = first
+// appeared in a daily snapshot after tracking started. Only reliable way
+// to count new adds for states with no filing date (CA, CT, PA, VA).
+// Committed by the daily workflow; hashes only, no PII.
+const seenFile = path.join(root, "data", "seen-ids.json");
+const seen = existsSync(seenFile) ? await readJson(seenFile).catch(() => ({})) : {};
+const todayStr = now.toISOString().slice(0, 10);
+const seenKey = (code, id) => createHash("sha256").update(code + ":" + id).digest("hex").slice(0, 24);
+function trackSeen(state, rows) {
+  let new7 = 0, new30 = 0;
+  const d7 = new Date(now - 7 * 864e5).toISOString().slice(0, 10);
+  const d30 = new Date(now - 30 * 864e5).toISOString().slice(0, 10);
+  for (const r of rows) {
+    const k = seenKey(state.code, r.id || (r.name + "|" + r.address));
+    if (!seen[k]) seen[k] = r.date ? [r.date, "date"] : [todayStr, "backfill"];
+    else if (seen[k][1] === "backfill" && r.date) seen[k] = [r.date, "date"];
+    const [first, src] = seen[k];
+    if (src !== "backfill") { if (first >= d30) new30++; if (first >= d7) new7++; }
+    r.firstSeen = first;
+  }
+  return { new7, new30 };
+}
 
 function maskName(name) {
   const s = String(name || "").trim();
@@ -90,6 +116,12 @@ function summarize(state, payload) {
   const areas = countBy(rows, (r) => r.area).map(([name, count]) => ({ name, count }));
   const types = countBy(rows, (r) => r.permitType).map(([type, count]) => ({ type, count }));
   const statuses = Object.fromEntries(countBy(rows, (r) => r.status));
+  const decoder = new Map((state.decoder || []).map(([c, n]) => [String(c).toLowerCase(), n]));
+  const permitName = (r) => decoder.get(String(r.permitType || "").toLowerCase()) || r.permitType || "";
+  const venueCategories = Object.fromEntries(countBy(rows, (r) => venueCategory(permitName(r), r.permitType)));
+  const statusStages = Object.fromEntries(countBy(rows, (r) => statusStage(r.status, state.feedKind)));
+  const eventTypes = Object.fromEntries(countBy(rows, (r) => eventType(r.status, state.feedKind)));
+  const queueOpen = rows.filter((r) => OPEN_STAGES.includes(statusStage(r.status, state.feedKind))).length;
   const metros = {};
   for (const m of state.metros) {
     const set = new Set(m.areas.map((a) => a.toLowerCase()));
@@ -117,6 +149,10 @@ function summarize(state, payload) {
     topAreas: areas.slice(0, 12),
     permitTypes: types.slice(0, 15),
     statuses,
+    venueCategories,
+    statusStages,
+    eventTypes,
+    queueOpen,
     samples: samples(rows, 5),
     metros,
   };
@@ -134,7 +170,9 @@ for (const st of STATES) {
     try { payload = await readJson(file); } catch { payload = null; }
   }
   if (payload && !failed) {
+    const adds = trackSeen(st, payload.rows);
     const s = summarize(st, payload);
+    s.newLast7 = adds.new7; s.newLast30 = adds.new30;
     s.refreshStatus = "fresh";
     s.lastGoodAt = payload.fetchedAt;
     states[st.code] = s;
@@ -168,6 +206,10 @@ const summary = {
     pendingTotal: pending.reduce((a, s) => a + s.count, 0),
     newlyIssuedTotal: issued.reduce((a, s) => a + s.count, 0),
     allTotal: have.reduce((a, s) => a + s.count, 0),
+    queueOpen: have.reduce((a, s) => a + (s.queueOpen || 0), 0),
+    newLast7: have.reduce((a, s) => a + (s.newLast7 || 0), 0),
+    newLast30: have.reduce((a, s) => a + (s.newLast30 || 0), 0),
+    trackingNote: "newLast7/newLast30 count records first seen in that window (filing date where published, else first daily snapshot containing the record). Backfilled undated records are excluded until observed turnover accumulates.",
   },
   refreshLog: log,
   states,
@@ -178,6 +220,7 @@ const FORBIDDEN = ['"address"', '"zip"', '"phone"', '"owner"', '"application_id"
 for (const f of FORBIDDEN) if (json.includes(f)) throw new Error("Public states summary contains protected field " + f);
 await mkdir(path.dirname(outFile), { recursive: true });
 await writeFile(outFile, json + "\n");
+await writeFile(seenFile, JSON.stringify(seen) + "\n");
 
 console.log("\nMulti-state sync summary:");
 for (const l of log) console.log("  " + l.state + ": " + l.status + " - " + l.count + (l.error ? " - " + l.error : ""));

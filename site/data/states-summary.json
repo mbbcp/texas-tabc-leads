@@ -1,13 +1,17 @@
 {
   "brand": "Liquor Permit Leads",
-  "generatedAt": "2026-12-23T20:36:40.404Z",
+  "generatedAt": "2026-12-23T20:44:52.136Z",
   "national": {
     "statesCovered": 10,
     "pendingStates": 8,
     "newlyIssuedStates": 2,
     "pendingTotal": 12541,
-    "newlyIssuedTotal": 742,
-    "allTotal": 13283
+    "newlyIssuedTotal": 655,
+    "allTotal": 13196,
+    "queueOpen": 12541,
+    "newLast7": 318,
+    "newLast30": 1333,
+    "trackingNote": "newLast7/newLast30 count records first seen in that window (filing date where published, else first daily snapshot containing the record). Backfilled undated records are excluded until observed turnover accumulates."
   },
   "refreshLog": [
     {
@@ -58,7 +62,7 @@
     {
       "state": "MO",
       "status": "fresh",
-      "count": 312
+      "count": 225
     }
   ],
   "states": {
@@ -69,7 +73,7 @@
       "feedKind": "pending",
       "count": 775,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-23T20:36:41.112425+00:00",
+      "fetchedAt": "2026-12-23T20:44:53.835448+00:00",
       "sourceMeta": {
         "rawRows": 775
       },
@@ -190,6 +194,22 @@
         "Pending – In Review": 700,
         "Received": 75
       },
+      "venueCategories": {
+        "Bar / on-premise": 264,
+        "Other / unclassified": 175,
+        "Restaurant": 163,
+        "Liquor / package store": 86,
+        "Retail (off-premise)": 80,
+        "Private club": 7
+      },
+      "statusStages": {
+        "in_review": 700,
+        "intake": 75
+      },
+      "eventTypes": {
+        "new_application": 775
+      },
+      "queueOpen": 775,
       "samples": [
         {
           "date": "2026-12-23",
@@ -732,8 +752,10 @@
           "freshestDate": "2026-12-21"
         }
       },
+      "newLast7": 165,
+      "newLast30": 590,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:36:41.112425+00:00"
+      "lastGoodAt": "2026-12-23T20:44:53.835448+00:00"
     },
     "CA": {
       "code": "CA",
@@ -742,7 +764,7 @@
       "feedKind": "pending",
       "count": 5599,
       "freshestDate": "",
-      "fetchedAt": "2026-12-23T20:36:49.328118+00:00",
+      "fetchedAt": "2026-12-23T20:45:10.122649+00:00",
       "sourceMeta": {
         "rawRows": 129423,
         "pendingTypeRows": 7109,
@@ -866,6 +888,22 @@
       "statuses": {
         "Pending application": 5599
       },
+      "venueCategories": {
+        "Restaurant": 2516,
+        "Other / unclassified": 1198,
+        "Liquor / package store": 762,
+        "Retail (off-premise)": 592,
+        "Producer (brewery/winery/distillery)": 359,
+        "Bar / on-premise": 171,
+        "Caterer / event venue": 1
+      },
+      "statusStages": {
+        "in_review": 5599
+      },
+      "eventTypes": {
+        "new_application": 5599
+      },
+      "queueOpen": 5599,
       "samples": [
         {
           "date": "",
@@ -1242,8 +1280,10 @@
           "freshestDate": ""
         }
       },
+      "newLast7": 0,
+      "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:36:49.328118+00:00"
+      "lastGoodAt": "2026-12-23T20:45:10.122649+00:00"
     },
     "NY": {
       "code": "NY",
@@ -1252,7 +1292,7 @@
       "feedKind": "pending",
       "count": 2979,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-23T20:36:42.044552+00:00",
+      "fetchedAt": "2026-12-23T20:44:56.016777+00:00",
       "sourceMeta": {
         "rawRows": 2979
       },
@@ -1375,6 +1415,29 @@
         "Conditionally Approved": 780,
         "Reconsideration": 64
       },
+      "venueCategories": {
+        "Restaurant": 1623,
+        "Grocery": 878,
+        "Liquor / package store": 178,
+        "Caterer / event venue": 78,
+        "Hotel": 52,
+        "Producer (brewery/winery/distillery)": 48,
+        "Other / unclassified": 46,
+        "Distributor / wholesale": 25,
+        "Private club": 24,
+        "Bar / on-premise": 15,
+        "Shipper / carrier (non-venue)": 12
+      },
+      "statusStages": {
+        "intake": 1132,
+        "in_review": 1003,
+        "conditionally_approved": 780,
+        "hearing": 64
+      },
+      "eventTypes": {
+        "new_application": 2979
+      },
+      "queueOpen": 2979,
       "samples": [
         {
           "date": "2026-12-22",
@@ -1751,8 +1814,10 @@
           "freshestDate": "2026-12-22"
         }
       },
+      "newLast7": 22,
+      "newLast30": 289,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:36:42.044552+00:00"
+      "lastGoodAt": "2026-12-23T20:44:56.016777+00:00"
     },
     "VA": {
       "code": "VA",
@@ -1761,7 +1826,7 @@
       "feedKind": "pending",
       "count": 1701,
       "freshestDate": "",
-      "fetchedAt": "2026-12-23T20:37:01.128285+00:00",
+      "fetchedAt": "2026-12-23T20:45:30.856124+00:00",
       "sourceMeta": {
         "rawRows": 68445,
         "applicationRows": 1705,
@@ -1885,6 +1950,27 @@
         "Pending": 1700,
         "Pending Hearing": 1
       },
+      "venueCategories": {
+        "Caterer / event venue": 461,
+        "Tobacco (non-venue)": 329,
+        "Shipper / carrier (non-venue)": 325,
+        "Retail (off-premise)": 184,
+        "Other / unclassified": 173,
+        "Event venue": 138,
+        "Producer (brewery/winery/distillery)": 47,
+        "Distributor / wholesale": 19,
+        "Hotel": 17,
+        "Bar / on-premise": 5,
+        "Private club": 3
+      },
+      "statusStages": {
+        "in_review": 1700,
+        "hearing": 1
+      },
+      "eventTypes": {
+        "new_application": 1701
+      },
+      "queueOpen": 1701,
       "samples": [
         {
           "date": "",
@@ -2178,8 +2264,10 @@
           "freshestDate": ""
         }
       },
+      "newLast7": 0,
+      "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:37:01.128285+00:00"
+      "lastGoodAt": "2026-12-23T20:45:30.856124+00:00"
     },
     "PA": {
       "code": "PA",
@@ -2188,7 +2276,7 @@
       "feedKind": "pending",
       "count": 753,
       "freshestDate": "",
-      "fetchedAt": "2026-12-23T20:37:12.166666+00:00",
+      "fetchedAt": "2026-12-23T20:45:49.173877+00:00",
       "sourceMeta": {
         "rawRows": 61516
       },
@@ -2308,6 +2396,24 @@
       "statuses": {
         "Pending": 753
       },
+      "venueCategories": {
+        "Restaurant": 415,
+        "Producer (brewery/winery/distillery)": 184,
+        "Hotel": 57,
+        "Other / unclassified": 35,
+        "Distributor / wholesale": 27,
+        "Shipper / carrier (non-venue)": 26,
+        "Private club": 4,
+        "Caterer / event venue": 3,
+        "Bar / on-premise": 2
+      },
+      "statusStages": {
+        "in_review": 753
+      },
+      "eventTypes": {
+        "new_application": 753
+      },
+      "queueOpen": 753,
       "samples": [
         {
           "date": "",
@@ -2518,8 +2624,10 @@
           "freshestDate": ""
         }
       },
+      "newLast7": 0,
+      "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:37:12.166666+00:00"
+      "lastGoodAt": "2026-12-23T20:45:49.173877+00:00"
     },
     "CT": {
       "code": "CT",
@@ -2528,7 +2636,7 @@
       "feedKind": "pending",
       "count": 362,
       "freshestDate": "",
-      "fetchedAt": "2026-12-23T20:37:13.713914+00:00",
+      "fetchedAt": "2026-12-23T20:45:50.864064+00:00",
       "sourceMeta": {
         "rawRows": 362
       },
@@ -2658,6 +2766,24 @@
         "COMMISSION FINAL APPROVAL REQUIRED": 1,
         "Pending": 1
       },
+      "venueCategories": {
+        "Other / unclassified": 207,
+        "Restaurant": 94,
+        "Grocery": 27,
+        "Liquor / package store": 24,
+        "Caterer / event venue": 6,
+        "Hotel": 4
+      },
+      "statusStages": {
+        "intake": 257,
+        "conditionally_approved": 56,
+        "final_inspection": 25,
+        "in_review": 24
+      },
+      "eventTypes": {
+        "new_application": 362
+      },
+      "queueOpen": 362,
       "samples": [
         {
           "date": "",
@@ -2848,8 +2974,10 @@
           "freshestDate": ""
         }
       },
+      "newLast7": 0,
+      "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:37:13.713914+00:00"
+      "lastGoodAt": "2026-12-23T20:45:50.864064+00:00"
     },
     "IN": {
       "code": "IN",
@@ -2858,7 +2986,7 @@
       "feedKind": "pending",
       "count": 227,
       "freshestDate": "2026-12-18",
-      "fetchedAt": "2026-12-23T20:37:23.045752+00:00",
+      "fetchedAt": "2026-12-23T20:46:01.840959+00:00",
       "sourceMeta": {
         "rawRows": 17082
       },
@@ -2979,6 +3107,24 @@
         "Pending Application": 144,
         "Transfer Pending": 83
       },
+      "venueCategories": {
+        "Restaurant": 116,
+        "Grocery": 43,
+        "Caterer / event venue": 34,
+        "Other / unclassified": 25,
+        "Liquor / package store": 6,
+        "Producer (brewery/winery/distillery)": 2,
+        "Hotel": 1
+      },
+      "statusStages": {
+        "in_review": 144,
+        "transfer": 83
+      },
+      "eventTypes": {
+        "new_application": 144,
+        "transfer": 83
+      },
+      "queueOpen": 227,
       "samples": [
         {
           "date": "2026-12-18",
@@ -3185,8 +3331,10 @@
           "freshestDate": "2026-12-18"
         }
       },
+      "newLast7": 7,
+      "newLast30": 53,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:37:23.045752+00:00"
+      "lastGoodAt": "2026-12-23T20:46:01.840959+00:00"
     },
     "WA": {
       "code": "WA",
@@ -3195,7 +3343,7 @@
       "feedKind": "pending",
       "count": 145,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-23T20:37:24.731649+00:00",
+      "fetchedAt": "2026-12-23T20:46:08.213934+00:00",
       "sourceMeta": {
         "sectionRecords": 2082,
         "cannabisExcluded": 20,
@@ -3318,6 +3466,27 @@
         "NEW APPLICATION": 105,
         "ASSUMPTION": 40
       },
+      "venueCategories": {
+        "Other / unclassified": 53,
+        "Restaurant": 33,
+        "Grocery": 21,
+        "Shipper / carrier (non-venue)": 17,
+        "Caterer / event venue": 9,
+        "Producer (brewery/winery/distillery)": 5,
+        "Private club": 4,
+        "Bar / on-premise": 1,
+        "Hotel": 1,
+        "Retail (off-premise)": 1
+      },
+      "statusStages": {
+        "intake": 105,
+        "transfer": 40
+      },
+      "eventTypes": {
+        "new_application": 105,
+        "transfer": 40
+      },
+      "queueOpen": 145,
       "samples": [
         {
           "date": "2026-12-23",
@@ -3528,8 +3697,10 @@
           "freshestDate": "2026-12-23"
         }
       },
+      "newLast7": 35,
+      "newLast30": 145,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:37:24.731649+00:00"
+      "lastGoodAt": "2026-12-23T20:46:08.213934+00:00"
     },
     "CO": {
       "code": "CO",
@@ -3538,7 +3709,7 @@
       "feedKind": "newly-issued",
       "count": 430,
       "freshestDate": "2026-11-30",
-      "fetchedAt": "2026-12-23T20:37:25.624868+00:00",
+      "fetchedAt": "2026-12-23T20:46:09.966962+00:00",
       "sourceMeta": {
         "rawRows": 527,
         "tobaccoOrEventExcluded": 97
@@ -3659,6 +3830,23 @@
       "statuses": {
         "Recently approved (issued)": 430
       },
+      "venueCategories": {
+        "Bar / on-premise": 148,
+        "Restaurant": 89,
+        "Hotel": 77,
+        "Other / unclassified": 50,
+        "Shipper / carrier (non-venue)": 22,
+        "Producer (brewery/winery/distillery)": 20,
+        "Distributor / wholesale": 13,
+        "Liquor / package store": 11
+      },
+      "statusStages": {
+        "issued": 430
+      },
+      "eventTypes": {
+        "newly_issued": 430
+      },
+      "queueOpen": 0,
       "samples": [
         {
           "date": "2026-11-30",
@@ -3869,52 +4057,47 @@
           "freshestDate": "2026-11-30"
         }
       },
+      "newLast7": 0,
+      "newLast30": 31,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:37:25.624868+00:00"
+      "lastGoodAt": "2026-12-23T20:46:09.966962+00:00"
     },
     "MO": {
       "code": "MO",
       "slug": "missouri",
       "name": "Missouri",
       "feedKind": "newly-issued",
-      "count": 312,
+      "count": 225,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-23T20:37:26.267918+00:00",
+      "fetchedAt": "2026-12-23T20:46:12.522496+00:00",
       "sourceMeta": {
-        "rawRows": 312
+        "rawRows": 312,
+        "closedOrInactiveExcluded": 87
       },
-      "areaCount": 48,
+      "areaCount": 42,
       "topAreas": [
         {
           "name": "St. Louis City",
-          "count": 51
+          "count": 36
         },
         {
           "name": "Jackson County",
-          "count": 48
+          "count": 29
         },
         {
           "name": "St. Louis County",
-          "count": 28
-        },
-        {
-          "name": "Greene County",
-          "count": 15
+          "count": 23
         },
         {
           "name": "St. Charles County",
-          "count": 14
-        },
-        {
-          "name": "Taney County",
           "count": 13
         },
         {
-          "name": "Franklin County",
-          "count": 12
+          "name": "00 - Out Of State",
+          "count": 11
         },
         {
-          "name": "00 - Out Of State",
+          "name": "Franklin County",
           "count": 11
         },
         {
@@ -3922,69 +4105,69 @@
           "count": 10
         },
         {
-          "name": "Boone County",
-          "count": 7
+          "name": "Taney County",
+          "count": 8
         },
         {
-          "name": "Jasper County",
+          "name": "Greene County",
           "count": 7
         },
         {
           "name": "Jefferson County",
           "count": 7
+        },
+        {
+          "name": "Boone County",
+          "count": 6
+        },
+        {
+          "name": "Cole County",
+          "count": 4
         }
       ],
       "permitTypes": [
-        {
-          "type": "Caterer - Retail by Drink",
-          "count": 59
-        },
-        {
-          "type": "RDC1 Event Permit - Retail by Drink",
-          "count": 43
-        },
         {
           "type": "Retail by Drink",
           "count": 33
         },
         {
           "type": "Sunday by Drink",
-          "count": 32
+          "count": 31
         },
         {
           "type": "Original Package Liquor",
           "count": 25
         },
         {
-          "type": "Picnic - Retail by Drink",
-          "count": 20
+          "type": "Caterer - Retail by Drink",
+          "count": 24
         },
         {
           "type": "Sunday Original Package",
           "count": 20
         },
         {
-          "type": "Beer & Light Wine by Drink",
-          "count": 12
+          "type": "RDC1 Event Permit - Retail by Drink",
+          "count": 19
         },
         {
           "type": "Retail by Drink - Resort",
           "count": 11
         },
         {
+          "type": "Beer & Light Wine by Drink",
+          "count": 10
+        },
+        {
+          "type": "Picnic - Retail by Drink",
+          "count": 7
+        },
+        {
           "type": "Original Package Tasting",
           "count": 6
         },
         {
-          "type": "RDC5 Event Permit - Retail by Drink",
-          "count": 6
-        },
-        {
           "type": "Retail by Drink - Resort Temporary",
-          "count": 6
-        },
-        {
-          "type": "Sunday Beer & Light Wine by Drink",
           "count": 5
         },
         {
@@ -3992,16 +4175,37 @@
           "count": 4
         },
         {
-          "type": "Caterer - Beer & Light Wine by Drink",
+          "type": "Liquor Solicitor - Out-State",
+          "count": 4
+        },
+        {
+          "type": "RDC5 Event Permit - Retail by Drink",
+          "count": 4
+        },
+        {
+          "type": "Sunday Beer & Light Wine by Drink",
           "count": 4
         }
       ],
       "statuses": {
-        "Active": 225,
-        "Out of Business": 81,
-        "Closed": 5,
-        "Expired": 1
+        "Active": 225
       },
+      "venueCategories": {
+        "Bar / on-premise": 80,
+        "Other / unclassified": 56,
+        "Liquor / package store": 52,
+        "Caterer / event venue": 27,
+        "Producer (brewery/winery/distillery)": 5,
+        "Shipper / carrier (non-venue)": 4,
+        "Distributor / wholesale": 1
+      },
+      "statusStages": {
+        "issued": 225
+      },
+      "eventTypes": {
+        "newly_issued": 225
+      },
+      "queueOpen": 0,
       "samples": [
         {
           "date": "2026-12-22",
@@ -4049,19 +4253,11 @@
           "slug": "kansas-city",
           "name": "Kansas City",
           "label": "Kansas City area (Jackson County)",
-          "count": 48,
+          "count": 29,
           "permitTypes": [
             {
               "type": "RDC1 Event Permit - Retail by Drink",
-              "count": 11
-            },
-            {
-              "type": "Picnic - Retail by Drink",
-              "count": 10
-            },
-            {
-              "type": "Caterer - Retail by Drink",
-              "count": 7
+              "count": 6
             },
             {
               "type": "Retail by Drink",
@@ -4070,6 +4266,10 @@
             {
               "type": "Sunday by Drink",
               "count": 4
+            },
+            {
+              "type": "Caterer - Retail by Drink",
+              "count": 3
             },
             {
               "type": "Original Package Liquor",
@@ -4081,6 +4281,10 @@
             },
             {
               "type": "22% Manufacturer Solicitor",
+              "count": 1
+            },
+            {
+              "type": "22% Wholesale Solicitor",
               "count": 1
             }
           ],
@@ -4132,16 +4336,8 @@
           "slug": "st-louis",
           "name": "St. Louis",
           "label": "St. Louis (St. Louis City & County)",
-          "count": 79,
+          "count": 59,
           "permitTypes": [
-            {
-              "type": "Caterer - Retail by Drink",
-              "count": 16
-            },
-            {
-              "type": "RDC1 Event Permit - Retail by Drink",
-              "count": 16
-            },
             {
               "type": "Retail by Drink",
               "count": 12
@@ -4151,8 +4347,16 @@
               "count": 11
             },
             {
+              "type": "Caterer - Retail by Drink",
+              "count": 9
+            },
+            {
               "type": "Original Package Liquor",
               "count": 8
+            },
+            {
+              "type": "RDC1 Event Permit - Retail by Drink",
+              "count": 7
             },
             {
               "type": "Sunday Original Package",
@@ -4212,8 +4416,10 @@
           "freshestDate": "2026-12-22"
         }
       },
+      "newLast7": 89,
+      "newLast30": 225,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:37:26.267918+00:00"
+      "lastGoodAt": "2026-12-23T20:46:12.522496+00:00"
     }
   }
 }
