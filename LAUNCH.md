@@ -2,12 +2,18 @@
 
 The site, data sync, and delivery code are built and pushed. Four setup steps take it live and able to accept payments. No secret values are stored in this repo.
 
-## 1. Stripe: connect your bank and create the 2 Payment Links
-1. In the [Stripe Dashboard](https://dashboard.stripe.com), finish account activation and add your bank account under **Settings -> Bank accounts and scheduling** (this is where payouts go).
-2. Turn on **ACH Direct Debit** under **Settings -> Payment methods**.
-3. Create product **Liquor Permit Leads: Single Metro**, price **$49.00 USD, recurring monthly**. Then go to **Payment Links -> New**, choose that product, and set it to collect the customer email. Under **Custom fields**, add a **Dropdown** labeled "Which metro?" with these options: Houston (Harris County), Dallas County, Austin (Travis County), San Antonio (Bexar County), Fort Worth (Tarrant County). Under payment methods, make sure **Card** and **ACH Direct Debit** are enabled. Create the link and copy its URL (`https://buy.stripe.com/...`).
-4. Create product **Liquor Permit Leads — Single State**, price **$99.00 USD, recurring monthly**. Create a Payment Link for it with Card and ACH Direct Debit enabled, and copy its URL.
-5. Paste the two URLs into `site/config.json` as `stripeMetroLink` and `stripeStatewideLink`, then commit and push. The Subscribe buttons will switch from the "checkout being connected" notice to Stripe checkout. Metro page buttons add `?client_reference_id=<metro>` automatically so the delivery system knows which metro was bought.
+## 1. Stripe: live products and Payment Links (done programmatically, 2026-12-23)
+Two plans only, created in the live `liquorpermitleads` Stripe account (not sandbox/test). No manual dashboard product setup is needed. Automatic tax is not enabled; prices are flat as shown on the site.
+
+| Plan | Price | Product | Price ID | Payment Link |
+| --- | --- | --- | --- | --- |
+| Single State | $99/mo | `prod_VreZG7r1S59neP` | `price_1UpvGVELQRSdKeB6kgKeBvRx` | https://buy.stripe.com/4gM7sL1om3xK1x5gsc1kA00 (`plink_1UpvJxELQRSdKeB64DLLgM5V`) |
+| National | $199/mo | `prod_VreabrVrYkchKT` | `price_1UpvGyELQRSdKeB6onzKstdG` | https://buy.stripe.com/5kQ3cvgjg0lycbJ7VG1kA01 (`plink_1UpvauELQRSdKeB6heTWfUda`) |
+
+- Both links accept card and ACH Direct Debit and carry `plan=state` / `plan=national` metadata on the product, price, Payment Link, and subscription.
+- Single State requires the `state` dropdown at checkout: CA, NY, VA, TX, PA, CT, IN, WA, CO, MO. Site buttons also pass `client_reference_id=<state code>` (or `national`) as a fallback.
+- The live links are in `site/config.json` as `stripeStateLink` and `stripeNationalLink`. The old test-mode metro/statewide links were removed.
+- Still account-side, not code: confirm a payout bank account is attached in Stripe and clear any identity-verification requirement, or payouts will sit in the Stripe balance.
 
 ## 2. Supabase: create the subscriber tables
 1. Create a free project at [supabase.com](https://supabase.com) (or use an existing one).
@@ -31,15 +37,15 @@ The site, data sync, and delivery code are built and pushed. Four setup steps ta
 - Add the site to [Google Search Console](https://search.google.com/search-console) and submit `/sitemap.xml`.
 
 ## How delivery works
-- A buyer pays through a Stripe Payment Link. Stripe calls `/api/stripe-webhook`, which verifies the signature and saves the subscriber (email, plan, metro, Stripe customer, status) to Supabase.
-- The webhook fetches the live TABC feed, builds the full CSV for the buyer's metro or statewide, and emails it through Resend. ACH payments that are still processing are marked `pending_payment`, and the welcome email goes out when `checkout.session.async_payment_succeeded` arrives.
-- Every day at 13:15 UTC, `.github/workflows/daily-sync.yml` refreshes `data/public-summary.json` (which triggers a Cloudflare redeploy) and emails active subscribers the updated CSV.
+- A buyer pays through a Stripe Payment Link. Stripe calls `/api/stripe-webhook`, which verifies the signature and saves the subscriber (email, plan, state_code, Stripe customer, status) to Supabase.
+- The webhook fetches the live TABC feed, builds the full CSV for the buyer's state (Texas welcome path; other states and National get a confirmation, then the daily multi-state delivery), and emails it through Resend. ACH payments that are still processing are marked `pending_payment`, and the welcome email goes out when `checkout.session.async_payment_succeeded` arrives.
+- Every day at 13:15 UTC, `.github/workflows/daily-sync.yml` refreshes the redacted public summaries (which triggers a Cloudflare redeploy) and emails active subscribers the updated CSV.
 - Cancellations and failed payments update the subscriber status through the subscription and invoice webhook events, so daily delivery stops automatically.
 
 ## Local commands
 ```bash
-npm run sync         # refresh data/public-summary.json from live TABC data
-npm run build        # sync live TABC data + build dist/
+npm run sync         # refresh redacted summaries from live state data
+npm run build        # sync live state data + build dist/
 npm run check        # verify dist pages, links, schema, and that no protected data is present
 npm run export:paid -- --metro houston   # PRIVATE: full CSV into private/ (git-ignored)
 npm run deliver      # daily subscriber delivery (needs secrets; skips otherwise)
