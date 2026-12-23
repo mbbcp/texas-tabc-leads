@@ -29,7 +29,7 @@ Two plans only, created in the live `liquorpermitleads` Stripe account (not sand
 1. In the [Cloudflare dashboard](https://dash.cloudflare.com), go to **Workers & Pages -> Create -> Pages -> Connect to Git**, authorize GitHub, and pick `mbbcp/texas-tabc-leads`.
 2. Build settings: **Framework preset** = None, **Build command** = `npm run build`, **Build output directory** = `dist`. (`npm run build` pulls live TABC data, then generates the static site.) Deploy. You'll get a `https://texas-tabc-leads.pages.dev` URL. If Cloudflare assigns a different subdomain, update `siteUrl` in `site/config.json` (or set a `SITE_URL` build variable) so canonical tags, the sitemap, and llms.txt match.
 3. Under the Pages project, go to **Settings -> Variables and Secrets** (Production) and add as encrypted secrets: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (from the next step), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, and `DELIVERY_FROM_EMAIL`. Redeploy after adding them.
-4. In Stripe, go to **Developers -> Webhooks -> Add endpoint**. Set the URL to `https://<your-pages-domain>/api/stripe-webhook` and select these events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`. Copy the signing secret (`whsec_...`) into `STRIPE_WEBHOOK_SECRET`.
+4. Stripe webhook: done programmatically 2026-12-23. Live endpoint `we_1UpvsAELQRSdKeB62KmQyHk6` -> `https://liquorpermitleads.com/api/stripe-webhook` with `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, and `invoice.payment_failed`. Its signing secret is set as `STRIPE_WEBHOOK_SECRET` in the Pages production environment (value not in this repo).
 5. In GitHub, go to the repo's **Settings -> Secrets and variables -> Actions** and add `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, and `DELIVERY_FROM_EMAIL`. The daily workflow uses them to email refreshed CSVs to active subscribers. Without them, the daily data refresh still runs and delivery is skipped.
 
 ## Optional: custom domain and search setup
@@ -51,3 +51,6 @@ npm run export:paid -- --metro houston   # PRIVATE: full CSV into private/ (git-
 npm run deliver      # daily subscriber delivery (needs secrets; skips otherwise)
 ```
 
+
+## Deployment note (2026-12-23)
+The `texas-tabc-leads` Cloudflare Pages project is **direct-upload**, not Git-connected: merging to `main` does not deploy by itself. Connecting the GitHub repo through the API failed with Cloudflare error 8000011 (Pages Git installation issue), so production deploys are direct uploads built from the `main` commit (static `dist/` + compiled `functions/` worker + `_routes.json`), tagged with the commit hash. The live-links deploy and the webhook-secret redeploy were both done this way on 2026-12-23. Build config on the project is set to `npm run build` / `dist` for if/when Git connection is fixed in the dashboard.
