@@ -5,37 +5,37 @@
     "datasetId": "mxm5-tdpj",
     "api": "https://data.texas.gov/resource/mxm5-tdpj.json",
     "page": "https://data.texas.gov/dataset/Pending-Original-New-Primary-and-Subordinate-Licen/mxm5-tdpj",
-    "sourceUpdatedAt": "2026-12-23T12:55:04.000Z"
+    "sourceUpdatedAt": "2026-12-24T12:55:04.000Z"
   },
-  "generatedAt": "2026-12-24T07:41:33.822Z",
+  "generatedAt": "2026-12-24T18:09:14.617Z",
   "statewide": {
-    "total": 775,
-    "primaryApplications": 530,
-    "subordinateApplications": 245,
-    "retailVenueApplications": 496,
-    "filedLast30Days": 569,
-    "filedLast90Days": 693,
+    "total": 767,
+    "primaryApplications": 528,
+    "subordinateApplications": 239,
+    "retailVenueApplications": 494,
+    "filedLast30Days": 566,
+    "filedLast90Days": 685,
     "statuses": {
-      "Pending – In Review": 700,
-      "Received": 75
+      "Pending – In Review": 679,
+      "Received": 88
     },
     "licenseTypes": [
       {
         "code": "MB",
         "name": "Mixed Beverage Permit",
-        "count": 177,
+        "count": 174,
         "subordinate": false
       },
       {
         "code": "FB",
         "name": "Food and Beverage Certificate",
-        "count": 163,
+        "count": 158,
         "subordinate": true
       },
       {
         "code": "BG",
         "name": "Wine and Malt Beverage Retailer's Permit",
-        "count": 119,
+        "count": 118,
         "subordinate": false
       },
       {
@@ -47,7 +47,7 @@
       {
         "code": "LH",
         "name": "Late Hours Certificate",
-        "count": 75,
+        "count": 74,
         "subordinate": true
       },
       {
@@ -59,7 +59,7 @@
       {
         "code": "P",
         "name": "Package Store Permit",
-        "count": 29,
+        "count": 32,
         "subordinate": false
       },
       {
@@ -71,13 +71,13 @@
       {
         "code": "NT",
         "name": "Nonprofit Entity Temporary Event Permit",
-        "count": 11,
+        "count": 10,
         "subordinate": false
       },
       {
         "code": "G",
         "name": "Winery Permit",
-        "count": 9,
+        "count": 7,
         "subordinate": false
       },
       {
@@ -101,7 +101,7 @@
       {
         "code": "BF",
         "name": "Retail Dealer's Off-Premise License",
-        "count": 4,
+        "count": 5,
         "subordinate": false
       },
       {
@@ -153,6 +153,12 @@
         "subordinate": false
       },
       {
+        "code": "NB",
+        "name": "TABC license type NB",
+        "count": 1,
+        "subordinate": false
+      },
+      {
         "code": "PR",
         "name": "Promotional Permit",
         "count": 1,
@@ -162,7 +168,7 @@
     "topCities": [
       {
         "city": "Houston",
-        "count": 107
+        "count": 100
       },
       {
         "city": "Dallas",
@@ -170,18 +176,18 @@
       },
       {
         "city": "Austin",
-        "count": 35
+        "count": 37
       },
       {
         "city": "San Antonio",
-        "count": 33
-      },
-      {
-        "city": "Fort Worth",
-        "count": 27
+        "count": 32
       },
       {
         "city": "El Paso",
+        "count": 25
+      },
+      {
+        "city": "Fort Worth",
         "count": 25
       },
       {
@@ -190,11 +196,119 @@
       },
       {
         "city": "Baytown",
-        "count": 11
+        "count": 12
       }
     ],
     "countyCount": 116,
     "samples": [
+      {
+        "filed": "2026-12-24",
+        "tradeName": "Buy N Bye",
+        "licenseType": "BG",
+        "licenseName": "Wine and Malt Beverage Retailer's Permit",
+        "city": "Brenham",
+        "county": "Washington",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "LUCKY 7 SMOKES",
+        "licenseType": "BQ",
+        "licenseName": "Wine and Malt Beverage Retailer's Off-Premise Permit",
+        "city": "Huntsville",
+        "county": "Walker",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "Spencer Discount Liquor & Tobacco",
+        "licenseType": "P",
+        "licenseName": "Package Store Permit",
+        "city": "Pasadena",
+        "county": "Harris",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "FILLIS BAYTOWN",
+        "licenseType": "Q",
+        "licenseName": "Wine-Only Package Store Permit",
+        "city": "Baytown",
+        "county": "Chambers",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "Pepes Taco Shop llc Dba wildcat corner",
+        "licenseType": "BF",
+        "licenseName": "Retail Dealer's Off-Premise License",
+        "city": "Santo",
+        "county": "Palo Pinto",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "TOP LIQUOR #3",
+        "licenseType": "P",
+        "licenseName": "Package Store Permit",
+        "city": "Houston",
+        "county": "Harris",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "IPIC THEATERS HOUSTON",
+        "licenseType": "FB",
+        "licenseName": "Food and Beverage Certificate",
+        "city": "Houston",
+        "county": "Harris",
+        "status": "Pending – In Review"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "Hall's Hall",
+        "licenseType": "NB",
+        "licenseName": "TABC license type NB",
+        "city": "Friendswood",
+        "county": "Brazoria",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "BIG LIQUOR & SMOKE",
+        "licenseType": "P",
+        "licenseName": "Package Store Permit",
+        "city": "San Antonio",
+        "county": "Bexar",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "Cascadia Pizza Co",
+        "licenseType": "FB",
+        "licenseName": "Food and Beverage Certificate",
+        "city": "Frisco",
+        "county": "Denton",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "WILLOW SCRATCH KITCHEN",
+        "licenseType": "MB",
+        "licenseName": "Mixed Beverage Permit",
+        "city": "Austin",
+        "county": "Williamson",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "Cascadia Pizza Co",
+        "licenseType": "BG",
+        "licenseName": "Wine and Malt Beverage Retailer's Permit",
+        "city": "Frisco",
+        "county": "Denton",
+        "status": "Received"
+      },
       {
         "filed": "2026-12-23",
         "tradeName": "Tyler Bunny LLC",
@@ -229,6 +343,60 @@
         "licenseName": "Wine and Malt Beverage Retailer's Off-Premise Permit",
         "city": "Waco",
         "county": "McLennan",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "The Chandelier Social Events",
+        "licenseType": "BG",
+        "licenseName": "Wine and Malt Beverage Retailer's Permit",
+        "city": "Edinburg",
+        "county": "Hidalgo",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "JALISCO RESTAURANT",
+        "licenseType": "MB",
+        "licenseName": "Mixed Beverage Permit",
+        "city": "Bastrop",
+        "county": "Bastrop",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "TAQUERIA SOL LLC",
+        "licenseType": "FB",
+        "licenseName": "Food and Beverage Certificate",
+        "city": "Austin",
+        "county": "Travis",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "TAQUERIA SOL LLC",
+        "licenseType": "BG",
+        "licenseName": "Wine and Malt Beverage Retailer's Permit",
+        "city": "Austin",
+        "county": "Travis",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "La Cabana VIP Cantina",
+        "licenseType": "MB",
+        "licenseName": "Mixed Beverage Permit",
+        "city": "Pharr",
+        "county": "Hidalgo",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-23",
+        "tradeName": "J's Party Place",
+        "licenseType": "MB",
+        "licenseName": "Mixed Beverage Permit",
+        "city": "Roma",
+        "county": "Starr",
         "status": "Received"
       },
       {
@@ -301,7 +469,7 @@
         "licenseName": "Nonprofit Entity Temporary Event Permit",
         "city": "Schertz",
         "county": "Guadalupe",
-        "status": "Received"
+        "status": "Pending – In Review"
       },
       {
         "filed": "2026-12-22",
@@ -382,7 +550,7 @@
         "licenseName": "Nonprofit Entity Temporary Event Permit",
         "city": "Mercedes",
         "county": "Hidalgo",
-        "status": "Received"
+        "status": "Pending – In Review"
       },
       {
         "filed": "2026-12-22",
@@ -392,176 +560,41 @@
         "city": "San Antonio",
         "county": "Bexar",
         "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "Buffalo Joe’s",
-        "licenseType": "FB",
-        "licenseName": "Food and Beverage Certificate",
-        "city": "Paris",
-        "county": "Lamar",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "Buffalo Joe’s",
-        "licenseType": "MB",
-        "licenseName": "Mixed Beverage Permit",
-        "city": "Paris",
-        "county": "Lamar",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "COWBOY TRUCK STOP",
-        "licenseType": "BQ",
-        "licenseName": "Wine and Malt Beverage Retailer's Off-Premise Permit",
-        "city": "Marshall",
-        "county": "Harrison",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "Happy Family Chinese Buffet",
-        "licenseType": "FB",
-        "licenseName": "Food and Beverage Certificate",
-        "city": "Humble",
-        "county": "Harris",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "Happy Family Chinese Buffet",
-        "licenseType": "BG",
-        "licenseName": "Wine and Malt Beverage Retailer's Permit",
-        "city": "Humble",
-        "county": "Harris",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "Haute Tea",
-        "licenseType": "FB",
-        "licenseName": "Food and Beverage Certificate",
-        "city": "Pearland",
-        "county": "Brazoria",
-        "status": "Pending – In Review"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "Haute Tea",
-        "licenseType": "MB",
-        "licenseName": "Mixed Beverage Permit",
-        "city": "Pearland",
-        "county": "Brazoria",
-        "status": "Pending – In Review"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "Community Grocery & Market",
-        "licenseType": "BQ",
-        "licenseName": "Wine and Malt Beverage Retailer's Off-Premise Permit",
-        "city": "West",
-        "county": "McLennan",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "1868 Landmark LLC",
-        "licenseType": "BG",
-        "licenseName": "Wine and Malt Beverage Retailer's Permit",
-        "city": "Calvert",
-        "county": "Robertson",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "La Botica LLC",
-        "licenseType": "BE",
-        "licenseName": "Retail Dealer's On-Premise License",
-        "city": "Maxwell",
-        "county": "Caldwell",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "THE CORNER SPOT",
-        "licenseType": "Q",
-        "licenseName": "Wine-Only Package Store Permit",
-        "city": "Dallas",
-        "county": "Dallas",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "LEAF N LIQUOR",
-        "licenseType": "P",
-        "licenseName": "Package Store Permit",
-        "city": "Breckenridge",
-        "county": "Stephens",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "Lockwood Distilling Co",
-        "licenseType": "G",
-        "licenseName": "Winery Permit",
-        "city": "Wylie",
-        "county": "Collin",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "Maestro Select Provisions LLC",
-        "licenseType": "W",
-        "licenseName": "Wholesaler's Permit",
-        "city": "Laredo",
-        "county": "Webb",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "Lockwood Distilling Company JV LLC",
-        "licenseType": "D",
-        "licenseName": "Distiller's and Rectifier's Permit",
-        "city": "Wylie",
-        "county": "Collin",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-21",
-        "tradeName": "Not listed",
-        "licenseType": "NT",
-        "licenseName": "Nonprofit Entity Temporary Event Permit",
-        "city": "Bastrop",
-        "county": "Bastrop",
-        "status": "Pending – In Review"
-      },
-      {
-        "filed": "2026-12-21",
-        "tradeName": "Culper Ring Distilled Spirits LLC",
-        "licenseType": "G",
-        "licenseName": "Winery Permit",
-        "city": "Smithville",
-        "county": "Bastrop",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-21",
-        "tradeName": "Not listed",
-        "licenseType": "NT",
-        "licenseName": "Nonprofit Entity Temporary Event Permit",
-        "city": "Crockett",
-        "county": "Houston",
-        "status": "Pending – In Review"
       }
     ]
   },
   "trackedCounties": [
     {
       "county": "Harris",
-      "total": 147,
+      "total": 140,
       "samples": [
+        {
+          "filed": "2026-12-23",
+          "tradeName": "Spencer Discount Liquor & Tobacco",
+          "licenseType": "P",
+          "licenseName": "Package Store Permit",
+          "city": "Pasadena",
+          "county": "Harris",
+          "status": "Received"
+        },
+        {
+          "filed": "2026-12-23",
+          "tradeName": "TOP LIQUOR #3",
+          "licenseType": "P",
+          "licenseName": "Package Store Permit",
+          "city": "Houston",
+          "county": "Harris",
+          "status": "Received"
+        },
+        {
+          "filed": "2026-12-23",
+          "tradeName": "IPIC THEATERS HOUSTON",
+          "licenseType": "FB",
+          "licenseName": "Food and Beverage Certificate",
+          "city": "Houston",
+          "county": "Harris",
+          "status": "Pending – In Review"
+        },
         {
           "filed": "2026-12-22",
           "tradeName": "LA MICHOACANA SUPERMARKET #41",
@@ -606,39 +639,12 @@
           "city": "Tomball",
           "county": "Harris",
           "status": "Pending – In Review"
-        },
-        {
-          "filed": "2026-12-20",
-          "tradeName": "LA SIPOTA ICE CREAM FRUIT AND SMOOTHIE",
-          "licenseType": "FB",
-          "licenseName": "Food and Beverage Certificate",
-          "city": "Houston",
-          "county": "Harris",
-          "status": "Received"
-        },
-        {
-          "filed": "2026-12-20",
-          "tradeName": "T's Mini Mart",
-          "licenseType": "Q",
-          "licenseName": "Wine-Only Package Store Permit",
-          "city": "Houston",
-          "county": "Harris",
-          "status": "Received"
-        },
-        {
-          "filed": "2026-12-20",
-          "tradeName": "James Liquor",
-          "licenseType": "P",
-          "licenseName": "Package Store Permit",
-          "city": "Houston",
-          "county": "Harris",
-          "status": "Pending – In Review"
         }
       ]
     },
     {
       "county": "Dallas",
-      "total": 75,
+      "total": 72,
       "samples": [
         {
           "filed": "2026-12-23",
@@ -716,8 +722,26 @@
     },
     {
       "county": "Travis",
-      "total": 47,
+      "total": 48,
       "samples": [
+        {
+          "filed": "2026-12-23",
+          "tradeName": "TAQUERIA SOL LLC",
+          "licenseType": "FB",
+          "licenseName": "Food and Beverage Certificate",
+          "city": "Austin",
+          "county": "Travis",
+          "status": "Received"
+        },
+        {
+          "filed": "2026-12-23",
+          "tradeName": "TAQUERIA SOL LLC",
+          "licenseType": "BG",
+          "licenseName": "Wine and Malt Beverage Retailer's Permit",
+          "city": "Austin",
+          "county": "Travis",
+          "status": "Received"
+        },
         {
           "filed": "2026-12-22",
           "tradeName": "Casey's #4706",
@@ -771,31 +795,22 @@
           "city": "Dripping Springs",
           "county": "Travis",
           "status": "Pending – In Review"
-        },
-        {
-          "filed": "2026-12-17",
-          "tradeName": "It's All Good Bar-B-Q",
-          "licenseType": "BG",
-          "licenseName": "Wine and Malt Beverage Retailer's Permit",
-          "city": "Spicewood",
-          "county": "Travis",
-          "status": "Pending – In Review"
-        },
-        {
-          "filed": "2026-12-17",
-          "tradeName": "Carmela's Pizzeria Cafe & Deli",
-          "licenseType": "MB",
-          "licenseName": "Mixed Beverage Permit",
-          "city": "Dripping Springs",
-          "county": "Travis",
-          "status": "Pending – In Review"
         }
       ]
     },
     {
       "county": "Bexar",
-      "total": 37,
+      "total": 36,
       "samples": [
+        {
+          "filed": "2026-12-23",
+          "tradeName": "BIG LIQUOR & SMOKE",
+          "licenseType": "P",
+          "licenseName": "Package Store Permit",
+          "city": "San Antonio",
+          "county": "Bexar",
+          "status": "Received"
+        },
         {
           "filed": "2026-12-22",
           "tradeName": "Lama 135",
@@ -858,21 +873,12 @@
           "city": "San Antonio",
           "county": "Bexar",
           "status": "Pending – In Review"
-        },
-        {
-          "filed": "2026-12-14",
-          "tradeName": "Haute South",
-          "licenseType": "MB",
-          "licenseName": "Mixed Beverage Permit",
-          "city": "San Antonio",
-          "county": "Bexar",
-          "status": "Pending – In Review"
         }
       ]
     },
     {
       "county": "Tarrant",
-      "total": 43,
+      "total": 39,
       "samples": [
         {
           "filed": "2026-12-21",
@@ -1031,8 +1037,26 @@
       "total": 21,
       "samples": [
         {
+          "filed": "2026-12-23",
+          "tradeName": "Cascadia Pizza Co",
+          "licenseType": "FB",
+          "licenseName": "Food and Beverage Certificate",
+          "city": "Frisco",
+          "county": "Denton",
+          "status": "Received"
+        },
+        {
+          "filed": "2026-12-23",
+          "tradeName": "Cascadia Pizza Co",
+          "licenseType": "BG",
+          "licenseName": "Wine and Malt Beverage Retailer's Permit",
+          "city": "Frisco",
+          "county": "Denton",
+          "status": "Received"
+        },
+        {
           "filed": "2026-12-17",
-          "tradeName": "Signature Hibachi Buffet LLC",
+          "tradeName": "Signature Hibachi Grill",
           "licenseType": "FB",
           "licenseName": "Food and Beverage Certificate",
           "city": "Highland Village",
@@ -1041,7 +1065,7 @@
         },
         {
           "filed": "2026-12-14",
-          "tradeName": "Signature Hibachi Buffet LLC",
+          "tradeName": "Signature Hibachi Grill",
           "licenseType": "MB",
           "licenseName": "Mixed Beverage Permit",
           "city": "Highland Village",
@@ -1083,31 +1107,22 @@
           "city": "Lewisville",
           "county": "Denton",
           "status": "Pending – In Review"
-        },
-        {
-          "filed": "2026-12-10",
-          "tradeName": "Twin Peaks",
-          "licenseType": "FB",
-          "licenseName": "Food and Beverage Certificate",
-          "city": "Lewisville",
-          "county": "Denton",
-          "status": "Pending – In Review"
-        },
-        {
-          "filed": "2026-12-10",
-          "tradeName": "Twin Peaks",
-          "licenseType": "MB",
-          "licenseName": "Mixed Beverage Permit",
-          "city": "Lewisville",
-          "county": "Denton",
-          "status": "Pending – In Review"
         }
       ]
     },
     {
       "county": "Williamson",
-      "total": 14,
+      "total": 15,
       "samples": [
+        {
+          "filed": "2026-12-23",
+          "tradeName": "WILLOW SCRATCH KITCHEN",
+          "licenseType": "MB",
+          "licenseName": "Mixed Beverage Permit",
+          "city": "Austin",
+          "county": "Williamson",
+          "status": "Received"
+        },
         {
           "filed": "2026-12-18",
           "tradeName": "BUDDIES MARKET",
@@ -1170,22 +1185,31 @@
           "city": "Round Rock",
           "county": "Williamson",
           "status": "Pending – In Review"
-        },
-        {
-          "filed": "2026-11-27",
-          "tradeName": "Masala Pizza & Bitezz",
-          "licenseType": "BG",
-          "licenseName": "Wine and Malt Beverage Retailer's Permit",
-          "city": "Liberty Hill",
-          "county": "Williamson",
-          "status": "Pending – In Review"
         }
       ]
     },
     {
       "county": "Hidalgo",
-      "total": 17,
+      "total": 19,
       "samples": [
+        {
+          "filed": "2026-12-23",
+          "tradeName": "The Chandelier Social Events",
+          "licenseType": "BG",
+          "licenseName": "Wine and Malt Beverage Retailer's Permit",
+          "city": "Edinburg",
+          "county": "Hidalgo",
+          "status": "Received"
+        },
+        {
+          "filed": "2026-12-23",
+          "tradeName": "La Cabana VIP Cantina",
+          "licenseType": "MB",
+          "licenseName": "Mixed Beverage Permit",
+          "city": "Pharr",
+          "county": "Hidalgo",
+          "status": "Received"
+        },
         {
           "filed": "2026-12-22",
           "tradeName": "Not listed",
@@ -1193,7 +1217,7 @@
           "licenseName": "Nonprofit Entity Temporary Event Permit",
           "city": "Mercedes",
           "county": "Hidalgo",
-          "status": "Received"
+          "status": "Pending – In Review"
         },
         {
           "filed": "2026-12-17",
@@ -1236,24 +1260,6 @@
           "tradeName": "Spec's Wines Spirits Beer Spec's Liquor #072 SFP Distribution",
           "licenseType": "LP",
           "licenseName": "Local Distributor's Permit",
-          "city": "McAllen",
-          "county": "Hidalgo",
-          "status": "Pending – In Review"
-        },
-        {
-          "filed": "2026-12-14",
-          "tradeName": "Spec's Wines Spirits Beer Spec's Liquor #072 SFP Distribution",
-          "licenseType": "P",
-          "licenseName": "Package Store Permit",
-          "city": "McAllen",
-          "county": "Hidalgo",
-          "status": "Pending – In Review"
-        },
-        {
-          "filed": "2026-12-09",
-          "tradeName": "Onix live & kitchen",
-          "licenseType": "FB",
-          "licenseName": "Food and Beverage Certificate",
           "city": "McAllen",
           "county": "Hidalgo",
           "status": "Pending – In Review"
@@ -1342,31 +1348,31 @@
   "counties": [
     {
       "county": "Harris",
-      "total": 147,
-      "primaryApplications": 101,
-      "filedLast30Days": 98
+      "total": 140,
+      "primaryApplications": 96,
+      "filedLast30Days": 92
     },
     {
       "county": "Dallas",
-      "total": 75,
-      "primaryApplications": 40,
-      "filedLast30Days": 60
+      "total": 72,
+      "primaryApplications": 39,
+      "filedLast30Days": 57
     },
     {
       "county": "Travis",
-      "total": 47,
+      "total": 48,
       "primaryApplications": 29,
-      "filedLast30Days": 36
+      "filedLast30Days": 38
     },
     {
       "county": "Tarrant",
-      "total": 43,
-      "primaryApplications": 31,
-      "filedLast30Days": 30
+      "total": 39,
+      "primaryApplications": 29,
+      "filedLast30Days": 27
     },
     {
       "county": "Bexar",
-      "total": 37,
+      "total": 36,
       "primaryApplications": 24,
       "filedLast30Days": 25
     },
@@ -1390,9 +1396,9 @@
     },
     {
       "county": "Hidalgo",
-      "total": 17,
-      "primaryApplications": 11,
-      "filedLast30Days": 14
+      "total": 19,
+      "primaryApplications": 13,
+      "filedLast30Days": 16
     },
     {
       "county": "Montgomery",
@@ -1408,15 +1414,15 @@
     },
     {
       "county": "Williamson",
-      "total": 14,
-      "primaryApplications": 11,
-      "filedLast30Days": 8
+      "total": 15,
+      "primaryApplications": 12,
+      "filedLast30Days": 9
     },
     {
       "county": "Brazoria",
-      "total": 13,
-      "primaryApplications": 9,
-      "filedLast30Days": 9
+      "total": 14,
+      "primaryApplications": 10,
+      "filedLast30Days": 10
     },
     {
       "county": "Fort Bend",
@@ -1461,6 +1467,12 @@
       "filedLast30Days": 7
     },
     {
+      "county": "Bastrop",
+      "total": 6,
+      "primaryApplications": 5,
+      "filedLast30Days": 3
+    },
+    {
       "county": "Kaufman",
       "total": 6,
       "primaryApplications": 3,
@@ -1479,28 +1491,16 @@
       "filedLast30Days": 3
     },
     {
-      "county": "Webb",
-      "total": 6,
-      "primaryApplications": 5,
-      "filedLast30Days": 3
-    },
-    {
-      "county": "Bastrop",
-      "total": 5,
-      "primaryApplications": 4,
-      "filedLast30Days": 2
-    },
-    {
       "county": "Brazos",
       "total": 5,
       "primaryApplications": 3,
       "filedLast30Days": 5
     },
     {
-      "county": "Cameron",
+      "county": "Chambers",
       "total": 5,
-      "primaryApplications": 3,
-      "filedLast30Days": 4
+      "primaryApplications": 5,
+      "filedLast30Days": 3
     },
     {
       "county": "Jones",
@@ -1509,10 +1509,22 @@
       "filedLast30Days": 3
     },
     {
-      "county": "Chambers",
-      "total": 4,
+      "county": "Starr",
+      "total": 5,
+      "primaryApplications": 4,
+      "filedLast30Days": 5
+    },
+    {
+      "county": "Webb",
+      "total": 5,
       "primaryApplications": 4,
       "filedLast30Days": 2
+    },
+    {
+      "county": "Cameron",
+      "total": 4,
+      "primaryApplications": 2,
+      "filedLast30Days": 4
     },
     {
       "county": "Eastland",
@@ -1557,22 +1569,10 @@
       "filedLast30Days": 4
     },
     {
-      "county": "Starr",
-      "total": 4,
-      "primaryApplications": 3,
-      "filedLast30Days": 4
-    },
-    {
       "county": "Taylor",
       "total": 4,
       "primaryApplications": 4,
       "filedLast30Days": 2
-    },
-    {
-      "county": "Tom Green",
-      "total": 4,
-      "primaryApplications": 2,
-      "filedLast30Days": 4
     },
     {
       "county": "Atascosa",
@@ -1617,15 +1617,33 @@
       "filedLast30Days": 2
     },
     {
+      "county": "Palo Pinto",
+      "total": 3,
+      "primaryApplications": 2,
+      "filedLast30Days": 3
+    },
+    {
       "county": "Randall",
       "total": 3,
       "primaryApplications": 3,
       "filedLast30Days": 3
     },
     {
+      "county": "Tom Green",
+      "total": 3,
+      "primaryApplications": 1,
+      "filedLast30Days": 3
+    },
+    {
       "county": "Waller",
       "total": 3,
       "primaryApplications": 3,
+      "filedLast30Days": 3
+    },
+    {
+      "county": "Washington",
+      "total": 3,
+      "primaryApplications": 2,
       "filedLast30Days": 3
     },
     {
@@ -1737,12 +1755,6 @@
       "filedLast30Days": 0
     },
     {
-      "county": "Palo Pinto",
-      "total": 2,
-      "primaryApplications": 1,
-      "filedLast30Days": 2
-    },
-    {
       "county": "Presidio",
       "total": 2,
       "primaryApplications": 1,
@@ -1770,12 +1782,6 @@
       "county": "Victoria",
       "total": 2,
       "primaryApplications": 2,
-      "filedLast30Days": 2
-    },
-    {
-      "county": "Washington",
-      "total": 2,
-      "primaryApplications": 1,
       "filedLast30Days": 2
     },
     {
@@ -2007,12 +2013,6 @@
       "filedLast30Days": 0
     },
     {
-      "county": "San Saba",
-      "total": 1,
-      "primaryApplications": 1,
-      "filedLast30Days": 1
-    },
-    {
       "county": "Stephens",
       "total": 1,
       "primaryApplications": 1,
@@ -2020,6 +2020,12 @@
     },
     {
       "county": "Stonewall",
+      "total": 1,
+      "primaryApplications": 1,
+      "filedLast30Days": 1
+    },
+    {
+      "county": "Walker",
       "total": 1,
       "primaryApplications": 1,
       "filedLast30Days": 1
@@ -2049,33 +2055,33 @@
       "name": "Houston",
       "county": "Harris",
       "label": "Houston (Harris County)",
-      "total": 147,
-      "primaryApplications": 101,
-      "subordinateApplications": 46,
-      "retailVenueApplications": 95,
-      "filedLast30Days": 98,
-      "filedLast90Days": 117,
+      "total": 140,
+      "primaryApplications": 96,
+      "subordinateApplications": 44,
+      "retailVenueApplications": 90,
+      "filedLast30Days": 92,
+      "filedLast90Days": 110,
       "statuses": {
-        "Pending – In Review": 140,
-        "Received": 7
+        "Pending – In Review": 131,
+        "Received": 9
       },
       "licenseTypes": [
         {
           "code": "BG",
           "name": "Wine and Malt Beverage Retailer's Permit",
-          "count": 34,
+          "count": 32,
           "subordinate": false
         },
         {
           "code": "MB",
           "name": "Mixed Beverage Permit",
-          "count": 30,
+          "count": 27,
           "subordinate": false
         },
         {
           "code": "FB",
           "name": "Food and Beverage Certificate",
-          "count": 26,
+          "count": 24,
           "subordinate": true
         },
         {
@@ -2087,19 +2093,19 @@
         {
           "code": "BQ",
           "name": "Wine and Malt Beverage Retailer's Off-Premise Permit",
-          "count": 11,
+          "count": 10,
           "subordinate": false
         },
         {
           "code": "Q",
           "name": "Wine-Only Package Store Permit",
-          "count": 10,
+          "count": 9,
           "subordinate": false
         },
         {
           "code": "P",
           "name": "Package Store Permit",
-          "count": 6,
+          "count": 8,
           "subordinate": false
         },
         {
@@ -2148,7 +2154,7 @@
       "topCities": [
         {
           "city": "Houston",
-          "count": 107
+          "count": 100
         },
         {
           "city": "Humble",
@@ -2159,11 +2165,11 @@
           "count": 7
         },
         {
-          "city": "Houston ",
-          "count": 3
+          "city": "Pasadena",
+          "count": 4
         },
         {
-          "city": "Pasadena",
+          "city": "Houston ",
           "count": 3
         },
         {
@@ -2175,11 +2181,38 @@
           "count": 2
         },
         {
-          "city": "Katy",
+          "city": "Webster",
           "count": 2
         }
       ],
       "samples": [
+        {
+          "filed": "2026-12-23",
+          "tradeName": "Spencer Discount Liquor & Tobacco",
+          "licenseType": "P",
+          "licenseName": "Package Store Permit",
+          "city": "Pasadena",
+          "county": "Harris",
+          "status": "Received"
+        },
+        {
+          "filed": "2026-12-23",
+          "tradeName": "TOP LIQUOR #3",
+          "licenseType": "P",
+          "licenseName": "Package Store Permit",
+          "city": "Houston",
+          "county": "Harris",
+          "status": "Received"
+        },
+        {
+          "filed": "2026-12-23",
+          "tradeName": "IPIC THEATERS HOUSTON",
+          "licenseType": "FB",
+          "licenseName": "Food and Beverage Certificate",
+          "city": "Houston",
+          "county": "Harris",
+          "status": "Pending – In Review"
+        },
         {
           "filed": "2026-12-22",
           "tradeName": "LA MICHOACANA SUPERMARKET #41",
@@ -2260,33 +2293,6 @@
           "city": "Houston",
           "county": "Harris",
           "status": "Received"
-        },
-        {
-          "filed": "2026-12-19",
-          "tradeName": "Heritage Liquor #3",
-          "licenseType": "P",
-          "licenseName": "Package Store Permit",
-          "city": "Humble",
-          "county": "Harris",
-          "status": "Pending – In Review"
-        },
-        {
-          "filed": "2026-12-18",
-          "tradeName": "Not listed",
-          "licenseType": "NT",
-          "licenseName": "Nonprofit Entity Temporary Event Permit",
-          "city": "Houston",
-          "county": "Harris",
-          "status": "Pending – In Review"
-        },
-        {
-          "filed": "2026-12-18",
-          "tradeName": "Prime Time Dining",
-          "licenseType": "MB",
-          "licenseName": "Mixed Beverage Permit",
-          "city": "Houston",
-          "county": "Harris",
-          "status": "Pending – In Review"
         }
       ]
     },
@@ -2295,33 +2301,33 @@
       "name": "Dallas",
       "county": "Dallas",
       "label": "Dallas County",
-      "total": 75,
-      "primaryApplications": 40,
-      "subordinateApplications": 35,
-      "retailVenueApplications": 38,
-      "filedLast30Days": 60,
-      "filedLast90Days": 69,
+      "total": 72,
+      "primaryApplications": 39,
+      "subordinateApplications": 33,
+      "retailVenueApplications": 37,
+      "filedLast30Days": 57,
+      "filedLast90Days": 66,
       "statuses": {
-        "Pending – In Review": 62,
+        "Pending – In Review": 59,
         "Received": 13
       },
       "licenseTypes": [
         {
           "code": "FB",
           "name": "Food and Beverage Certificate",
-          "count": 20,
+          "count": 19,
           "subordinate": true
         },
         {
           "code": "MB",
           "name": "Mixed Beverage Permit",
-          "count": 20,
+          "count": 19,
           "subordinate": false
         },
         {
           "code": "LH",
           "name": "Late Hours Certificate",
-          "count": 13,
+          "count": 12,
           "subordinate": true
         },
         {
@@ -2380,7 +2386,7 @@
         },
         {
           "city": "Irving",
-          "count": 7
+          "count": 4
         },
         {
           "city": "Addison",
@@ -2523,33 +2529,33 @@
       "name": "Austin",
       "county": "Travis",
       "label": "Austin (Travis County)",
-      "total": 47,
+      "total": 48,
       "primaryApplications": 29,
-      "subordinateApplications": 18,
+      "subordinateApplications": 19,
       "retailVenueApplications": 28,
-      "filedLast30Days": 36,
-      "filedLast90Days": 45,
+      "filedLast30Days": 38,
+      "filedLast90Days": 46,
       "statuses": {
-        "Pending – In Review": 42,
-        "Received": 5
+        "Pending – In Review": 41,
+        "Received": 7
       },
       "licenseTypes": [
         {
           "code": "MB",
           "name": "Mixed Beverage Permit",
-          "count": 15,
+          "count": 14,
           "subordinate": false
         },
         {
           "code": "FB",
           "name": "Food and Beverage Certificate",
-          "count": 12,
+          "count": 13,
           "subordinate": true
         },
         {
           "code": "BG",
           "name": "Wine and Malt Beverage Retailer's Permit",
-          "count": 7,
+          "count": 8,
           "subordinate": false
         },
         {
@@ -2586,7 +2592,7 @@
       "topCities": [
         {
           "city": "Austin",
-          "count": 32
+          "count": 33
         },
         {
           "city": "Pflugerville",
@@ -2618,6 +2624,24 @@
         }
       ],
       "samples": [
+        {
+          "filed": "2026-12-23",
+          "tradeName": "TAQUERIA SOL LLC",
+          "licenseType": "FB",
+          "licenseName": "Food and Beverage Certificate",
+          "city": "Austin",
+          "county": "Travis",
+          "status": "Received"
+        },
+        {
+          "filed": "2026-12-23",
+          "tradeName": "TAQUERIA SOL LLC",
+          "licenseType": "BG",
+          "licenseName": "Wine and Malt Beverage Retailer's Permit",
+          "city": "Austin",
+          "county": "Travis",
+          "status": "Received"
+        },
         {
           "filed": "2026-12-22",
           "tradeName": "Casey's #4706",
@@ -2707,24 +2731,6 @@
           "city": "Austin",
           "county": "Travis",
           "status": "Pending – In Review"
-        },
-        {
-          "filed": "2026-12-16",
-          "tradeName": "Bar Lucha",
-          "licenseType": "MB",
-          "licenseName": "Mixed Beverage Permit",
-          "city": "Austin",
-          "county": "Travis",
-          "status": "Pending – In Review"
-        },
-        {
-          "filed": "2026-12-16",
-          "tradeName": "Resonant Brands",
-          "licenseType": "S",
-          "licenseName": "Nonresident Seller's Permit",
-          "city": "Austin",
-          "county": "Travis",
-          "status": "Pending – In Review"
         }
       ]
     },
@@ -2733,15 +2739,15 @@
       "name": "San Antonio",
       "county": "Bexar",
       "label": "San Antonio (Bexar County)",
-      "total": 37,
+      "total": 36,
       "primaryApplications": 24,
-      "subordinateApplications": 13,
+      "subordinateApplications": 12,
       "retailVenueApplications": 23,
       "filedLast30Days": 25,
-      "filedLast90Days": 35,
+      "filedLast90Days": 34,
       "statuses": {
-        "Pending – In Review": 35,
-        "Received": 2
+        "Pending – In Review": 33,
+        "Received": 3
       },
       "licenseTypes": [
         {
@@ -2753,13 +2759,13 @@
         {
           "code": "BG",
           "name": "Wine and Malt Beverage Retailer's Permit",
-          "count": 7,
+          "count": 6,
           "subordinate": false
         },
         {
           "code": "FB",
           "name": "Food and Beverage Certificate",
-          "count": 7,
+          "count": 6,
           "subordinate": true
         },
         {
@@ -2781,6 +2787,12 @@
           "subordinate": false
         },
         {
+          "code": "P",
+          "name": "Package Store Permit",
+          "count": 2,
+          "subordinate": false
+        },
+        {
           "code": "LP",
           "name": "Local Distributor's Permit",
           "count": 1,
@@ -2791,18 +2803,12 @@
           "name": "Nonprofit Entity Temporary Event Permit",
           "count": 1,
           "subordinate": false
-        },
-        {
-          "code": "P",
-          "name": "Package Store Permit",
-          "count": 1,
-          "subordinate": false
         }
       ],
       "topCities": [
         {
           "city": "San Antonio",
-          "count": 32
+          "count": 31
         },
         {
           "city": "Atascosa",
@@ -2818,6 +2824,15 @@
         }
       ],
       "samples": [
+        {
+          "filed": "2026-12-23",
+          "tradeName": "BIG LIQUOR & SMOKE",
+          "licenseType": "P",
+          "licenseName": "Package Store Permit",
+          "city": "San Antonio",
+          "county": "Bexar",
+          "status": "Received"
+        },
         {
           "filed": "2026-12-22",
           "tradeName": "Lama 135",
@@ -2916,15 +2931,6 @@
           "city": "San Antonio",
           "county": "Bexar",
           "status": "Pending – In Review"
-        },
-        {
-          "filed": "2026-12-10",
-          "tradeName": "DATA POINT COCINA & BAR",
-          "licenseType": "MB",
-          "licenseName": "Mixed Beverage Permit",
-          "city": "San Antonio",
-          "county": "Bexar",
-          "status": "Pending – In Review"
         }
       ]
     },
@@ -2933,34 +2939,34 @@
       "name": "Fort Worth",
       "county": "Tarrant",
       "label": "Fort Worth (Tarrant County)",
-      "total": 43,
-      "primaryApplications": 31,
-      "subordinateApplications": 12,
-      "retailVenueApplications": 26,
-      "filedLast30Days": 30,
-      "filedLast90Days": 35,
+      "total": 39,
+      "primaryApplications": 29,
+      "subordinateApplications": 10,
+      "retailVenueApplications": 24,
+      "filedLast30Days": 27,
+      "filedLast90Days": 31,
       "statuses": {
-        "Pending – In Review": 42,
+        "Pending – In Review": 38,
         "Received": 1
       },
       "licenseTypes": [
         {
           "code": "MB",
           "name": "Mixed Beverage Permit",
-          "count": 11,
+          "count": 9,
           "subordinate": false
-        },
-        {
-          "code": "FB",
-          "name": "Food and Beverage Certificate",
-          "count": 8,
-          "subordinate": true
         },
         {
           "code": "BG",
           "name": "Wine and Malt Beverage Retailer's Permit",
           "count": 6,
           "subordinate": false
+        },
+        {
+          "code": "FB",
+          "name": "Food and Beverage Certificate",
+          "count": 6,
+          "subordinate": true
         },
         {
           "code": "BQ",
@@ -3026,7 +3032,7 @@
       "topCities": [
         {
           "city": "Fort Worth",
-          "count": 27
+          "count": 25
         },
         {
           "city": "Arlington",
@@ -3034,10 +3040,6 @@
         },
         {
           "city": "Grand Prairie",
-          "count": 2
-        },
-        {
-          "city": "Keller",
           "count": 2
         },
         {
@@ -3054,6 +3056,10 @@
         },
         {
           "city": "Grapevine",
+          "count": 1
+        },
+        {
+          "city": "Haltom City",
           "count": 1
         }
       ],
@@ -3132,24 +3138,6 @@
         },
         {
           "filed": "2026-12-10",
-          "tradeName": "FIRE POT",
-          "licenseType": "FB",
-          "licenseName": "Food and Beverage Certificate",
-          "city": "Fort Worth",
-          "county": "Tarrant",
-          "status": "Pending – In Review"
-        },
-        {
-          "filed": "2026-12-10",
-          "tradeName": "Hops Keller Inc",
-          "licenseType": "FB",
-          "licenseName": "Food and Beverage Certificate",
-          "city": "Keller",
-          "county": "Tarrant",
-          "status": "Pending – In Review"
-        },
-        {
-          "filed": "2026-12-10",
           "tradeName": "Thai & Fusion Ave",
           "licenseType": "FB",
           "licenseName": "Food and Beverage Certificate",
@@ -3162,6 +3150,24 @@
           "tradeName": "Thai & Fusion Ave",
           "licenseType": "BG",
           "licenseName": "Wine and Malt Beverage Retailer's Permit",
+          "city": "Fort Worth",
+          "county": "Tarrant",
+          "status": "Pending – In Review"
+        },
+        {
+          "filed": "2026-12-10",
+          "tradeName": "Quán Ngon Restaurant",
+          "licenseType": "BG",
+          "licenseName": "Wine and Malt Beverage Retailer's Permit",
+          "city": "Arlington",
+          "county": "Tarrant",
+          "status": "Pending – In Review"
+        },
+        {
+          "filed": "2026-12-09",
+          "tradeName": "7-Eleven Convenience Store #42838H",
+          "licenseType": "BQ",
+          "licenseName": "Wine and Malt Beverage Retailer's Off-Premise Permit",
           "city": "Fort Worth",
           "county": "Tarrant",
           "status": "Pending – In Review"
