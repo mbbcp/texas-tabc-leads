@@ -380,24 +380,24 @@ function leadCostComparison() {
 // Optional add-ons at checkout: Contact Enrichment and (monthly only) the
 // one-time full library. Toggle is CSS-only (:has on the checked radio);
 // annual is the default/featured view.
-function addonBlock(plan, sampleState = "ALL") {
+function addonLine(plan, sampleState = "ALL") {
   const monthly = plan === "national" ? PRICE_ENRICH_NATIONAL : PRICE_ENRICH_STATE;
   const annual = plan === "national" ? PRICE_ENRICH_NATIONAL_ANNUAL : PRICE_ENRICH_STATE_ANNUAL;
-  const baseMonthly = plan === "national" ? PRICE_NATIONAL_MONTHLY : PRICE_STATE_MONTHLY;
-  const baseAnnual = plan === "national" ? PRICE_NATIONAL_ANNUAL : PRICE_STATE_ANNUAL;
-  return '<div class="addon"><div class="addon-head"><span>+ Contact Enrichment</span>' +
-    '<strong class="show-annual">+$' + fmt(annual) + '/yr</strong><strong class="show-monthly">+$' + monthly + '/mo</strong></div>' +
-    '<p>Know exactly who to call. Every new lead in your daily CSV gains researched decision-maker columns:</p>' +
-    '<ul class="addon-list"><li>Best-known decision-maker name &amp; role</li><li>Phone number and/or email</li><li>Confidence rating</li><li>Evidence for the match</li></ul>' +
-    '<p class="addon-total show-annual"><strong>$' + fmt(baseAnnual + annual) + '/yr total</strong> — tick Contact Enrichment at checkout, or add it anytime from <a href="/account/">your account</a>.</p>' +
-    '<p class="addon-total show-monthly"><strong>$' + (baseMonthly + monthly) + '/mo total</strong> — tick Contact Enrichment at checkout, or add it anytime from <a href="/account/">your account</a>.</p>' +
-    '<p class="addon-sample"><a href="/api/sample-csv?state=' + sampleState + '&enriched=1" download>Download enriched sample (CSV)</a> — see the decision-maker name, phone, and email columns (sample contacts are illustrative examples of the format).</p></div>';
+  return '<p class="addon-line show-annual">+ Contact Enrichment <strong>+$' + fmt(annual) + '/yr</strong> — decision-maker name, phone &amp;/or email. Tick at checkout · <a href="/api/sample-csv?state=' + sampleState + '&enriched=1" download>enriched sample</a></p>' +
+    '<p class="addon-line show-monthly">+ Contact Enrichment <strong>+$' + monthly + '/mo</strong> — decision-maker name, phone &amp;/or email. Tick at checkout · <a href="/api/sample-csv?state=' + sampleState + '&enriched=1" download>enriched sample</a></p>';
 }
-function libraryBlock(plan) {
+function libraryLine(plan) {
   const fee = plan === "national" ? PRICE_LIBRARY_NATIONAL : PRICE_LIBRARY_STATE;
-  const records = plan === "national" ? fmt(TOTAL_RECORDS) + " records (" + fmt(N.pendingTotal) + " open applications + " + fmt(N.newlyIssuedTotal) + " newly issued)" : "your state's entire active queue";
-  return '<div class="library-block show-annual"><strong>Full library included</strong><span>' + records + ' in your daily file, plus every new add. ' + BREAKOUT_LINE + '.</span></div>' +
-    '<div class="library-block show-monthly"><strong>+ Full library, one-time $' + fee + '</strong><span>Monthly covers new adds + trailing 30 days (~' + fmt(NEW30) + ' new/mo nationally, ' + NEW30_PCT + '% of tracked records). Tick the library at checkout to also get the historical queue (' + fmt(LIBRARY_RECORDS) + ' records, ' + LIBRARY_PCT + '%) in your first file' + (plan === "national" ? " — about 2¢/lead" : "") + '.</span></div>';
+  const incl = plan === "national" ? "Full library included — " + fmt(TOTAL_RECORDS) + " records" : "Full state library included";
+  return '<p class="addon-line show-annual"><strong>' + incl + '</strong></p>' +
+    '<p class="addon-line show-monthly">+ Full library <strong>$' + fee + ' one-time</strong> — tick at checkout</p>';
+}
+function pricingDetailStrip(ref) {
+  return '<div class="pricing-detail">' +
+    '<div><strong>' + BREAKOUT_LINE + '.</strong><span>Annual includes the library; monthly covers new adds + trailing 30 days.</span></div>' +
+    '<div><strong>National: ' + approxCount(NAT_NEW30) + ' new leads/mo · ' + NAT_PER_LEAD + '/lead annual, ' + NAT_PER_LEAD_MONTHLY + ' monthly.</strong><span>Single State examples: ' + stateEconExamples + ' (smaller states add fewer).</span></div>' +
+    '<div><strong>' + NATIONAL_COVERAGE_LINE + '.</strong><span>' + STATE_LIST + '. New states included at no extra charge.</span></div>' +
+    '<p class="pricing-launch">' + LAUNCH_LINE + ' Launch discounts: annual 33% state / 75% national; monthly 20% / 50%.</p></div>';
 }
 function pricingCards(ref) {
   const st = ref ? STATES.find((x) => x.code === ref) : null;
@@ -406,35 +406,32 @@ function pricingCards(ref) {
   const natAnnualHref = checkout("national", null, "annual");
   const natMonthlyHref = checkout("national", null, "monthly");
   const toggle = '<div class="billing-toggle" role="group" aria-label="Billing interval">' +
-    '<input type="radio" name="billing" id="billing-annual" checked><label for="billing-annual">Annual <span>full library included</span></label>' +
-    '<input type="radio" name="billing" id="billing-monthly"><label for="billing-monthly">Monthly <span>new adds + 30 days</span></label></div>';
-  return launchBanner() + '<div class="pricing-wrap">' + toggle + '<div class="price-grid">\n' +
+    '<input type="radio" name="billing" id="billing-annual" checked><label for="billing-annual">Annual</label>' +
+    '<input type="radio" name="billing" id="billing-monthly"><label for="billing-monthly">Monthly</label></div>';
+  return '<div class="pricing-wrap">' + toggle + '<div class="price-grid">\n' +
     '<div class="price"><h3>Single State</h3>' +
-    '<div class="amt show-annual">$' + PRICE_STATE + '<small>/mo billed annually</small></div>' +
-    '<div class="amt show-monthly">$' + PRICE_STATE_MONTHLY + '<small>/mo</small></div>' + launchBadge +
-    '<p class="show-annual"><strong>$' + fmt(PRICE_STATE_ANNUAL) + '/yr paid upfront</strong> — 33% launch discount, full library included.</p>' +
-    '<p class="show-monthly">20% launch discount. New adds + trailing 30 days; full library as a one-time $' + PRICE_LIBRARY_STATE + ' add-on.</p>' +
-    '<p>Any <strong>one</strong> of the ' + STATE_COUNT + ' live states (' + STATE_LIST + '). Pick your state at checkout' + (st ? "; choose " + esc(st.name) + " (" + st.code + ")" : "") + '.</p>' +
-    '<div class="econ"><strong>New leads per month:</strong> ' + stateEconExamples + '.<br><span class="show-annual">Plus your state’s full historical library in every daily file. Smaller states add fewer each month.</span><span class="show-monthly">Trailing-30-day file, refreshed daily. Smaller states add fewer each month.</span></div>' +
-    '<ul><li>Full business names &amp; street addresses statewide</li><li>Every metro and county in the state</li><li>Daily email delivery as CSV</li><li>One-click Google Search, Google Maps &amp; State LLC / Entity Lookup links</li><li>Permit-type decoding</li><li>Cancel anytime</li></ul>' +
-    libraryBlock("state") + addonBlock("state", ref || "ALL") +
-    '<a class="btn btn-primary show-annual" href="' + stateAnnualHref + '"' + checkoutAttrs(stateAnnualHref) + '>Start Single State – $' + fmt(PRICE_STATE_ANNUAL) + '/yr</a>' +
-    '<a class="btn btn-primary show-monthly" href="' + stateMonthlyHref + '"' + checkoutAttrs(stateMonthlyHref) + '>Start Single State – $' + PRICE_STATE_MONTHLY + '/mo</a>' +
-    '<p class="muted small">Secure Stripe checkout · choose your state · card or ACH</p></div>\n' +
-    '<div class="price national featured"><div class="plan-tag">Best value</div><h3>National<sup class="ast">*</sup></h3>' +
-    '<div class="amt show-annual">$' + PRICE_NATIONAL + '<small>/mo billed annually</small></div>' +
-    '<div class="amt show-monthly">$' + PRICE_NATIONAL_MONTHLY + '<small>/mo</small></div>' + launchBadge +
-    '<p class="show-annual"><strong>$' + fmt(PRICE_NATIONAL_ANNUAL) + '/yr paid upfront</strong> — 75% launch discount, full library included.</p>' +
-    '<p class="show-monthly">50% launch discount. New adds + trailing 30 days; full library as a one-time $' + PRICE_LIBRARY_NATIONAL + ' add-on.</p>' +
-    '<p>All ' + STATE_COUNT + ' live states in one daily file, for vendors selling nationally.</p>' +
-    '<p class="coverage-line"><strong>' + NATIONAL_COVERAGE_LINE + '</strong><br><span>' + STATE_LIST + '</span></p>' +
-    '<div class="econ"><strong>' + approxCount(NAT_NEW30) + ' new leads/mo · <span class="show-annual">' + NAT_PER_LEAD + '</span><span class="show-monthly">' + NAT_PER_LEAD_MONTHLY + '</span> per new lead</strong><br><span>' + BREAKOUT_LINE + '. Highly targeted pre-opening venues — a no-brainer at launch pricing.</span></div>' +
-    '<ul><li>' + STATE_COUNT + ' states · ' + METRO_COUNT + ' metros, one daily file — covering an estimated 68–75% of new venue openings in the US</li><li>State &amp; metro columns for easy filtering</li><li>New states included at no extra charge as coverage expands</li><li>Daily email delivery as CSV</li><li>Cancel anytime</li></ul>' +
-    libraryBlock("national") + addonBlock("national", "ALL") +
-    '<a class="btn btn-primary show-annual" href="' + natAnnualHref + '"' + checkoutAttrs(natAnnualHref) + '>Start National – $' + fmt(PRICE_NATIONAL_ANNUAL) + '/yr</a>' +
-    '<a class="btn btn-primary show-monthly" href="' + natMonthlyHref + '"' + checkoutAttrs(natMonthlyHref) + '>Start National – $' + PRICE_NATIONAL_MONTHLY + '/mo</a>' +
-    '<p class="muted small nat-note"><sup>*</sup>' + NATIONAL_NOTE.slice(1) + '</p><p class="muted small">Secure Stripe checkout · card or ACH</p></div>\n' +
-    "</div></div>" + leadCostComparison();
+    '<p class="plan-desc">For vendors selling in one state.</p>' +
+    '<div class="amt show-annual">$' + PRICE_STATE + '<small> / month</small></div>' +
+    '<div class="amt show-monthly">$' + PRICE_STATE_MONTHLY + '<small> / month</small></div>' +
+    '<p class="billed show-annual">Billed $' + fmt(PRICE_STATE_ANNUAL) + ' / year</p>' +
+    '<p class="billed show-monthly">Billed monthly</p>' +
+    '<ul class="plan-features"><li>Any one of ' + STATE_COUNT + ' states — pick at checkout' + (st ? " (" + esc(st.name) + ")" : "") + '</li><li>Daily CSV by email</li><li>Names, addresses &amp; decoded permit types</li><li>Lookup links in every row</li><li>Cancel anytime</li></ul>' +
+    libraryLine("state") + addonLine("state", ref || "ALL") +
+    '<a class="btn btn-primary plan-cta show-annual" href="' + stateAnnualHref + '"' + checkoutAttrs(stateAnnualHref) + '>Subscribe</a>' +
+    '<a class="btn btn-primary plan-cta show-monthly" href="' + stateMonthlyHref + '"' + checkoutAttrs(stateMonthlyHref) + '>Subscribe</a>' +
+    '<p class="plan-note">Secure Stripe checkout · card or ACH</p></div>\n' +
+    '<div class="price national featured"><div class="plan-head"><h3>National</h3><span class="plan-tag">Best value</span></div>' +
+    '<p class="plan-desc">For vendors selling nationally.</p>' +
+    '<div class="amt show-annual">$' + PRICE_NATIONAL + '<small> / month</small></div>' +
+    '<div class="amt show-monthly">$' + PRICE_NATIONAL_MONTHLY + '<small> / month</small></div>' +
+    '<p class="billed show-annual">Billed $' + fmt(PRICE_NATIONAL_ANNUAL) + ' / year</p>' +
+    '<p class="billed show-monthly">Billed monthly</p>' +
+    '<ul class="plan-features"><li>All ' + STATE_COUNT + ' states · ' + METRO_COUNT + ' metros, one file</li><li>' + approxCount(NAT_NEW30) + ' new leads/mo</li><li>New states added at no extra charge</li><li>Daily CSV by email</li><li>Cancel anytime</li></ul>' +
+    libraryLine("national") + addonLine("national", "ALL") +
+    '<a class="btn btn-primary plan-cta show-annual" href="' + natAnnualHref + '"' + checkoutAttrs(natAnnualHref) + '>Subscribe</a>' +
+    '<a class="btn btn-primary plan-cta show-monthly" href="' + natMonthlyHref + '"' + checkoutAttrs(natMonthlyHref) + '>Subscribe</a>' +
+    '<p class="plan-note">Secure Stripe checkout · card or ACH</p></div>\n' +
+    "</div>" + pricingDetailStrip(ref) + "</div>" + leadCostComparison();
 }
 function stateCards(filter = true) {
   const cards = STATES.map((st) => {
@@ -481,7 +478,7 @@ function homePage() {
     '<div class="card"><h3>One clean format</h3><p>Permit codes and formats differ state to state. We normalize names, permit types, cities, and counties into one consistent CSV.</p></div>\n' +
     '<div class="card"><h3>Filtered to real openings</h3><p>Renewals, cannabis, tobacco, special-event, and auction records are filtered out where they are mixed in, and add-on certificates are flagged.</p></div>\n' +
     '<div class="card"><h3>Early enough to pre-commit</h3><p>A fresh file lands every morning. Because licensing runs months ahead of opening, you get in while the operator is ahead of budget and still allocating it — the window where long-lead vendors win best-terms, first-position commitments instead of competing at the soft open.</p></div>\n' +
-    '</div></div></section>\n\n<section class="alt" id="pricing"><div class="wrap"><div class="section-head"><h2>Simple pricing: annual with library, or monthly alerts</h2><p class="muted">Cover one state, or go national. Annual billing includes the full historical library; monthly covers new adds + trailing 30 days. Limited-time launch pricing, optional contact enrichment at checkout.</p></div>\n' + pricingCards() + '</div></section>\n\n' +
+    '</div></div></section>\n\n<section class="alt" id="pricing"><div class="wrap"><div class="section-head"><h2>Simple pricing</h2><p class="muted">Annual includes the full library. Monthly covers new adds + trailing 30 days.</p></div>\n' + pricingCards() + '</div></section>\n\n' +
     '<section><div class="wrap">' + leadForm({ id: "home-sample", heading: "Get Free Sample List", sub: "Pick your state, metro, and business type. We'll email a clean, deduplicated sample list of upcoming local openings, with plain-English license types included." }) + "</div></section>\n\n" +
     '<section><div class="wrap"><div class="section-head"><h2>Guides: reach new venues before they open</h2><p class="muted">How hospitality sales teams use pending liquor license filings, and the one-click lookup links in every row, to find new restaurants and bars months before opening — while budgets and vendor decisions are still open.</p></div><div class="grid-2">' + GUIDE_PAGES.map((g) => '<div class="card"><h3><a href="' + g.path + '">' + g.label + "</a></h3></div>").join("") + '</div><p class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">See pricing</a></p></div></section>\n\n' +
     '<section class="alt"><div class="wrap"><div class="section-head"><h2>Frequently asked questions</h2></div>\n' + faqHtml(faqs) + "</div></section>";
@@ -617,7 +614,7 @@ function pricingPage() {
     SOURCE_FAQ,
     WHY_NOT_ALL_50_FAQ,
   ];
-  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Pricing", "/pricing/"]]) + "<h1>Pricing</h1><p class=\"lead\">Two plans, two ways to pay. <strong>Annual (paid upfront)</strong> includes the full historical library: Single State $" + PRICE_STATE + "/mo billed $" + fmt(PRICE_STATE_ANNUAL) + "/yr, National $" + PRICE_NATIONAL + "/mo billed $" + fmt(PRICE_NATIONAL_ANNUAL) + "/yr. <strong>Monthly</strong> covers new adds + trailing 30 days: $" + PRICE_STATE_MONTHLY + "/mo state, $" + PRICE_NATIONAL_MONTHLY + "/mo national, with the full library as a one-time add-on ($" + PRICE_LIBRARY_STATE + " / $" + PRICE_LIBRARY_NATIONAL + "). " + BREAKOUT_LINE + ". Add Contact Enrichment at checkout for the best-known decision-maker on every new lead. <strong>These are limited-time launch prices \u2014 pricing is only good for a limited time and could change at any time; after launch, pricing will increase.</strong> One pre-opening account won months early \u2014 before the budget is committed \u2014 pays for a year of either plan. National coverage: " + COVERAGE_LINE + ".</p></div></section>\n<section><div class=\"wrap\">" + pricingCards() + '<p class="muted">Secure Stripe checkout \u00b7 card or ACH \u00b7 cancel anytime. Already subscribed? <a href="/account/">Add or remove Contact Enrichment</a> or <a href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">manage your subscription</a> (plan, card, invoices, cancel).</p></div></section>\n' + samplePreviewSection("See the file you get", nationalPreviewEntries(), "ALL", "all-states") + csvColumnsSection() + '<section class="alt"><div class="wrap"><h2>Pricing FAQ</h2>' + faqHtml(faqs) + "</div></section>";
+  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Pricing", "/pricing/"]]) + "<h1>Pricing</h1><p class=\"lead\">Two plans. Annual includes the full library; monthly covers new adds + trailing 30 days. <strong>Limited-time launch pricing.</strong></p></div></section>\n<section><div class=\"wrap\">" + pricingCards() + '<p class="muted">Secure Stripe checkout \u00b7 card or ACH \u00b7 cancel anytime. Already subscribed? <a href="/account/">Add or remove Contact Enrichment</a> or <a href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">manage your subscription</a> (plan, card, invoices, cancel).</p></div></section>\n' + samplePreviewSection("See the file you get", nationalPreviewEntries(), "ALL", "all-states") + csvColumnsSection() + '<section class="alt"><div class="wrap"><h2>Pricing FAQ</h2>' + faqHtml(faqs) + "</div></section>";
   return layout({ path: "/pricing/", title: "Pricing – Single State & National Liquor License Leads | " + BRAND, description: "Limited-time launch pricing: Single State $" + PRICE_STATE + "/mo billed annually (full library included) or $" + PRICE_STATE_MONTHLY + "/mo monthly; National $" + PRICE_NATIONAL + "/mo billed annually or $" + PRICE_NATIONAL_MONTHLY + "/mo monthly for " + COVERAGE_LINE + ". " + BREAKOUT_LINE + ". Pricing could change at any time and will increase after launch.", body,
     schemas: [breadcrumb([["Home", "/"], ["Pricing", "/pricing/"]]), faqSchema(faqs), productSchema("/pricing/")] });
 }
