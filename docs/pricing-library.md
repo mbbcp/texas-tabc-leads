@@ -122,3 +122,8 @@ $49-$99 state / $149 national. CPL: National annual year one
 1194/(17161+2115*12)=2.8c; monthly first file 199/4230=4.7c; vs $70-150
 elsewhere = 1,500-5,000x. Copy: pre-vetted highly targeted, budget +
 willingness to spend, opening next 1-9 months; launch pricing will increase.
+
+
+## Location dedupe (2026-12-24)
+
+Counts/delivery are one row per location: normalized address+city+state, secondary/subordinate permits (TX FB/LH, Sunday, takeout/delivery, storage, tasting, endorsements) merged into the primary row (`Also Filed / Secondary Permits` column); different operations (dissimilar names) or suites at one address stay separate. Raw applications remain in private JSON + historical library. 2026-12-24: 17,161 applications -> 16,246 venues; new/mo 2,115 -> 1,823; National CPL annual 1194/(16246+1823*12)=3.1c, monthly 199/3646=5.5c. Dedupe runs upstream of states-summary, so landing/CPL/schema/llms/Stripe descriptions all use deduped venues.

@@ -11,6 +11,7 @@ import { STATES } from "./states-meta.mjs";
 import { fetchPendingApplications } from "./tabc.mjs";
 import { LOOKUP_COLUMNS, lookupUrls } from "./lookup-urls.mjs";
 import { venueCategory, statusStage, eventType } from "./harmonize.mjs";
+import { dedupeLocations } from "./dedupe.mjs";
 import { loadEnrichmentCacheRemote } from "./lead-library-store.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -95,7 +96,9 @@ async function loadEnrichmentCache() {
 }
 
 function enrichmentFields(cache, r) {
-  const hit = cache[recordHash(r.state, r.id || (r.name + "|" + r.address))];
+  // Enrichment may have been researched under a merged secondary record.
+  const ids = [r.id, ...(r.mergedIds || [])];
+  const hit = ids.map((id) => cache[recordHash(r.state, id || (r.name + "|" + r.address))]).find(Boolean);
   if (!hit) return {};
   const c = Array.isArray(hit.contacts) ? hit.contacts[0] || {} : hit;
   const email = c.email || c.contactEmail || hit.contactEmail || hit.email || "";
@@ -186,6 +189,7 @@ const COLUMNS = [
   ["date", "Date"],
   ["firstSeen", "First Seen"],
   ["phone", "Phone"],
+  ["alsoPermits", "Also Filed / Secondary Permits"],
   ...LOOKUP_COLUMNS,
 ];
 
@@ -219,8 +223,21 @@ export async function buildSubscriberCsv(coverage, opts = {}) {
     try { rows.push(...(await loadState(c))); } catch (e) { missing.push(c); console.error(String(e.message || e)); }
   }
   if (!rows.length) throw new Error("No records available for coverage " + cov);
-  const totalCount = rows.length;
   for (const r of rows) r.firstSeen = firstSeenOf(seen, r);
+  // Location dedupe: one row per location/budget (secondary permits merged).
+  const dedupedRows = [];
+  for (const c of codes) {
+    const stateRows = rows.filter((r) => r.state === c);
+    const { rows: d, merged } = dedupeLocations(stateRows, {
+      permitNameOf: (r) => permitName(r.state, r.permitType),
+      categoryOf: (r) => venueCategory(permitName(r.state, r.permitType), r.permitType),
+      stageOf: (r) => statusStage(r.status, FEED_KIND[r.state]),
+    });
+    if (merged) console.log(`Dedupe ${c}: ${stateRows.length} applications -> ${d.length} locations (${merged} secondary/duplicate merged)`);
+    dedupedRows.push(...d);
+  }
+  rows.length = 0; rows.push(...dedupedRows);
+  const totalCount = rows.length;
   const seedWindow = opts.seedWindow ?? opts.seedFirstFile ?? false;
   const expectedMonthly = windowDays != null && seedWindow
     ? (opts.expectedMonthly > 0 ? opts.expectedMonthly : expectedMonthlyVolume(totalCount, await loadExpectedMonthly(cov)))

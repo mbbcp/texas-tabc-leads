@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { STATES } from "./lib/states-meta.mjs";
 import { venueCategory } from "./lib/harmonize.mjs";
+import { dedupeLocations } from "./lib/dedupe.mjs";
 import { LIVE_STATES, recordHash } from "./lib/subscriber-csv.mjs";
 import { loadEnrichmentCacheRemote, upsertEnrichmentCache } from "./lib/lead-library-store.mjs";
 
@@ -54,13 +55,17 @@ const cutoff = new Date(Date.now() - DAYS * 864e5).toISOString().slice(0, 10);
 const queue = [];
 for (const code of LIVE_STATES) {
   const data = await readJson(path.join(root, "private", "states", code + ".json"), null);
-  for (const r of data?.rows || []) {
+  const nameOf = (r) => DECODERS[code]?.get(String(r.permitType || "").toLowerCase()) || r.permitType || "";
+  const { rows: deduped } = dedupeLocations((data?.rows || []).map((r) => ({ ...r, state: code })), {
+    permitNameOf: nameOf, categoryOf: (r) => venueCategory(nameOf(r), r.permitType),
+  });
+  for (const r of deduped) {
     const hash = recordHash(code, r.id || (r.name + "|" + r.address));
     const first = seen[hash];
     // Only genuinely new records: observed in a recent snapshot, or a recent
     // filing date. "backfill" rows predate tracking and are not new leads.
     if (!first || first[0] < cutoff || first[1] === "backfill") continue;
-    if (cache[hash]) continue;
+    if (cache[hash] || (r.mergedIds || []).some((id) => cache[recordHash(code, id)])) continue;
     const permitName = DECODERS[code]?.get(String(r.permitType || "").toLowerCase()) || r.permitType || "";
     const category = venueCategory(permitName, r.permitType);
     if (/Tobacco|Shipper/.test(category)) continue; // non-venue rows nobody sells to

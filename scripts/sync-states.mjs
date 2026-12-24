@@ -18,6 +18,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { STATES } from "./lib/states-meta.mjs";
 import { venueCategory, statusStage, eventType, OPEN_STAGES } from "./lib/harmonize.mjs";
+import { dedupeLocations } from "./lib/dedupe.mjs";
 import { createHash } from "node:crypto";
 import { fetchPendingApplications, fetchSourceUpdatedAt, buildPublicSummary } from "./lib/tabc.mjs";
 import { loadRemoteFirstSeen, mergeRemote, upsertFirstSeen, upsertDailyCounts, supabaseEnv } from "./lib/first-seen-store.mjs";
@@ -73,7 +74,7 @@ function trackSeen(state, rows) {
     } else if (seen[k][1] === "backfill" && r.date) { seen[k] = [r.date, "date"]; changedHashes.add(k); }
     const [first, src] = seen[k];
     if (src !== "backfill") { if (first >= d30) new30++; if (first >= d7) new7++; }
-    r.firstSeen = first;
+    r.firstSeen = first; r.firstSeenSource = src;
   }
   return { new7, new30 };
 }
@@ -192,8 +193,24 @@ for (const st of STATES) {
     try { payload = await readJson(file); } catch { payload = null; }
   }
   if (payload && !failed) {
-    const adds = trackSeen(st, payload.rows);
-    const s = summarize(st, payload);
+    trackSeen(st, payload.rows); // raw history/first-seen accumulation
+    // Location dedupe upstream of summary: every published count, CPL,
+    // schema and llms figure downstream is deduped venues, not applications.
+    const decoder = new Map((st.decoder || []).map(([c, n]) => [String(c).toLowerCase(), n]));
+    const nameOf = (r) => decoder.get(String(r.permitType || "").toLowerCase()) || r.permitType || "";
+    const { rows: deduped, merged } = dedupeLocations(payload.rows.map((r) => ({ ...r, state: st.code })), {
+      permitNameOf: nameOf,
+      categoryOf: (r) => venueCategory(nameOf(r), r.permitType),
+      stageOf: (r) => statusStage(r.status, st.feedKind),
+    });
+    if (merged) console.log(`Dedupe ${st.code}: ${payload.rows.length} applications -> ${deduped.length} locations (${merged} merged)`);
+    const d7 = new Date(now - 7 * 864e5).toISOString().slice(0, 10);
+    const d30 = new Date(now - 30 * 864e5).toISOString().slice(0, 10);
+    const adds = {
+      new7: deduped.filter((r) => r.firstSeenSource !== "backfill" && r.firstSeen >= d7).length,
+      new30: deduped.filter((r) => r.firstSeenSource !== "backfill" && r.firstSeen >= d30).length,
+    };
+    const s = summarize(st, { ...payload, rows: deduped });
     s.newLast7 = adds.new7; s.newLast30 = adds.new30;
     s.refreshStatus = "fresh";
     s.lastGoodAt = payload.fetchedAt;
