@@ -5,7 +5,7 @@
 import {
   Env, verifyStripeSignature, stripeGet, normalizeMetro, sbUpsertSubscriber, sbUpdateBySubscription,
   sbUpdateByCustomer, sbLogDelivery, fetchPendingApplications, toPaidCsv, sendCsvEmail, mapStripeStatus,
-  normalizeStateCode, sendWelcomeConfirmation, detectEnrichment, ENRICHMENT_AMOUNTS, classifyItems,
+  normalizeStateCode, sendWelcomeConfirmation, detectEnrichment, ENRICHMENT_AMOUNTS, classifyItems, sbClaimWelcome,
 } from "../_lib/shared";
 
 const json = (body: unknown, status = 200) =>
@@ -36,6 +36,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         if (sub) await sbUpdateBySubscription(env, sub, { status: "past_due" });
         return json({ received: true });
       }
+      case "customer.subscription.created":
       case "customer.subscription.updated": {
         const s = event.data.object;
         // Recompute enrichment/billing from current items so changes stick.
@@ -53,7 +54,16 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         // Annual includes the full library. Never clear library_access here:
         // a one-time library purchase must survive subscription updates.
         if (classified.billing === "annual") patch.library_access = true;
-        await sbUpdateBySubscription(env, s.id, patch);
+        // subscription.created usually arrives before the checkout upsert
+        // creates the row; retry briefly so enrichment (carried in this
+        // event's items, no API read-back needed) still lands. Don't let a
+        // not-yet-active created status overwrite the checkout's active.
+        if (event.type === "customer.subscription.created" && patch.status !== "active") delete patch.status;
+        let rows = await sbUpdateBySubscription(env, s.id, patch);
+        for (let i = 0; event.type === "customer.subscription.created" && (!rows || rows.length === 0) && i < 4; i++) {
+          await new Promise((r) => setTimeout(r, 1500));
+          rows = await sbUpdateBySubscription(env, s.id, patch);
+        }
         return json({ received: true, enriched, billing_interval: classified.billing });
       }
       case "customer.subscription.deleted": {
@@ -156,6 +166,12 @@ async function handleCheckout(env: Env, session: any) {
   if (!paid) return { subscriber: saved?.id, status, delivered: false };
   if (saved?.welcome_sent_at) return { subscriber: saved?.id, status, delivered: false, note: "welcome already sent" };
   if (!env.RESEND_API_KEY) return { subscriber: saved?.id, status, delivered: false, note: "RESEND_API_KEY not set" };
+  // completed + async_payment_succeeded can both fire for one checkout;
+  // exactly one caller wins the atomic claim and sends the welcome email.
+  const claimId = subscriptionId || `checkout_${session.id}`;
+  if (!(await sbClaimWelcome(env, claimId))) {
+    return { subscriber: saved?.id, status, delivered: false, note: "welcome already claimed" };
+  }
 
   const coverage = plan === "national" ? "ALL" : stateCode;
   try {
@@ -174,16 +190,17 @@ async function handleCheckout(env: Env, session: any) {
       }
       const { csv, count } = toPaidCsv(rows, metro);
       const resendId = await sendCsvEmail(env, { to: email, metro, csv, count, kind: "welcome" });
-      await sbUpdateBySubscription(env, subscriptionId || `checkout_${session.id}`, { welcome_sent_at: new Date().toISOString() });
       await sbLogDelivery(env, { subscriber_id: saved?.id, email, kind: "welcome", metro: "tx", row_count: count, status: "sent", provider_id: resendId });
       return { subscriber: saved?.id, status, plan, state_code: stateCode, delivered: true, rows: count };
     }
     // Other states and National: the multi-state files are built by the daily delivery job,
     // which sends the welcome CSV (welcome_sent_at stays empty until then). Send a confirmation now.
     const resendId = await sendWelcomeConfirmation(env, email, plan, stateCode, { billing, library });
+    await sbUpdateBySubscription(env, claimId, { welcome_sent_at: null });
     await sbLogDelivery(env, { subscriber_id: saved?.id, email, kind: "welcome", metro: coverage.toLowerCase(), status: "sent", provider_id: resendId });
     return { subscriber: saved?.id, status, plan, state_code: stateCode, delivered: false, note: "confirmation sent; first CSV via daily delivery" };
   } catch (err: any) {
+    await sbUpdateBySubscription(env, claimId, { welcome_sent_at: null }).catch(() => undefined);
     await sbLogDelivery(env, { subscriber_id: saved?.id, email, kind: "welcome", metro, status: "failed", error: String(err?.message || err).slice(0, 500) });
     throw err;
   }

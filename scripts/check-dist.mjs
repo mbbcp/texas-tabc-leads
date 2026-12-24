@@ -10,7 +10,7 @@ import { STATES } from "./lib/states-meta.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
-const required = ["index.html", "states/index.html", "free-sample/index.html", "pricing/index.html", "account/index.html", "methodology/index.html",
+const required = ["index.html", "states/index.html", "free-sample/index.html", "pricing/index.html", "account/index.html", "thank-you/index.html", "methodology/index.html",
   "houston/index.html", "dallas/index.html", "austin/index.html", "san-antonio/index.html", "fort-worth/index.html", "texas-statewide/index.html",
   "sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt", "how-to-find-new-restaurants-before-they-open/index.html", "for-pos-sales/index.html", "for-commercial-insurance/index.html", "for-liquor-distributors/index.html", "data/public-summary.json", "data/states-summary.json", "styles.css", "preview.js", "lead-form.js", "account.js", "_redirects"];
 const statePages = STATES.map((s) => "states/" + s.slug + "/index.html");
@@ -49,7 +49,7 @@ for (const f of files) {
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try { JSON.parse(m[1]); } catch (e) { errors.push(rel + ": invalid JSON-LD " + e.message); }
   }
-  if (rel !== "404.html" && rel !== "account/index.html" && !legacy.has(rel)) {
+  if (rel !== "404.html" && rel !== "account/index.html" && rel !== "thank-you/index.html" && !legacy.has(rel)) {
     for (const type of ["FAQPage"]) if (!html.includes('"@type":"' + type + '"')) errors.push(rel + ": missing " + type + " schema");
     if (rel !== "pricing/index.html" && rel !== "methodology/index.html" && !html.includes('"@type":"Product"')) errors.push(rel + ": missing Product schema");
     if ((statePages.includes(rel) || metroPages.includes(rel)) && !html.includes('"@type":"BreadcrumbList"')) errors.push(rel + ": missing BreadcrumbList schema");

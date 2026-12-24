@@ -112,7 +112,8 @@ const LIBRARY_PCT = TOTAL_RECORDS ? 100 - NEW30_PCT : 0;
 // Switch to trailing 90d ~2027-03-23, then 180d ~2027-06-21 (needs CI
 // seen-ids persistence). See docs/pricing-library.md.
 const NEW_LEADS_FOOTNOTE = "* New-leads-per-month figures are recent averages based on the last 30 days of tracked filings. Actual monthly volume for any state, and nationally, can vary significantly based on seasonality, regulatory changes, local board schedules, economic conditions, and other factors affecting liquor permit applications. Past volume does not guarantee future lead counts.";
-const newLeadsFootnoteHtml = '<p class="muted small new-leads-footnote">' + NEW_LEADS_FOOTNOTE + "</p>";
+const RENEWAL_FOOTNOTE = "Cost-per-lead figures use first-year launch (promo) pricing. Renewal prices may change.";
+const newLeadsFootnoteHtml = '<p class="muted small new-leads-footnote">' + NEW_LEADS_FOOTNOTE + " " + RENEWAL_FOOTNOTE + "</p>";
 const BREAKOUT_LINE = fmt(TOTAL_RECORDS) + " venues in the process of opening: " + fmt(NEW30) + " new in the last 30 days (" + NEW30_PCT + "% current month) + " + fmt(LIBRARY_RECORDS) + " in the full library (last year) (" + LIBRARY_PCT + "%)";
 // "Full library" made concrete: the entire current queue outside the most
 // recent 30-day batch (total minus newLast30), nationally and per state.
@@ -423,6 +424,7 @@ function leadCostComparison() {
     '<p>' + BREAKOUT_LINE + '. Annual includes last year on day one plus next year; monthly covers last month + current month (full library, last year, one-time $' + PRICE_LIBRARY_NATIONAL + ').</p>' +
     '<p>National annual, year one: $' + fmt(PRICE_NATIONAL_ANNUAL) + ' \u00f7 (' + fmt(TOTAL_RECORDS) + ' last-year venues day one + ~' + fmt(NEW30) + ' new/mo* \u00d7 12 \u2248 ' + approxLeads(NAT_FIRST_YEAR_LEADS).slice(1) + ' leads) = ' + NAT_FIRST_YEAR_PER_LEAD + '/lead. Monthly first file: ' + NAT_PER_LEAD_MONTHLY + '/lead ($' + PRICE_NATIONAL_MONTHLY + ' \u00f7 ~' + fmt(NAT_NEW30 * 2) + ' last + current month).</p>' +
     '<p>Texas example: $' + fmt(TX_PRICING.annual * 12) + '/yr \u00f7 (' + fmt((DATA.states.TX || {}).count || 0) + ' last-year day one + ~' + fmt(TX_NEW30) + '/mo* \u00d7 12) = ' + TX_FIRST_YEAR_PER_LEAD + '/lead in year one, vs ' + TX_MONTHLY_PER_LEAD + ' monthly first file (last + current month). New-lead counts are a floor \u2014 ' + UNDATED_STATES.join(", ") + ' publish no filing dates, so their new filings aren\u2019t counted yet.</p>' +
+    '<p class="muted small">* ' + RENEWAL_FOOTNOTE + '</p>' +
     "</details></div>";
 }
 
@@ -721,6 +723,23 @@ function methodologyPage() {
     schemas: [breadcrumb([["Home", "/"], ["Methodology", "/methodology/"]]), faqSchema(faqs), datasetSchema(BRAND + " methodology", "Cleaning, labeling, and refresh cadence for " + STATE_COUNT + " state liquor license feeds.", "/methodology/", N.allTotal, "United States")] });
 }
 
+
+// ---------------- Thank you (post-checkout landing, noindex) ----------------
+function thankYouPage() {
+  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Thank you", "/thank-you/"]]) +
+    "<h1>You\u2019re subscribed \u2014 welcome aboard.</h1><p class=\"lead\">Your first lead file is on its way by email. Here\u2019s what happens next.</p></div></section>\n" +
+    '<section><div class="wrap"><div class="card"><h2>What happens next</h2><ol>' +
+    "<li><strong>Check your inbox.</strong> A confirmation email from <strong>alerts@liquorpermitleads.com</strong> is sent right after checkout, and your first CSV lead file follows by email. If you don\u2019t see it within a few minutes, check spam/promotions and mark the sender as safe so daily files land in your inbox.</li>" +
+    "<li><strong>Daily delivery.</strong> A fresh CSV arrives by email every morning (about 8:15 a.m. Eastern) with the newest venues filing in your territory \u2014 no dashboard to log into, it drops straight into any CRM or spreadsheet.</li>" +
+    "<li><strong>Your window.</strong> Monthly plans cover last month + current month; annual plans include last year + next year. Every file covers the most recent period for your plan \u2014 never an empty file.</li>" +
+    "</ol>" +
+    '<p><a class="btn btn-primary" href="/account/">Your account</a> <a class="btn" href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">Manage subscription</a></p>' +
+    '<p class="muted small">Use <a href="/account/">your account page</a> to add or remove Contact Enrichment (changes apply to your next daily file), and <a href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">Manage subscription</a> (Stripe secure portal, same email) for plan changes, payment method, invoices, or cancellation.</p>' +
+    '<p class="muted small">Questions or didn\u2019t get your file? Email <a href="mailto:hello@liquorpermitleads.com">hello@liquorpermitleads.com</a> and we\u2019ll sort it out.</p>' +
+    "</div></div></section>";
+  return layout({ path: "/thank-you/", title: "Thank you \u2014 you\u2019re subscribed | " + BRAND, description: "Thanks for subscribing to " + BRAND + ". Your first lead file arrives by email, then a fresh CSV every morning.", body, noindex: true });
+}
+
 function notFoundPage() {
   return layout({ path: "/404.html", title: "Page not found | " + BRAND, description: "The page you requested was not found.", noindex: true, body: '<section class="hero"><div class="wrap"><h1>Page not found</h1><p><a href="/">Go to the homepage</a> or <a href="/states/">browse states</a>.</p></div></section>' });
 }
@@ -1003,6 +1022,7 @@ for (const st of STATES) {
 await write("free-sample/index.html", freeSamplePage());
 await write("pricing/index.html", pricingPage());
 await write("account/index.html", accountPage());
+await write("thank-you/index.html", thankYouPage());
 await write("methodology/index.html", methodologyPage());
 await write("how-to-find-new-restaurants-before-they-open/index.html", howToFindPage());
 await write("for-construction-trades/index.html", constructionPage());
@@ -1060,7 +1080,7 @@ const factsBlock = "## Key facts\n\n" +
   "- Refresh: daily, about 8:15 a.m. Eastern.\n" +
   "- Delivery: daily CSV by email to subscribers.\n" +
   "- Pricing (limited-time launch pricing, early supporter deal; could change at any time, will increase after launch): Annual paid upfront includes last year + next year \u2014 Single State " + STATE_RANGE + " by state (priced by venues tracked: " + STATE_PRICE_EXAMPLES + "; any one of the " + STATE_COUNT + " live states); National $" + PRICE_NATIONAL.toFixed(2) + "/month billed $" + fmt(PRICE_NATIONAL_ANNUAL) + "/year (annual 50% below monthly, " + NATIONAL_COVERAGE_LINE + "). Monthly covers last month + current month \u2014 Single State $" + PRICE_STATE_MONTHLY_MIN + "\u2013$" + PRICE_STATE_MONTHLY_MAX + "/month by state; National $" + PRICE_NATIONAL_MONTHLY + "/month; full library (last year) as a one-time add-on at checkout ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " by state / $" + PRICE_LIBRARY_NATIONAL + " national, under 1\u00a2/venue nationally). " + BREAKOUT_LINE + ". Optional Contact Enrichment: +$" + PRICE_ENRICH_STATE + "/month state / +$" + PRICE_ENRICH_NATIONAL + "/month national on monthly plans, +$" + fmt(PRICE_ENRICH_STATE_ANNUAL) + "/year / +$" + fmt(PRICE_ENRICH_NATIONAL_ANNUAL) + "/year on annual plans, for best-known decision-maker name, role, phone and/or email, confidence, and evidence columns. Two plans, cancel anytime. National works out to " + NAT_PER_LEAD + " per new lead annual (" + NAT_PER_LEAD_MONTHLY + " monthly) vs ~$70\u2013$150/lead in other channels.\n" +
-  "- " + NEW_LEADS_FOOTNOTE + "\n" +
+  "- " + NEW_LEADS_FOOTNOTE + " " + RENEWAL_FOOTNOTE + "\n" +
   "- Free sample: " + SITE + "/free-sample/ (redacted sample list by email, plus redacted sample CSV downloads).\n" +
   "- Timing: pending liquor license applications are commonly filed months before a venue opens, and 6-9+ months ahead in slower/quota markets (NY, CA, PA), while build-out budgets and vendor commitments are still open. Faster states (e.g. Texas) can clear in 30-45 days.\n" +
   "- Buyers: build-out and infrastructure trades first (general contractors, HVAC, plumbing, electrical, remodeling, design/architecture, landscaping, signage, kitchen equipment), then operations vendors (POS and merchant services, food and beverage distributors, commercial and liquor liability insurance brokers, payroll, linen, pest control, music services). Regional sellers use Single State; cross-state sellers use National.\n";

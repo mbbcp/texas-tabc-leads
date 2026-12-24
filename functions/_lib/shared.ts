@@ -253,6 +253,20 @@ export async function sbUpdateBySubscription(env: Env, subscriptionId: string, p
   return (await res.json()) as any[];
 }
 
+/** Atomically claim the welcome send: sets welcome_sent_at only if still
+ *  null. Returns true for exactly one caller, so duplicate/concurrent
+ *  checkout events (completed + async_payment_succeeded) send one email. */
+export async function sbClaimWelcome(env: Env, subscriptionId: string): Promise<boolean> {
+  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/subscribers?stripe_subscription_id=eq.${encodeURIComponent(subscriptionId)}&welcome_sent_at=is.null`, {
+    method: "PATCH",
+    headers: sbHeaders(env, { Prefer: "return=representation" }),
+    body: JSON.stringify({ welcome_sent_at: new Date().toISOString(), updated_at: new Date().toISOString() }),
+  });
+  if (!res.ok) return false;
+  const rows = (await res.json().catch(() => [])) as any[];
+  return Array.isArray(rows) && rows.length > 0;
+}
+
 export async function sbUpdateByCustomer(env: Env, customerId: string, patch: Record<string, unknown>) {
   const res = await fetch(`${env.SUPABASE_URL}/rest/v1/subscribers?stripe_customer_id=eq.${encodeURIComponent(customerId)}`, {
     method: "PATCH",
