@@ -165,3 +165,33 @@ table caption{text-align:left;font-weight:600;margin-bottom:6px}
 .launch-banner span{font-size:.95rem}
 .launch-badge{display:inline-block;align-self:flex-start;background:#fdf3e3;border:1.5px solid var(--gold);color:var(--accent2);font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border-radius:999px;margin:10px 0 4px}
 .lead-compare>p{font-size:1.02rem}
+
+/* Clean formatted CSV sample preview */
+.csv-preview{overflow-x:auto;-webkit-overflow-scrolling:touch;box-shadow:0 6px 24px rgba(20,33,61,.06)}
+.csv-preview table{min-width:1020px;font-size:.88rem;line-height:1.45}
+.csv-preview th,.csv-preview td{padding:9px 12px;white-space:normal}
+.csv-preview td.nw,.csv-preview th{white-space:nowrap}
+.csv-preview tbody tr:nth-child(even){background:#faf8f2}
+.csv-preview tbody tr:hover{background:#f3efe4}
+.csv-preview .group-row th{background:var(--ink);color:#fff;font-size:.8rem;letter-spacing:.05em}
+.csv-preview .group-row th.enrich-head{background:#8a5a00;color:#fff}
+.csv-preview th.enrich-head{background:#fdf3e3;color:#8a5a00}
+.csv-preview td.enrich{background:#fffaf0}
+.csv-preview tbody tr:nth-child(even) td.enrich{background:#fdf3e3}
+.col-groups{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:20px}
+.col-group{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.col-group.enrich-group{border:1.5px solid var(--gold);background:#fffaf0}
+.col-group h3{margin:0 0 10px;font-size:1.02rem}
+.col-group ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.col-group li{display:flex;gap:10px;align-items:baseline;font-size:.9rem}
+.col-group code{font-size:.82rem;background:#f4f2ec;padding:1px 7px;border-radius:6px;white-space:nowrap}
+.col-group span{color:var(--muted)}
+.dl-groups{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.dl-group{border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;background:#fff}
+.dl-group.enrich-group{border:1.5px solid var(--gold);background:#fffaf0}
+.dl-group h3{margin:0 0 12px;font-size:1.02rem}
+.dl-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.chip{display:inline-block;padding:7px 14px;border:1px solid var(--ink);border-radius:999px;text-decoration:none;font-weight:600;font-size:.9rem;color:var(--ink);background:#fff}
+.chip:hover{border-color:var(--accent);color:var(--accent2)}
+.chip-primary{background:var(--accent);border-color:var(--accent);color:#fff!important}
+@media (max-width:880px){.col-groups,.dl-groups{grid-template-columns:1fr}}

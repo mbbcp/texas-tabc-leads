@@ -154,14 +154,78 @@ function productSchema(p) {
   };
 }
 
-function sampleTable(rows, st, caption) {
-  const areaLabel = st ? st.areaLabel : "County";
-  const dated = rows.some((r) => r.date);
-  const head = "<tr>" + (dated ? "<th>Date</th>" : "") + "<th>Business (masked)</th><th>Permit type</th><th>City</th><th>" + esc(areaLabel) + "</th><th>Status</th><th>Street address</th></tr>";
-  const body = rows.length ? rows.map((r) => "<tr>" + (dated ? "<td>" + esc(r.date || "–") + "</td>" : "") + "<td>" + esc(r.name) + "</td><td><span class=\"tag\">" + esc(r.permitType) + "</span></td><td>" + esc(r.city || "–") + "</td><td>" + esc(r.area || "–") + "</td><td>" + esc(r.status || "–") + '</td><td class="locked">Subscribers only</td></tr>').join("\n")
-    : '<tr><td colspan="7" class="muted">No sample rows available for this area in the latest refresh.</td></tr>';
-  return '<div class="table-wrap"><table class="samples">' + (caption ? "<caption>" + esc(caption) + "</caption>" : "") + "<thead>" + head + "</thead><tbody>" + body + "</tbody></table></div>\n" +
-    '<p class="muted small">Public samples show up to 5 rows with business names partially masked. Subscribers receive every row with full business name, street address, ZIP, and available contact details, plus one-click Google Search, Google Maps, and State LLC / Entity Lookup links.</p>';
+// --- Clean formatted CSV sample preview (used on pricing, free-sample, state & metro pages) ---
+const DECODER_MAP = Object.fromEntries(STATES.map((x) => [x.code, new Map((x.decoder || []).map(([c, n]) => [String(c).toLowerCase(), n]))]));
+function decodePermit(st, type) {
+  const raw = String(type || "").trim();
+  if (!raw) return { name: "–", code: "" };
+  const parts = raw.split(/\s*\+\s*/).map((part) => {
+    const hit = st && DECODER_MAP[st.code] && DECODER_MAP[st.code].get(part.toLowerCase());
+    return hit ? { name: hit, code: hit.includes("(" + part + ")") ? "" : part } : { name: part, code: "" };
+  });
+  return { name: parts.map((x) => x.name).join(" + "), code: parts.map((x) => x.code).filter(Boolean).join(" + ") };
+}
+const cleanLabel = (v) => {
+  let t = String(v || "").trim().replace(/([a-z])([A-Z])/g, "$1 $2").replace(/\s+/g, " ");
+  if (t && t === t.toUpperCase() && /[A-Z]{3,}/.test(t)) t = t.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+  return t || "–";
+};
+// Illustrative example contacts, same format/order as the downloadable enriched sample.
+const EX_CONTACTS = [
+  ["Jane Doe", "Owner-operator", "(555) 555-0100", "jane.doe@venue.example.com"],
+  ["John Smith", "Managing member", "(555) 555-0101", "john.smith@venue.example.com"],
+  ["Alex Rivera", "Owner", "(555) 555-0102", ""],
+  ["Maria Garcia", "Owner / managing member", "", "maria.garcia@venue.example.com"],
+  ["David Kim", "General manager", "(555) 555-0104", "david.kim@venue.example.com"],
+];
+const isCleanRow = (r) => r && r.name && !/not listed/i.test(r.name) && r.city && !/\d/.test(r.city) && r.city.length < 32 && !/unknown/i.test(r.area || "");
+function previewEntries(st, rows, n = 5) {
+  const seen = new Set();
+  const pool = (rows || []).filter((r) => { const k = [r.name, r.permitType, r.city, r.status].join("|"); if (seen.has(k)) return false; seen.add(k); return true; });
+  const score = (r) => (isCleanRow(r) ? 4 : 0) + (decodePermit(st, r.permitType).name !== String(r.permitType || "").trim() ? 2 : 0) +
+    (r.date ? 1 : 0) + (r.area && r.area !== r.city ? 1 : 0) + (String(r.status || "").length <= 40 ? 1 : 0);
+  return pool.map((row, i) => ({ row, i, s: score(row) })).sort((a, b) => b.s - a.s || a.i - b.i)
+    .slice(0, n).map(({ row }) => ({ st, row }));
+}
+const statePreviewRows = (st) => { const d = stateData(st); return [...(d.samples || []), ...Object.values(d.metros || {}).flatMap((m) => m.samples || [])]; };
+function nationalPreviewEntries() {
+  return ["TX", "NY", "FL", "OH", "NC"].flatMap((code) => {
+    const st = STATES.find((x) => x.code === code);
+    return st ? previewEntries(st, statePreviewRows(st), 1) : [];
+  });
+}
+// Spreadsheet-style preview: lead columns + Contact Enrichment columns on every row.
+function csvPreview(entries) {
+  const body = entries.map(({ st, row: r }, i) => {
+    const permit = decodePermit(st, r.permitType);
+    const [name, role, phone, email] = EX_CONTACTS[i % EX_CONTACTS.length];
+    return "<tr>" +
+      '<td class="nw"><strong>' + esc(st.code) + "</strong></td>" +
+      '<td class="nw">' + esc(r.date ? fmtDate(r.date) : "–") + "</td>" +
+      "<td>" + esc(r.name) + "</td>" +
+      "<td>" + esc(permit.name) + (permit.code && permit.code !== permit.name ? ' <span class="muted">(' + esc(permit.code) + ")</span>" : "") + "</td>" +
+      '<td class="nw">' + esc(cleanLabel(r.city)) + "</td>" +
+      "<td>" + esc(cleanLabel(r.status)) + "</td>" +
+      '<td class="enrich nw"><strong>' + esc(name) + "</strong></td>" +
+      '<td class="enrich">' + esc(role) + "</td>" +
+      '<td class="enrich nw">' + esc(phone || "–") + "</td>" +
+      '<td class="enrich nw">' + esc(email || "–") + "</td></tr>";
+  }).join("\n");
+  return '<div class="table-wrap csv-preview"><table>' +
+    '<thead><tr class="group-row"><th colspan="6">Every plan — daily lead file</th><th colspan="4" class="enrich-head">+ Contact Enrichment add-on</th></tr>' +
+    "<tr><th>State</th><th>Date</th><th>Business (masked in sample)</th><th>Permit type</th><th>City</th><th>Status</th>" +
+    '<th class="enrich-head">Best Contact</th><th class="enrich-head">Role</th><th class="enrich-head">Phone</th><th class="enrich-head">Email</th></tr></thead>' +
+    "<tbody>" + (body || '<tr><td colspan="10" class="muted">No sample rows available in the latest refresh.</td></tr>') + "</tbody></table></div>\n" +
+    '<p class="muted small">Preview of the enriched file format. Business names are masked and street addresses withheld in public samples; subscriber files carry the full name, street address, ZIP, county, and one-click Google Search / Google Maps / State LLC lookup links on every row, plus confidence and evidence columns with Contact Enrichment. Sample contacts above are illustrative examples of the format (fictional names, 555 numbers, example emails); real enriched files carry researched decision-makers. The standard file is the same table without the four gold contact columns.</p>';
+}
+function sampleDownloads(code, label) {
+  return '<p class="cta-row"><a class="btn btn-outline" href="/api/sample-csv?state=' + code + '" download>Download ' + esc(label) + ' sample CSV</a>' +
+    '<a class="btn btn-primary" href="/api/sample-csv?state=' + code + '&enriched=1" download>Download enriched sample CSV</a></p>';
+}
+function samplePreviewSection(heading, entries, code, label, alt = true) {
+  return '<section' + (alt ? ' class="alt"' : "") + ' id="csv-sample"><div class="wrap"><h2>' + esc(heading) + "</h2>" +
+    "<p>Exactly what lands in your inbox each morning — one clean row per new venue, plain-English permit types, and with Contact Enrichment, the decision-maker's name, phone, and/or email on every row.</p>" +
+    csvPreview(entries) + sampleDownloads(code, label) + "</div></section>\n";
 }
 
 function typeBars(types, limit = 8) {
@@ -186,10 +250,16 @@ function decoderTable(st) {
 
 const LOOKUP_COPY = "Each row also includes three one-click lookup links: a Google Search link for the business name and city, a Google Maps link for the business and street address, and a State LLC / Entity Lookup link for the legal entity's state business registry, to help find the owner.";
 function csvColumnsSection() {
-  const cols = [["State", "Two-letter state code"], ["Record ID", "Agency record or license number"], ["Business / Legal Name", "Business, legal entity, or trade name as published"], ["DBA / Trade Name", "Trade name where the agency lists one separately"], ["Street Address", "Premises street address"], ["City", "Premises city"], ["County / Area", "County or local area"], ["ZIP", "ZIP code where published"], ["Permit Type Code", "Agency permit or license type code"], ["Permit Type", "Plain-English permit type"], ["Status", "Application or license status"], ["Feed Type", "Pending application, new application, or newly issued license"], ["Date", "Filing, status, or issue date where published"], ["Phone", "Phone number where the agency publishes one"], ["google_search_url", "One-click Google Search for the business name, city, and state"], ["google_maps_url", "One-click Google Maps search for the business and street address"], ["entity_lookup_url", "One-click State LLC / Entity Lookup for the legal entity in that state's business registry"], ["Best Contact", "Contact Enrichment add-on: best-known decision-maker name"], ["Contact Role", "Contact Enrichment add-on: their role (owner, managing member, F&B director…)"], ["Contact Phone", "Contact Enrichment add-on: best-known phone number for the contact, where found"], ["Contact Email", "Contact Enrichment add-on: best-known email for the contact, where found (verification status noted in Contact Evidence)"], ["Contact Confidence", "Contact Enrichment add-on: confidence rating for the match"], ["Contact Evidence", "Contact Enrichment add-on: evidence for the match (registry, legal notice, announcement…)"]];
-  return '<section class="alt" id="csv-columns"><div class="wrap"><h2>What\'s in each CSV</h2><p>' + LOOKUP_COPY + ' Paid daily files include every column below (decision-maker columns with the Contact Enrichment add-on). The free sample CSV uses the same lookup columns with business names masked and street addresses withheld; the enriched sample adds the decision-maker columns (sample contacts are illustrative examples of the format; real enriched files carry researched contacts).</p><div class="table-wrap"><table><thead><tr><th>Column</th><th>What it contains</th></tr></thead><tbody>' +
-    cols.map(([c, d]) => "<tr><td><code>" + esc(c) + "</code></td><td>" + esc(d) + "</td></tr>").join("") +
-    "</tbody></table></div></div></section>\n";
+  const groups = [
+    ["The lead", [["State", "Two-letter state code"], ["Business / Legal Name", "As published by the agency"], ["DBA / Trade Name", "Where listed separately"], ["Permit Type", "Plain-English type (code included)"], ["Status", "Application or license status"], ["Feed Type", "Pending, new, or newly issued"], ["Date", "Filing / status / issue date where published"]]],
+    ["The location", [["Street Address", "Premises address"], ["City", "Premises city"], ["County / Area", "County or local area"], ["ZIP", "Where published"], ["Phone", "Where the agency publishes one"], ["Record ID", "Agency record or license number"]]],
+    ["One-click lookups", [["google_search_url", "Google Search for the business"], ["google_maps_url", "Google Maps for the address"], ["entity_lookup_url", "State LLC / entity registry"]]],
+    ["Contact Enrichment add-on", [["Best Contact", "Best-known decision-maker name"], ["Contact Role", "Owner, managing member, F&B director…"], ["Contact Phone", "Where found"], ["Contact Email", "Where found; verification noted in evidence"], ["Contact Confidence", "Match confidence rating"], ["Contact Evidence", "Registry, legal notice, announcement…"]]],
+  ];
+  return '<section class="alt" id="csv-columns"><div class="wrap"><h2>What\'s in each CSV</h2><p>' + LOOKUP_COPY + ' Paid daily files include every column below (gold group with the Contact Enrichment add-on). Free sample CSVs use the same format with business names masked and street addresses withheld.</p><div class="col-groups">' +
+    groups.map(([title, cols], gi) => '<div class="col-group' + (gi === 3 ? " enrich-group" : "") + '"><h3>' + esc(title) + "</h3><ul>" +
+      cols.map(([c, d]) => "<li><code>" + esc(c) + "</code><span>" + esc(d) + "</span></li>").join("") + "</ul></div>").join("") +
+    "</div></div></section>\n";
 }
 
 const VENDORS = [["pos", "POS systems"], ["insurance", "Commercial insurance"], ["distributor", "Beverage distributor"], ["kitchen", "Kitchen / hood equipment"], ["merchant", "Merchant services"], ["other", "Other"]];
@@ -380,7 +450,7 @@ function statePage(st) {
     '<section><div class="wrap grid-2"><div><h2>Top ' + esc(st.areaLabel.toLowerCase()) + "s by " + esc(nounFor(st)) + "</h2>" + areaTable(st, d) + '</div><div><h2>Permit-type breakdown</h2>' + typeBars(d.permitTypes, 8) + "</div></div></section>\n\n" +
     '<section class="alt"><div class="wrap"><h2>' + esc(st.name) + ' metro pages</h2>' + metroCards(st) + "</div></section>\n\n" +
     '<section><div class="wrap"><h2>' + esc(st.acronym) + " permit-type decoder</h2>" + decoderTable(st) + "</div></section>\n\n" +
-    '<section class="alt"><div class="wrap"><h2>Redacted live sample: ' + esc(st.name) + "</h2>" + sampleTable(d.samples || [], st) + '<p class="cta-row"><a class="btn btn-outline" href="/api/sample-csv?state=' + st.code + '" download>Download ' + esc(st.code) + ' sample CSV</a><a class="btn btn-outline" href="/api/sample-csv?state=' + st.code + '&enriched=1" download>Download enriched sample (CSV)</a></p><p class="muted small">The enriched sample adds the Contact Enrichment columns (Best Contact, role, phone, email, confidence, evidence) on every row; sample contacts are illustrative examples of the format, business rows stay masked, and real enriched files carry researched contacts.</p></div></section>\n\n' +
+    samplePreviewSection("Sample " + st.name + " file (enriched format)", previewEntries(st, statePreviewRows(st)), st.code, st.code) +
     '<section><div class="wrap"><h2>About this ' + esc(st.name) + ' feed</h2><div class="prose"><p>' + esc(st.quirks) + '</p><p>Compiled from official ' + esc(st.acronym) + " filings published by the " + esc(st.agency) + ".</p></div></div></section>\n\n" +
     '<section class="alt"><div class="wrap">' + leadForm({ st, id: "state-sample" }) + "</div></section>\n\n" +
     '<section><div class="wrap"><h2>' + esc(st.name) + " FAQ</h2>" + faqHtml(faqs) + '</div></section>\n' +
@@ -417,7 +487,7 @@ function metroPage(st, m) {
     '<div class="cta-row"><a class="btn btn-primary" href="#metro-sample">Sample Local List: ' + esc(m.name) + '</a><a class="btn btn-outline" href="' + checkout("state", st.code) + '"' + checkoutAttrs(checkout("state")) + ">Get all " + esc(st.name) + " leads: $" + PRICE_STATE + "/mo</a></div>\n" +
     '<div class="kpis"><div class="kpi"><b>' + fmt(d.count) + "</b><span>" + esc(m.label) + '</span></div><div class="kpi"><b>' + fmt(sd.count) + "</b><span>" + esc(st.name) + " statewide</span></div><div class=\"kpi\"><b>" + (sd.count ? Math.round((d.count / sd.count) * 100) : 0) + '%</b><span>share of state</span></div><div class="kpi"><b>' + (d.permitTypes || []).length + "</b><span>permit types locally</span></div></div></div></section>\n\n" +
     '<section><div class="wrap grid-2"><div><h2>' + esc(m.name) + ' permit-type breakdown</h2>' + typeBars(d.permitTypes, 8) + '</div><div><h2>Why local vendors use ' + esc(m.name) + ' leads</h2><ul class="roi">' + VENDOR_ROI.map(([v, t]) => "<li><strong>" + v + ":</strong> " + t + "</li>").join("") + "</ul></div></div></section>\n\n" +
-    '<section class="alt"><div class="wrap"><h2>Redacted live sample: ' + esc(m.label) + "</h2>" + sampleTable(d.samples || [], st) + "</div></section>\n\n" +
+    samplePreviewSection("Sample " + m.label + " file (enriched format)", previewEntries(st, d.samples || []), st.code, st.code) +
     '<section><div class="wrap">' + leadForm({ st, m, id: "metro-sample" }) + "</div></section>\n\n" +
     '<section class="alt"><div class="wrap"><h2>' + esc(st.acronym) + " permit-type decoder</h2>" + decoderTable(st) + "</div></section>\n\n" +
     '<section><div class="wrap"><h2>' + esc(m.name) + " FAQ</h2>" + faqHtml(faqs) + '<p class="muted">More in ' + esc(st.name) + ': <a href="' + statePath(st) + '">' + esc(st.name) + " " + esc(nounFor(st)) + "</a>" + (others.length ? " · " + others.map((x) => '<a href="' + metroPath(st, x) + '">' + esc(x.name) + "</a>").join(" · ") : "") + ' · <a href="/free-sample/">Get Free Sample List</a> · <a href="/pricing/">Pricing</a></p></div></section>';
@@ -436,7 +506,10 @@ function freeSamplePage() {
   ];
   const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Get Free Sample List", "/free-sample/"]]) + '<h1>Get Free Sample List</h1><p class="lead">Pick your state, metro, and vendor category to get a clean, deduplicated Sample Local List of upcoming local openings, with plain-English license types included. <span id="plan-note" class="muted"></span></p></div></section>\n' +
     '<section><div class="wrap">' + leadForm({ id: "sample-hub", heading: "Sample Local List", sub: "Choose your state, metro, and vendor category. We email your sample list right away." }) + "</div></section>\n" +
-    '<section class="alt"><div class="wrap"><h2>Download a free sample CSV</h2><p>Download a redacted sample CSV with the same one-click lookup columns as the paid daily files: <code>google_search_url</code>, <code>google_maps_url</code>, and <code>entity_lookup_url</code>. Sample rows have masked business names and no street addresses, so their lookup links search by city and state; subscriber files link to the exact business, address, and legal entity.</p><p class="cta-row"><a class="btn btn-primary" href="/api/sample-csv?state=ALL" download>Download all-states sample CSV</a>' + STATES.map((x) => '<a class="btn btn-outline" href="/api/sample-csv?state=' + x.code + '" download>' + esc(x.code) + ' sample CSV</a>').join("") + '</p><p><strong>With Contact Enrichment:</strong> the enriched sample adds the decision-maker columns subscribers with the add-on receive — <code>Best Contact</code>, <code>Contact Role</code>, <code>Contact Phone</code>, <code>Contact Email</code>, <code>Contact Confidence</code>, and <code>Contact Evidence</code>, populated on every sample row. Sample contacts are illustrative examples of the format (fictional names, example phone/email) and business rows stay masked; real enriched files carry researched contacts.</p><p class="cta-row"><a class="btn btn-primary" href="/api/sample-csv?state=ALL&enriched=1" download>Download enriched all-states sample CSV</a>' + STATES.map((x) => '<a class="btn btn-outline" href="/api/sample-csv?state=' + x.code + '&enriched=1" download>' + esc(x.code) + ' enriched sample</a>').join("") + '</p></div></section>\n<section class="alt"><div class="wrap"><h2>Sample Local List by state</h2>' + stateCards(false) + '</div></section>\n<section><div class="wrap"><h2>FAQ</h2>' + faqHtml(faqs) + "</div></section>\n" + csvColumnsSection();
+    samplePreviewSection("Preview: the enriched sample file", nationalPreviewEntries(), "ALL", "all-states") +
+    '<section><div class="wrap"><h2>Download a free sample CSV</h2><p>Redacted samples in the exact subscriber format: masked business names, street addresses withheld, plain-English permit types, and the same one-click lookup columns (<code>google_search_url</code>, <code>google_maps_url</code>, <code>entity_lookup_url</code>). The enriched version adds Best Contact, role, phone, email, confidence, and evidence on every row (sample contacts are illustrative examples; real files carry researched contacts).</p>' +
+    '<div class="dl-groups"><div class="dl-group"><h3>Standard sample</h3><p class="dl-chips"><a class="chip chip-primary" href="/api/sample-csv?state=ALL" download>All states</a>' + STATES.map((x) => '<a class="chip" href="/api/sample-csv?state=' + x.code + '" download>' + esc(x.code) + "</a>").join("") + '</p></div>' +
+    '<div class="dl-group enrich-group"><h3>Enriched sample <span class="muted">(with decision-maker contacts)</span></h3><p class="dl-chips"><a class="chip chip-primary" href="/api/sample-csv?state=ALL&enriched=1" download>All states</a>' + STATES.map((x) => '<a class="chip" href="/api/sample-csv?state=' + x.code + '&enriched=1" download>' + esc(x.code) + "</a>").join("") + "</p></div></div></div></section>\n" + '<section class="alt"><div class="wrap"><h2>Sample Local List by state</h2>' + stateCards(false) + '</div></section>\n<section><div class="wrap"><h2>FAQ</h2>' + faqHtml(faqs) + "</div></section>\n" + csvColumnsSection();
   return layout({ path: "/free-sample/", title: "Get Free Sample List – Liquor License Leads by State & Metro | " + BRAND, description: "Get a free sample list of upcoming local openings from pending liquor license applications for any covered state or metro: clean, deduplicated, with plain-English license types.", body,
     schemas: [breadcrumb([["Home", "/"], ["Get Free Sample List", "/free-sample/"]]), faqSchema(faqs), productSchema("/free-sample/"), datasetSchema(BRAND + " free samples", "Free redacted samples of pending liquor license applications by state and metro.", "/free-sample/", N.allTotal, "United States")] });
 }
@@ -453,7 +526,7 @@ function pricingPage() {
     ["Which states does National include?", "National ($" + PRICE_NATIONAL + "/mo) includes " + COVERAGE_LINE + ": " + STATE_LIST + ". New states are included at no extra charge as coverage expands. Subscribe directly through secure Stripe checkout."],
     WHY_NOT_ALL_50_FAQ,
   ];
-  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Pricing", "/pricing/"]]) + "<h1>Pricing</h1><p class=\"lead\">Two plans: Single State ($" + PRICE_STATE + "/mo) for any one of the ' + STATE_COUNT + ' live states, or National ($" + PRICE_NATIONAL + "/mo) for " + "all " + STATE_COUNT + ". Add Contact Enrichment at checkout (+$" + PRICE_ENRICH_STATE + "/mo state, +$" + PRICE_ENRICH_NATIONAL + "/mo national) for the best-known decision-maker on every new lead. <strong>These are limited-time launch prices \u2014 pricing is only good for a limited time and could change at any time; after launch, pricing will increase.</strong> One pre-opening account won months early — before the budget is committed — pays for a year of either plan. National coverage: " + COVERAGE_LINE + ".</p></div></section>\n<section><div class=\"wrap\">" + pricingCards() + '<p class="muted">Secure Stripe checkout · card or ACH · cancel anytime. Already subscribed? <a href="/account/">Add or remove Contact Enrichment</a> or <a href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">manage your subscription</a> (plan, card, invoices, cancel).</p></div></section>\n' + csvColumnsSection() + '<section class="alt"><div class="wrap"><h2>Pricing FAQ</h2>' + faqHtml(faqs) + "</div></section>";
+  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Pricing", "/pricing/"]]) + "<h1>Pricing</h1><p class=\"lead\">Two plans: Single State ($" + PRICE_STATE + "/mo) for any one of the ' + STATE_COUNT + ' live states, or National ($" + PRICE_NATIONAL + "/mo) for " + "all " + STATE_COUNT + ". Add Contact Enrichment at checkout (+$" + PRICE_ENRICH_STATE + "/mo state, +$" + PRICE_ENRICH_NATIONAL + "/mo national) for the best-known decision-maker on every new lead. <strong>These are limited-time launch prices \u2014 pricing is only good for a limited time and could change at any time; after launch, pricing will increase.</strong> One pre-opening account won months early — before the budget is committed — pays for a year of either plan. National coverage: " + COVERAGE_LINE + ".</p></div></section>\n<section><div class=\"wrap\">" + pricingCards() + '<p class="muted">Secure Stripe checkout · card or ACH · cancel anytime. Already subscribed? <a href="/account/">Add or remove Contact Enrichment</a> or <a href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">manage your subscription</a> (plan, card, invoices, cancel).</p></div></section>\n' + samplePreviewSection("See the file you get", nationalPreviewEntries(), "ALL", "all-states") + csvColumnsSection() + '<section class="alt"><div class="wrap"><h2>Pricing FAQ</h2>' + faqHtml(faqs) + "</div></section>";
   return layout({ path: "/pricing/", title: "Pricing – Single State & National Liquor License Leads | " + BRAND, description: "Limited-time launch pricing: Single State $" + PRICE_STATE + "/mo for any one of " + STATE_COUNT + " live states, or National $" + PRICE_NATIONAL + "/mo for " + COVERAGE_LINE + ". Pricing could change at any time and will increase after launch. Daily liquor license application lead files.", body,
     schemas: [breadcrumb([["Home", "/"], ["Pricing", "/pricing/"]]), faqSchema(faqs), productSchema("/pricing/")] });
 }

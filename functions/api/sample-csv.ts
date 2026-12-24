@@ -9,6 +9,7 @@
 // city + state (and open the state entity registry search) rather than by business name.
 import type { Env as BaseEnv } from "../_lib/shared";
 import { lookupUrls } from "../../scripts/lib/lookup-urls.mjs";
+import { STATES } from "../../scripts/lib/states-meta.mjs";
 
 interface Env extends BaseEnv {
   ASSETS?: { fetch: (req: Request) => Promise<Response> };
@@ -18,6 +19,23 @@ const STATE_ORDER = ["CA", "NY", "VA", "TX", "PA", "CT", "IN", "WA", "CO", "MO",
 const STATE_NAMES: Record<string, string> = {
   TX: "Texas", CA: "California", NY: "New York", VA: "Virginia", PA: "Pennsylvania",
   CT: "Connecticut", IN: "Indiana", WA: "Washington", CO: "Colorado", MO: "Missouri", FL: "Florida", OH: "Ohio", NC: "North Carolina", AZ: "Arizona",
+};
+
+
+// Clean formatting: plain-English permit types (code kept), readable status/city labels.
+const DECODERS = Object.fromEntries(STATES.map((x: any) => [x.code, new Map((x.decoder || []).map(([c, n]: any[]) => [String(c).toLowerCase(), n]))]));
+const decodePermit = (code: string, type: unknown) => {
+  const raw = String(type || "").trim();
+  if (!raw) return "";
+  return raw.split(/\s*\+\s*/).map((part) => {
+    const hit = DECODERS[code]?.get(part.toLowerCase());
+    return hit && hit !== part && !hit.includes("(" + part + ")") ? hit + " (" + part + ")" : (hit || part);
+  }).join(" + ");
+};
+const cleanLabel = (v: unknown) => {
+  let t = String(v || "").trim().replace(/([a-z])([A-Z])/g, "$1 $2").replace(/\s+/g, " ");
+  if (t && t === t.toUpperCase() && /[A-Z]{3,}/.test(t)) t = t.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+  return t;
 };
 
 const cell = (v: unknown) => {
@@ -84,7 +102,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     for (const r of rows) {
       const look = lookupUrls(code, { city: r.city || r.area || "" }, { redacted: true });
       lines.push([
-        STATE_NAMES[code] + " (" + code + ")", r.date || "", r.name || "", r.permitType || "", r.city || "", r.area || "", r.status || "",
+        STATE_NAMES[code] + " (" + code + ")", String(r.date || "").slice(0, 10), r.name || "", decodePermit(code, r.permitType), cleanLabel(r.city), cleanLabel(r.area), cleanLabel(r.status),
         "Subscribers only", look.google_search_url, look.google_maps_url, look.entity_lookup_url,
         ...(enriched ? exampleContact() : []),
       ].map(cell).join(","));
