@@ -206,6 +206,41 @@ const LIVE_STATE_CODES = STATES.map((st) => st.code);
 const STATE_LIST = ["CA", "NY", "VA", "TX", "PA", "CT", "IN", "WA", "CO", "MO", "FL", "OH", "NC", "AZ"].filter((c) => LIVE_STATE_CODES.includes(c)).join(", ");
 const NATIONAL_NOTE = "*Includes " + STATE_COUNT + " live states today (" + STATE_LIST + ") with more states on the way.";
 
+// Per-lead economics, computed from the latest sync (never hardcoded).
+// newLast30 is a floor: states that publish no filing date (newLast30 = 0)
+// contribute new filings that are not counted yet.
+const approxCount = (n) => "~" + fmt(n >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10);
+const perLead = (price, count) => {
+  if (!count) return "";
+  const cents = (price * 100) / count;
+  return cents < 100 ? "\u2248" + Math.round(cents) + "\u00a2" : "\u2248$" + (cents / 100).toFixed(2);
+};
+const NAT_NEW30 = N.newLast30 || 0;
+const NAT_PER_LEAD = perLead(PRICE_NATIONAL, NAT_NEW30);
+const UNDATED_STATES = STATES.filter((st) => !(stateData(st).newLast30 > 0)).map((st) => st.code);
+const TOP_NEW_STATES = STATES
+  .map((st) => ({ code: st.code, new30: stateData(st).newLast30 || 0 }))
+  .filter((x) => x.new30 > 0)
+  .sort((a, b) => b.new30 - a.new30)
+  .slice(0, 3);
+const stateEconExamples = TOP_NEW_STATES
+  .map((x) => x.code + " " + approxCount(x.new30) + " new/mo (" + perLead(PRICE_STATE, x.new30) + "/lead)")
+  .join(" \u00b7 ");
+function leadCostComparison() {
+  const rows = [
+    ["Bought restaurant-equipment leads", "$30\u2013$150/lead", "Shared with other buyers"],
+    ["Merchant-services leads", "$20\u2013$80/lead", "Shared with 5\u201310 agents"],
+    ["Google Ads", "~$70/lead", "Average cost per lead, all industries"],
+    ["B2B paid channels", "~$84\u2013$198/lead", "Average cost per lead by channel"],
+  ];
+  return '<div class="lead-compare"><h3>What a lead costs elsewhere</h3>' +
+    '<table class="compare-table"><thead><tr><th>Channel</th><th>Cost</th><th>What you get</th></tr></thead><tbody>' +
+    rows.map((r) => "<tr><td>" + r[0] + "</td><td><strong>" + r[1] + "</strong></td><td>" + r[2] + "</td></tr>").join("") +
+    '<tr class="ours"><td>' + esc(BRAND) + ' National</td><td><strong>' + NAT_PER_LEAD + '/new lead</strong></td><td>' + approxCount(NAT_NEW30) + ' new pre-opening venues/mo across ' + STATE_COUNT + ' states, plus ' + fmt(N.pendingTotal) + ' open applications in your first file \u2014 an exclusive timing signal months before opening, not shared form-fills</td></tr>' +
+    "</tbody></table>" +
+    '<p class="muted small">Benchmarks: WordStream Google Ads benchmarks 2025 (~$70 average cost per lead); HubSpot and First Page Sage 2025 B2B cost-per-lead benchmarks (~$84\u2013$198 by channel); restaurant-equipment and merchant-services ranges are typical lead-gen market prices for shared leads. Our per-lead figure is the National price divided by new leads first seen in the last 30 days (' + fmt(NAT_NEW30) + '), a floor \u2014 ' + UNDATED_STATES.join(", ") + ' publish no filing dates, so their new filings are not counted yet.</p></div>';
+}
+
 // Two plans only: Single State ($99/mo) and National ($199/mo), each with an optional
 // Contact Enrichment add-on at checkout (+$50/mo state = $149, +$100/mo national = $299).
 // ref: optional state code passed to Stripe as client_reference_id (fallback if the state dropdown is missing).
@@ -220,9 +255,9 @@ function pricingCards(ref) {
   const natHref = checkout("national");
   const st = ref ? STATES.find((x) => x.code === ref) : null;
   return '<div class="price-grid">\n' +
-    '<div class="price"><h3>Single State</h3><div class="amt">$' + PRICE_STATE + '<small>/mo</small></div><p>Every covered record for any <strong>one</strong> of the ' + STATE_COUNT + ' live states (' + STATE_LIST + '). Pick your state at checkout' + (st ? "; choose " + esc(st.name) + " (" + st.code + ")" : "") + '.</p><ul><li>Full business names &amp; street addresses statewide</li><li>Every metro and county in the state</li><li>Daily email delivery as CSV</li><li>One-click Google Search, Google Maps &amp; State LLC / Entity Lookup links</li><li>Permit-type decoding</li><li>Cancel anytime</li></ul>' + addonBlock(PRICE_ENRICH_STATE, PRICE_STATE + PRICE_ENRICH_STATE) + '<a class="btn btn-primary" href="' + stateHref + '"' + checkoutAttrs(stateHref) + ">Start Single State – $" + PRICE_STATE + '/mo</a><p class="muted small">Secure Stripe checkout · choose your state · card or ACH</p></div>\n' +
-    '<div class="price national featured"><div class="plan-tag">Best value</div><h3>National<sup class="ast">*</sup></h3><div class="amt">$' + PRICE_NATIONAL + '<small>/mo</small></div><p>Every covered record across all ' + STATE_COUNT + ' live states in one daily file, for vendors selling nationally — every state for just 2&times; the price of one.</p><ul><li>' + STATE_COUNT + ' states, one daily file</li><li>State &amp; metro columns for easy filtering</li><li>New states added as coverage expands</li><li>Daily email delivery as CSV</li><li>Cancel anytime</li></ul>' + addonBlock(PRICE_ENRICH_NATIONAL, PRICE_NATIONAL + PRICE_ENRICH_NATIONAL) + '<a class="btn btn-primary" href="' + natHref + '"' + checkoutAttrs(natHref) + ">Start National – $" + PRICE_NATIONAL + '/mo</a><p class="muted small nat-note"><sup>*</sup>' + NATIONAL_NOTE.slice(1) + '</p><p class="muted small">Secure Stripe checkout · card or ACH</p></div>\n' +
-    "</div>";
+    '<div class="price"><h3>Single State</h3><div class="amt">$' + PRICE_STATE + '<small>/mo</small></div><p>Every covered record for any <strong>one</strong> of the ' + STATE_COUNT + ' live states (' + STATE_LIST + '). Pick your state at checkout' + (st ? "; choose " + esc(st.name) + " (" + st.code + ")" : "") + '.</p><div class="econ"><strong>New leads per month, by state:</strong> ' + stateEconExamples + '.<br><span>Smaller states add fewer new leads each month \u2014 but every plan starts with the state\u2019s full open queue in your first file, day one.</span></div><ul><li>Full business names &amp; street addresses statewide</li><li>Every metro and county in the state</li><li>Daily email delivery as CSV</li><li>One-click Google Search, Google Maps &amp; State LLC / Entity Lookup links</li><li>Permit-type decoding</li><li>Cancel anytime</li></ul>' + addonBlock(PRICE_ENRICH_STATE, PRICE_STATE + PRICE_ENRICH_STATE) + '<a class="btn btn-primary" href="' + stateHref + '"' + checkoutAttrs(stateHref) + ">Start Single State – $" + PRICE_STATE + '/mo</a><p class="muted small">Secure Stripe checkout · choose your state · card or ACH</p></div>\n' +
+    '<div class="price national featured"><div class="plan-tag">Best value</div><h3>National<sup class="ast">*</sup></h3><div class="amt">$' + PRICE_NATIONAL + '<small>/mo</small></div><p>Every covered record across all ' + STATE_COUNT + ' live states in one daily file, for vendors selling nationally — every state for just 2&times; the price of one.</p><div class="econ"><strong>' + approxCount(NAT_NEW30) + ' new leads/mo \u00b7 ' + NAT_PER_LEAD + ' per new lead</strong><br><span>' + fmt(N.pendingTotal) + ' open applications in your first file (' + fmt(N.allTotal) + ' records including newly issued licenses). New-lead count is a floor: ' + UNDATED_STATES.join(", ") + ' publish no filing dates, so their new filings aren\u2019t counted yet.</span></div><ul><li>' + STATE_COUNT + ' states, one daily file</li><li>State &amp; metro columns for easy filtering</li><li>New states added as coverage expands</li><li>Daily email delivery as CSV</li><li>Cancel anytime</li></ul>' + addonBlock(PRICE_ENRICH_NATIONAL, PRICE_NATIONAL + PRICE_ENRICH_NATIONAL) + '<a class="btn btn-primary" href="' + natHref + '"' + checkoutAttrs(natHref) + ">Start National – $" + PRICE_NATIONAL + '/mo</a><p class="muted small nat-note"><sup>*</sup>' + NATIONAL_NOTE.slice(1) + '</p><p class="muted small">Secure Stripe checkout · card or ACH</p></div>\n' +
+    "</div>" + leadCostComparison();
 }
 function stateCards(filter = true) {
   const cards = STATES.map((st) => {
@@ -386,6 +421,7 @@ function freeSamplePage() {
 // ---------------- Pricing ----------------
 function pricingPage() {
   const faqs = [
+    ["How many new leads will I get each month, and what does that work out to per lead?", "National currently adds " + approxCount(NAT_NEW30) + " new leads a month (" + fmt(NAT_NEW30) + " first seen in the last 30 days across " + STATE_COUNT + " states), which works out to " + NAT_PER_LEAD + " per new lead at $" + PRICE_NATIONAL + "/mo \u2014 plus " + fmt(N.pendingTotal) + " open applications in your first file. That count is a floor: " + UNDATED_STATES.join(", ") + " publish no filing dates, so their new filings are not included yet. Single State depends on the state \u2014 for example " + stateEconExamples + " at $" + PRICE_STATE + "/mo. Smaller states add fewer new leads each month, but every plan starts with the full open queue on day one. For comparison, bought shared leads in adjacent markets typically run $20\u2013$150 each, and average Google Ads and B2B paid-channel costs per lead run roughly $70\u2013$198 (WordStream, HubSpot, and First Page Sage 2025 benchmarks)."],
     ["Which payment methods are accepted?", "Card and ACH bank debit through Stripe checkout."],
     ["Which states can I choose for Single State?", "Single State ($" + PRICE_STATE + "/mo) covers any one of the " + STATE_COUNT + " live states: " + STATE_LIST + ". Choose your state from the dropdown at Stripe checkout. Each Single State subscription covers one state; pick National to get " + "all " + STATE_COUNT + "."],
     ["What is Contact Enrichment?", "An optional add-on at Stripe checkout: +$" + PRICE_ENRICH_STATE + "/mo on Single State ($" + (PRICE_STATE + PRICE_ENRICH_STATE) + "/mo total) or +$" + PRICE_ENRICH_NATIONAL + "/mo on National ($" + (PRICE_NATIONAL + PRICE_ENRICH_NATIONAL) + "/mo total). Your daily CSV gains best-known decision-maker columns — name, role, confidence, evidence link, suggested channel, and a one-line opener — researched from public records for every new lead."],

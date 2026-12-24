@@ -148,3 +148,11 @@ table caption{text-align:left;font-weight:600;margin-bottom:6px}
 .roi{padding-left:18px}
 .roi li{margin-bottom:8px}
 @media (max-width:880px){.lead-magnet{grid-template-columns:1fr}}
+.price .econ{background:#eef6ee;border:1.5px solid #b9d8b9;border-radius:12px;padding:14px 18px;margin:0 0 20px;font-size:.96rem}
+.price .econ span{color:var(--muted);font-size:.92rem}
+.lead-compare{max-width:860px;margin:28px auto 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 28px}
+.lead-compare h3{margin-top:0}
+.compare-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.compare-table th,.compare-table td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.compare-table tr.ours td{background:#eef6ee;font-weight:600}
+@media (max-width:560px){.compare-table{font-size:.88rem}.compare-table th,.compare-table td{padding:7px 6px}}
