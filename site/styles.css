@@ -237,6 +237,7 @@ ul.plan-features li::before{content:"✓";position:absolute;left:0;color:#1f7a4d
 .plan-note{margin:12px 0 0;text-align:center;font-size:.82rem;color:var(--muted)}
 .pricing-detail{margin-top:24px;padding:20px 24px;background:#fff;border:1px solid var(--line);border-radius:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;font-size:.9rem;line-height:1.55}
 .pricing-detail span{display:block;color:var(--muted);margin-top:4px}
+.new-leads-footnote{grid-column:1/-1;margin:0}
 .pricing-launch{grid-column:1/-1;margin:0;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
 @media (max-width:900px){.pricing-detail{grid-template-columns:1fr}}
 @media (max-width:560px){.price{padding:26px 22px}.billing-toggle label{padding:9px 22px}}

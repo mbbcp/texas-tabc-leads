@@ -106,6 +106,13 @@ const LIBRARY_RECORDS = Math.max(0, TOTAL_RECORDS - NEW30);
 const pctOf = (n) => TOTAL_RECORDS ? Math.round((n / TOTAL_RECORDS) * 100) : 0;
 const NEW30_PCT = pctOf(NEW30);
 const LIBRARY_PCT = TOTAL_RECORDS ? 100 - NEW30_PCT : 0;
+// New-leads/mo* = last-30-day first-seen average (footnoted). No consistent
+// 90/180-day average exists yet: first-seen began 2026-12-23, dated-feed
+// windows are survivor-biased/capped, undated states publish no dates.
+// Switch to trailing 90d ~2027-03-23, then 180d ~2027-06-21 (needs CI
+// seen-ids persistence). See docs/pricing-library.md.
+const NEW_LEADS_FOOTNOTE = "* New-leads-per-month figures are recent averages based on the last 30 days of tracked filings. Actual monthly volume for any state, and nationally, can vary significantly based on seasonality, regulatory changes, local board schedules, economic conditions, and other factors affecting liquor permit applications. Past volume does not guarantee future lead counts.";
+const newLeadsFootnoteHtml = '<p class="muted small new-leads-footnote">' + NEW_LEADS_FOOTNOTE + "</p>";
 const BREAKOUT_LINE = fmt(TOTAL_RECORDS) + " records tracked: " + fmt(NEW30) + " new in the last 30 days (" + NEW30_PCT + "% current month) + " + fmt(LIBRARY_RECORDS) + " in the full library queue (" + LIBRARY_PCT + "%)";
 // "Full library" made concrete: the entire current queue outside the most
 // recent 30-day batch (total minus newLast30), nationally and per state.
@@ -127,9 +134,9 @@ const STATE_PRICE_FAQ = ["Why do Single State prices differ by state?",
   "Single State is priced by the number of records tracked in that state, so you pay in proportion to the size of the file: " + STATE_RANGE + " (" + STATE_PRICE_EXAMPLES + "). California tracks the most records, so it sits at the top; smaller states sit at the $" + PRICE_STATE_MIN + " floor, which covers keeping that state\u2019s feed maintained daily. The one-time library add-on scales the same way ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + "). National is $" + PRICE_NATIONAL + "/mo billed annually for all " + STATE_COUNT + " states \u2014 for the largest states, National costs the same as the single state."];
 const LIBRARY_FAQS = [
   ["What is the full library?",
-   "The entire current queue outside the most recent 30-day batch \u2014 right now " + fmt(LIBRARY_RECORDS) + " records nationally (" + LIBRARY_PCT + "% of the " + fmt(TOTAL_RECORDS) + " tracked; the other " + fmt(NEW30) + ", " + NEW30_PCT + "%, arrived in the last 30 days). Annual billing includes it on day one, so your first file is the whole queue, plus every new add after that. On monthly billing it is a one-time add-on at checkout ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " by state / $" + PRICE_LIBRARY_NATIONAL + " National); monthly alone covers new adds + the trailing 30 days. Counting the day-one library, National annual works out to " + NAT_FIRST_YEAR_PER_LEAD + "/lead in year one ($" + fmt(PRICE_NATIONAL_ANNUAL) + " \u00f7 (" + fmt(LIBRARY_RECORDS) + " day one + ~" + fmt(NEW30) + " new/mo \u00d7 12 \u2248 " + approxLeads(NAT_FIRST_YEAR_LEADS).slice(1) + " leads)), vs " + NAT_MONTHLY_PER_LEAD + "/lead on the monthly plan\u2019s new adds alone."],
+   "The entire current queue outside the most recent 30-day batch \u2014 right now " + fmt(LIBRARY_RECORDS) + " records nationally (" + LIBRARY_PCT + "% of the " + fmt(TOTAL_RECORDS) + " tracked; the other " + fmt(NEW30) + ", " + NEW30_PCT + "%, arrived in the last 30 days). Annual billing includes it on day one, so your first file is the whole queue, plus every new add after that. On monthly billing it is a one-time add-on at checkout ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " by state / $" + PRICE_LIBRARY_NATIONAL + " National); monthly alone covers new adds + the trailing 30 days. Counting the day-one library, National annual works out to " + NAT_FIRST_YEAR_PER_LEAD + "/lead in year one ($" + fmt(PRICE_NATIONAL_ANNUAL) + " \u00f7 (" + fmt(LIBRARY_RECORDS) + " day one + ~" + fmt(NEW30) + " new/mo* \u00d7 12 \u2248 " + approxLeads(NAT_FIRST_YEAR_LEADS).slice(1) + " leads)), vs " + NAT_MONTHLY_PER_LEAD + "/lead on the monthly plan\u2019s new adds alone."],
   ["Why does the subscription cover new permits, with the library separate?",
-   "Plainly: so nobody scrapes the whole database once and disappears. The subscription is the alerts product \u2014 every new permit as it files, plus the trailing 30 days, refreshed daily. The existing queue (" + fmt(LIBRARY_RECORDS) + " records outside the last 30-day batch, " + LIBRARY_PCT + "% of everything we track) is the full library: it is included free when you pay annually, or available to monthly subscribers as a one-time add-on ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " by state / $" + PRICE_LIBRARY_NATIONAL + " National, about 2\u00a2 per lead nationally). Either way you also get the ~" + fmt(NEW30) + " new leads a month (" + NEW30_PCT + "% of the total) that keep the file current."],
+   "Plainly: so nobody scrapes the whole database once and disappears. The subscription is the alerts product \u2014 every new permit as it files, plus the trailing 30 days, refreshed daily. The existing queue (" + fmt(LIBRARY_RECORDS) + " records outside the last 30-day batch, " + LIBRARY_PCT + "% of everything we track) is the full library: it is included free when you pay annually, or available to monthly subscribers as a one-time add-on ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " by state / $" + PRICE_LIBRARY_NATIONAL + " National, about 2\u00a2 per lead nationally). Either way you also get the ~" + fmt(NEW30) + " new leads a month* (" + NEW30_PCT + "% of the total) that keep the file current."],
   ["What does annual billing include?",
    "The full library, as a perk for paying upfront: the entire active queue (" + fmt(N.pendingTotal) + " open applications plus " + fmt(N.newlyIssuedTotal) + " newly issued licenses, " + fmt(TOTAL_RECORDS) + " records) in your daily file, plus every new add as it files. Single State is " + STATE_RANGE + " depending on the state (priced by records tracked); National is $" + PRICE_NATIONAL + "/mo billed $" + fmt(PRICE_NATIONAL_ANNUAL) + "/yr. Monthly billing ($" + PRICE_STATE_MONTHLY_MIN + "\u2013$" + PRICE_STATE_MONTHLY_MAX + "/mo by state, $" + PRICE_NATIONAL_MONTHLY + "/mo national) covers new adds + trailing 30 days, with the full library as a one-time add-on at checkout."],
   ["Is there a portal or analytics dashboard?",
@@ -401,7 +408,7 @@ const TOP_NEW_STATES = STATES
   .sort((a, b) => b.new30 - a.new30)
   .slice(0, 3);
 const stateEconExamples = TOP_NEW_STATES
-  .map((x) => x.code + " " + approxCount(x.new30) + " new/mo")
+  .map((x) => x.code + " " + approxCount(x.new30) + " new/mo*")
   .join(" \u00b7 ");
 function leadCostComparison() {
   return '<div class="lead-compare"><h3>The best cost per lead for highly targeted leads</h3>' +
@@ -414,17 +421,17 @@ function leadCostComparison() {
     '<p class="muted small">Benchmarks: WordStream Google Ads 2025; typical bought-lead pricing.</p>' +
     '<details class="calc-details"><summary>How we calculate this</summary>' +
     '<p>' + BREAKOUT_LINE + '. Annual includes the full library on day one; monthly covers new adds + trailing 30 days (library one-time $' + PRICE_LIBRARY_NATIONAL + ').</p>' +
-    '<p>National annual, year one: $' + fmt(PRICE_NATIONAL_ANNUAL) + ' \u00f7 (' + fmt(LIBRARY_RECORDS) + ' library records day one + ~' + fmt(NEW30) + ' new/mo \u00d7 12 \u2248 ' + approxLeads(NAT_FIRST_YEAR_LEADS).slice(1) + ' leads) = ' + NAT_FIRST_YEAR_PER_LEAD + '/lead. On new adds alone: ' + NAT_PER_LEAD + '/lead annual, ' + NAT_PER_LEAD_MONTHLY + '/lead monthly ($' + PRICE_NATIONAL_MONTHLY + ' \u00f7 ' + fmt(NAT_NEW30) + ').</p>' +
-    '<p>Texas example: $' + fmt(TX_PRICING.annual * 12) + '/yr \u00f7 (' + fmt(TX_LIBRARY_RECORDS) + ' day one + ~' + fmt(TX_NEW30) + '/mo \u00d7 12) = ' + TX_FIRST_YEAR_PER_LEAD + '/lead in year one, vs ' + TX_MONTHLY_PER_LEAD + ' monthly. New-lead counts are a floor \u2014 ' + UNDATED_STATES.join(", ") + ' publish no filing dates, so their new filings aren\u2019t counted yet.</p>' +
+    '<p>National annual, year one: $' + fmt(PRICE_NATIONAL_ANNUAL) + ' \u00f7 (' + fmt(LIBRARY_RECORDS) + ' library records day one + ~' + fmt(NEW30) + ' new/mo* \u00d7 12 \u2248 ' + approxLeads(NAT_FIRST_YEAR_LEADS).slice(1) + ' leads) = ' + NAT_FIRST_YEAR_PER_LEAD + '/lead. On new adds alone: ' + NAT_PER_LEAD + '/lead annual, ' + NAT_PER_LEAD_MONTHLY + '/lead monthly ($' + PRICE_NATIONAL_MONTHLY + ' \u00f7 ' + fmt(NAT_NEW30) + ').</p>' +
+    '<p>Texas example: $' + fmt(TX_PRICING.annual * 12) + '/yr \u00f7 (' + fmt(TX_LIBRARY_RECORDS) + ' day one + ~' + fmt(TX_NEW30) + '/mo* \u00d7 12) = ' + TX_FIRST_YEAR_PER_LEAD + '/lead in year one, vs ' + TX_MONTHLY_PER_LEAD + ' monthly. New-lead counts are a floor \u2014 ' + UNDATED_STATES.join(", ") + ' publish no filing dates, so their new filings aren\u2019t counted yet.</p>' +
     "</details></div>";
 }
 
 function pricingDetailStrip(ref) {
   return '<div class="pricing-detail">' +
-    '<div><strong>~' + fmt(NEW30) + ' new leads/mo</strong><span>Plus ' + fmt(LIBRARY_RECORDS) + ' library records on day one with annual.</span></div>' +
+    '<div><strong>~' + fmt(NEW30) + ' new leads/mo*</strong><span>Plus ' + fmt(LIBRARY_RECORDS) + ' library records on day one with annual.</span></div>' +
     '<div><strong>' + NAT_FIRST_YEAR_PER_LEAD + '/lead in year one</strong><span>National annual, library included. Monthly: ' + NAT_MONTHLY_PER_LEAD + '/lead.</span></div>' +
     '<div><strong>' + NATIONAL_COVERAGE_LINE + '</strong><span>New states included at no extra charge.</span></div>' +
-    '<p class="pricing-launch">Limited-time launch pricing \u2014 will increase after launch. State prices scale with records tracked, from $' + PRICE_STATE_MIN + '/mo.</p></div>';
+    '<p class="pricing-launch">Limited-time launch pricing \u2014 will increase after launch. State prices scale with records tracked, from $' + PRICE_STATE_MIN + '/mo.</p>' + newLeadsFootnoteHtml + '</div>';
 }
 // Two plans (Single State, National) x two billing intervals, Stripe
 // pricing-table simplicity: one card element each, JS (lead-form.js) swaps
@@ -469,7 +476,7 @@ function pricingCards(ref) {
     '<p class="billed">billed annually ($' + fmt(PRICE_NATIONAL_ANNUAL) + "/yr)</p>" +
     (st ? "" : '<div class="plan-spacer" aria-hidden="true"></div>') +
     '<ul class="plan-features"><li>All ' + STATE_COUNT + ' states \u00b7 ' + METRO_COUNT + ' metros, one file</li>' +
-    '<li>' + approxCount(NAT_NEW30) + ' new leads/mo</li><li class="library-feature">Full library included \u2014 ' + fmt(LIBRARY_RECORDS) + ' extra records on day one</li><li>Daily CSV by email</li></ul>' +
+    '<li>' + approxCount(NAT_NEW30) + ' new leads/mo*</li><li class="library-feature">Full library included \u2014 ' + fmt(LIBRARY_RECORDS) + ' extra records on day one</li><li>Daily CSV by email</li></ul>' +
     '<p class="addon-line">Contact Enrichment: +$' + fmt(PRICE_ENRICH_NATIONAL_ANNUAL) + '/yr at checkout</p>' +
     '<a class="btn btn-primary plan-cta" href="' + esc(checkout("national", null, "annual")) + '"' + checkoutAttrs(checkout("national", null, "annual")) + ">Subscribe</a>" +
     '<p class="plan-note">Secure checkout \u00b7 card or ACH \u00b7 cancel anytime</p></div>\n';
@@ -648,7 +655,7 @@ function freeSamplePage() {
 function pricingPage() {
   const faqs = [
     LAUNCH_FAQ,
-    ["How many new leads will I get each month, and what does that work out to per lead?", "National adds " + approxCount(NAT_NEW30) + " new leads a month (" + NEW30_PCT + "% of the " + fmt(TOTAL_RECORDS) + " records tracked; the other " + fmt(LIBRARY_RECORDS) + ", " + LIBRARY_PCT + "%, is the full library queue). That works out to " + NAT_PER_LEAD + " per new lead on annual billing ($" + PRICE_NATIONAL + "/mo billed $" + fmt(PRICE_NATIONAL_ANNUAL) + "/yr, full library included) or " + NAT_PER_LEAD_MONTHLY + " monthly ($" + PRICE_NATIONAL_MONTHLY + "/mo, new adds + trailing 30 days). Single State depends on the state (for example " + stateEconExamples + "). Compare that with ~$70/lead on Google Ads (WordStream 2025) or $70\u2013$150 for bought leads: we could be charging 1,000x our per-lead price and still be in line with what the market charges \u2014 this is a limited-time early supporter deal. The best cost per lead for highly targeted, pre-opening venues \u2014 the easiest decision you\u2019ll make today."],
+    ["How many new leads will I get each month, and what does that work out to per lead?", "National adds " + approxCount(NAT_NEW30) + " new leads a month* (" + NEW30_PCT + "% of the " + fmt(TOTAL_RECORDS) + " records tracked; the other " + fmt(LIBRARY_RECORDS) + ", " + LIBRARY_PCT + "%, is the full library queue). That works out to " + NAT_PER_LEAD + " per new lead on annual billing ($" + PRICE_NATIONAL + "/mo billed $" + fmt(PRICE_NATIONAL_ANNUAL) + "/yr, full library included) or " + NAT_PER_LEAD_MONTHLY + " monthly ($" + PRICE_NATIONAL_MONTHLY + "/mo, new adds + trailing 30 days). Single State depends on the state (for example " + stateEconExamples + "). Compare that with ~$70/lead on Google Ads (WordStream 2025) or $70\u2013$150 for bought leads: we could be charging 1,000x our per-lead price and still be in line with what the market charges \u2014 this is a limited-time early supporter deal. The best cost per lead for highly targeted, pre-opening venues \u2014 the easiest decision you\u2019ll make today."],
     STATE_PRICE_FAQ,
     ...LIBRARY_FAQS,
     ["Which payment methods are accepted?", "Card and ACH bank debit through Stripe checkout."],
@@ -995,6 +1002,7 @@ const factsBlock = "## Key facts\n\n" +
   "- Refresh: daily, about 8:15 a.m. Eastern.\n" +
   "- Delivery: daily CSV by email to subscribers.\n" +
   "- Pricing (limited-time launch pricing, early supporter deal; could change at any time, will increase after launch): Annual paid upfront includes the full library queue \u2014 Single State " + STATE_RANGE + " by state (priced by records tracked: " + STATE_PRICE_EXAMPLES + "; any one of the " + STATE_COUNT + " live states); National $" + PRICE_NATIONAL + "/month billed $" + fmt(PRICE_NATIONAL_ANNUAL) + "/year (75% launch discount, " + NATIONAL_COVERAGE_LINE + "). Monthly covers new adds + trailing 30 days \u2014 Single State $" + PRICE_STATE_MONTHLY_MIN + "\u2013$" + PRICE_STATE_MONTHLY_MAX + "/month by state; National $" + PRICE_NATIONAL_MONTHLY + "/month (50% launch discount); full library as a one-time add-on at checkout ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " by state / $" + PRICE_LIBRARY_NATIONAL + " national, ~2\u00a2/lead nationally). " + BREAKOUT_LINE + ". Optional Contact Enrichment: +$" + PRICE_ENRICH_STATE + "/month state / +$" + PRICE_ENRICH_NATIONAL + "/month national on monthly plans, +$" + fmt(PRICE_ENRICH_STATE_ANNUAL) + "/year / +$" + fmt(PRICE_ENRICH_NATIONAL_ANNUAL) + "/year on annual plans, for best-known decision-maker name, role, phone and/or email, confidence, and evidence columns. Two plans, cancel anytime. National works out to " + NAT_PER_LEAD + " per new lead annual (" + NAT_PER_LEAD_MONTHLY + " monthly) vs ~$70\u2013$150/lead in other channels.\n" +
+  "- " + NEW_LEADS_FOOTNOTE + "\n" +
   "- Free sample: " + SITE + "/free-sample/ (redacted sample list by email, plus redacted sample CSV downloads).\n" +
   "- Timing: pending liquor license applications are commonly filed months before a venue opens, and 6-9+ months ahead in slower/quota markets (NY, CA, PA), while build-out budgets and vendor commitments are still open. Faster states (e.g. Texas) can clear in 30-45 days.\n" +
   "- Buyers: POS and merchant services reps, commercial and liquor liability insurance brokers, alcohol distributors, breweries, wineries, foodservice and kitchen equipment vendors, signage companies.\n";

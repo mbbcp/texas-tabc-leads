@@ -61,3 +61,29 @@ FAQ as coming later, no date promised).
 Open: CI persistence. GitHub Actions workspaces are ephemeral, so the
 archive (like `data/seen-ids.json` commits and the MI snapshot) needs an
 artifact upload or durable storage sync to survive between runs.
+
+## New-leads-per-month average: 30d now, 90d/180d later
+
+Headline "~X new leads/mo*" figures (pricing cards, detail strip, FAQs,
+llms) currently use the last 30 days of first-seen filings, footnoted as a
+recent average that can vary significantly. A 90/180-day average is NOT
+computable consistently yet (checked 2026-12-24):
+
+- First-seen tracking started 2026-12-23; archive snapshots 2026-12-24.
+  No observed 90-day history exists.
+- Filing/issue dates on dated feeds cannot substitute: the current queue
+  is survivors only. Pending records that already issued/dropped off are
+  gone (TX: 545 dated in last 30d but only 693 in last 90d, implying
+  231/mo vs ~569 recent — severe understatement), and newly-issued feeds
+  are capped at a 90-day window by construction (FL/TN/NJ/IL), so a
+  180-day divisor mechanically halves them.
+- Undated states (CA, VA, PA, CT, MI — 8,655 records, ~50% of the queue)
+  publish no filing dates, so any date-based national average silently
+  excludes half the coverage while the 30-day first-seen figure at least
+  labels itself a floor.
+
+Plan: switch the headline average to trailing 90 days once first-seen
+history reaches 90 days (~2027-03-23), then trailing 180 days
+(~2027-06-21), updating the footnote wording at each switch. Prerequisite:
+seen-ids/archive persistence in CI (above) — without it the history never
+accumulates and the switch dates slip.
