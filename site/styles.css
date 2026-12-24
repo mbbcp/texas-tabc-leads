@@ -196,13 +196,7 @@ table caption{text-align:left;font-weight:600;margin-bottom:6px}
 .chip-primary{background:var(--accent);border-color:var(--accent);color:#fff!important}
 @media (max-width:880px){.col-groups,.dl-groups{grid-template-columns:1fr}}
 
-/* Pricing billing toggle (CSS-only, annual default) + library blocks */
-.pricing-wrap .show-monthly{display:none}
-.pricing-wrap:has(#billing-monthly:checked) .show-monthly{display:revert}
-.pricing-wrap:has(#billing-monthly:checked) .show-annual{display:none}
-.pricing-wrap .price .btn.show-monthly{display:none}
-.pricing-wrap:has(#billing-monthly:checked) .price .btn.show-monthly{display:block}
-.pricing-wrap:has(#billing-monthly:checked) .price .btn.show-annual{display:none}
+/* Pricing billing toggle (annual default; JS swaps card values) */
 .billing-toggle{display:flex;justify-content:center;gap:0;margin:0 auto 1.4rem;max-width:560px}
 .billing-toggle input{position:absolute;opacity:0;pointer-events:none}
 .billing-toggle label{flex:1;text-align:center;padding:.7rem 1rem;border:1px solid var(--line,#d7dee8);cursor:pointer;font-weight:700;background:#fff;color:var(--ink,#16233a)}
@@ -237,9 +231,6 @@ ul.plan-features li::before{content:"✓";position:absolute;left:0;color:#1f7a4d
 .addon-line{margin:0 0 14px;font-size:.9rem;color:var(--muted);line-height:1.5}
 .addon-line strong{color:var(--ink)}
 .price .plan-cta{display:block;margin-top:auto;padding:14px 18px;text-align:center}
-.price .plan-cta.show-monthly{display:none}
-.pricing-wrap:has(#billing-monthly:checked) .price .plan-cta.show-monthly{display:block}
-.pricing-wrap:has(#billing-monthly:checked) .price .plan-cta.show-annual{display:none}
 .plan-note{margin:12px 0 0;text-align:center;font-size:.82rem;color:var(--muted)}
 .pricing-detail{margin-top:24px;padding:20px 24px;background:#fff;border:1px solid var(--line);border-radius:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;font-size:.9rem;line-height:1.55}
 .pricing-detail span{display:block;color:var(--muted);margin-top:4px}
@@ -247,5 +238,18 @@ ul.plan-features li::before{content:"✓";position:absolute;left:0;color:#1f7a4d
 @media (max-width:900px){.pricing-detail{grid-template-columns:1fr}}
 @media (max-width:560px){.price{padding:26px 22px}.billing-toggle label{padding:9px 22px}}
 
-.state-select-label{display:block;margin:14px 0 4px;font-weight:600;font-size:.92rem}
-.state-price-select{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-weight:400;color:var(--ink)}
+/* Simplified pricing cards: generous whitespace, nothing touching */
+.price{padding:36px 34px}
+.plan-desc{margin:8px 0 26px}
+.price .amt{font-size:2.7rem}
+.billed{margin:10px 0 26px}
+.state-price-select{display:block;width:100%;margin:0 0 28px;padding:13px 14px;border:1px solid #cfcbc0;border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+.plan-spacer{height:52px;margin:0 0 28px}
+ul.plan-features{gap:14px;margin:0 0 28px}
+.addon-line{margin:0 0 22px}
+.price .plan-cta{padding:15px 18px;font-size:1rem}
+.price .plan-cta.is-disabled{background:#e8e4da;color:var(--muted)!important;cursor:pointer}
+.price .plan-cta.is-disabled:hover{background:#e8e4da}
+.plan-note{margin-top:14px}
+@media (max-width:900px){.plan-spacer{display:none}}
+@media (max-width:560px){.price{padding:30px 24px}.price .amt{font-size:2.4rem}}

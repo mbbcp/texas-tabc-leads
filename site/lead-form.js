@@ -56,25 +56,64 @@
 })();
 
 (function(){
-  var sel=document.querySelector('.state-price-select');
-  if(!sel) return;
-  var card=sel.closest('.state-card');
-  if(!card) return;
-  function fmt(n){return Number(n).toLocaleString('en-US');}
-  sel.addEventListener('change',function(){
-    var o=sel.options[sel.selectedIndex];
-    if(!o||!o.value) return;
-    var annual=o.getAttribute('data-annual'), monthly=o.getAttribute('data-monthly');
-    card.querySelector('.state-amt-annual').textContent='$'+annual;
-    card.querySelector('.state-amt-monthly').textContent='$'+monthly;
-    card.querySelector('.state-billed-annual').textContent='Billed $'+fmt(annual*12)+' / year';
-    var fee=card.querySelector('.state-library-fee');
-    if(fee) fee.textContent='$'+o.getAttribute('data-library')+' one-time';
-    var feat=card.querySelector('.state-feature');
-    if(feat) feat.textContent=o.getAttribute('data-name')+' — daily file for one state';
-    [['.state-cta-annual','data-link-annual'],['.state-cta-monthly','data-link-monthly']].forEach(function(pair){
-      var a=card.querySelector(pair[0]);
-      if(a){a.href=o.getAttribute(pair[1]);a.textContent='Subscribe';a.setAttribute('rel','noopener');a.setAttribute('data-checkout','stripe');}
+  // Pricing cards: Annual|Monthly toggle + state selector drive price,
+  // billed line, library checkmark, enrichment line and CTA for both cards.
+  document.querySelectorAll('.pricing-wrap').forEach(function(wrap){
+    var radios=wrap.querySelectorAll('input[name=billing]');
+    var stateCard=wrap.querySelector('[data-plan-card=state]');
+    var natCard=wrap.querySelector('[data-plan-card=national]');
+    if(!stateCard||!natCard) return;
+    var sel=stateCard.querySelector('.state-price-select');
+    function fmt(n){return Number(n).toLocaleString('en-US');}
+    function billing(){
+      var checked=wrap.querySelector('input[name=billing]:checked');
+      return checked?checked.value:'annual';
+    }
+    function setCard(card,price,billed,library,addon,ctaText,ctaHref,disabled){
+      card.querySelector('.amt-value').textContent=price;
+      card.querySelector('.billed').textContent=billed;
+      card.querySelector('.library-feature').textContent=library;
+      card.querySelector('.addon-line').textContent=addon;
+      var cta=card.querySelector('.plan-cta');
+      cta.textContent=ctaText;
+      cta.href=ctaHref;
+      cta.classList.toggle('is-disabled',!!disabled);
+      if(disabled){cta.setAttribute('aria-disabled','true');cta.removeAttribute('rel');cta.removeAttribute('data-checkout');}
+      else{cta.removeAttribute('aria-disabled');cta.setAttribute('rel','noopener');cta.setAttribute('data-checkout','stripe');}
+    }
+    function update(){
+      var b=billing(), annual=b==='annual';
+      // National
+      var nPrice=Number(natCard.getAttribute(annual?'data-annual':'data-monthly'));
+      setCard(natCard,'$'+nPrice,
+        annual?'billed annually ($'+fmt(nPrice*12)+'/yr)':'billed monthly',
+        annual?'Full library included':'Full library $'+natCard.getAttribute('data-library')+' one-time',
+        'Contact Enrichment: +$'+fmt(natCard.getAttribute(annual?'data-enrich-annual':'data-enrich-monthly'))+(annual?'/yr':'/mo')+' at checkout',
+        'Subscribe',natCard.getAttribute(annual?'data-link-annual':'data-link-monthly'),false);
+      // Single State: fixed state page, chosen state, or unselected "from" price.
+      var src=null;
+      if(sel){var o=sel.options[sel.selectedIndex]; if(o&&o.value) src=o;}
+      else if(stateCard.getAttribute('data-annual')) src=stateCard;
+      var addon='Contact Enrichment: +$'+fmt(stateCard.getAttribute(annual?'data-enrich-annual':'data-enrich-monthly'))+(annual?'/yr':'/mo')+' at checkout';
+      if(!src){
+        setCard(stateCard,'from $'+stateCard.getAttribute(annual?'data-min-annual':'data-min-monthly'),
+          annual?'billed annually':'billed monthly',
+          annual?'Full library included':'Full library available one-time',
+          addon,'Select a state','/states/',true);
+      }else{
+        var price=Number(src.getAttribute(annual?'data-annual':'data-monthly'));
+        setCard(stateCard,'$'+price,
+          annual?'billed annually ($'+fmt(price*12)+'/yr)':'billed monthly',
+          annual?'Full library included':'Full library $'+src.getAttribute('data-library')+' one-time',
+          addon,'Subscribe',src.getAttribute(annual?'data-link-annual':'data-link-monthly'),false);
+      }
+    }
+    radios.forEach(function(r){r.addEventListener('change',update);});
+    if(sel) sel.addEventListener('change',update);
+    var stateCta=stateCard.querySelector('.plan-cta');
+    stateCta.addEventListener('click',function(e){
+      if(stateCta.classList.contains('is-disabled')){e.preventDefault();if(sel)sel.focus();}
     });
+    update();
   });
 })();
