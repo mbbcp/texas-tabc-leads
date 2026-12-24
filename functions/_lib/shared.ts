@@ -324,6 +324,18 @@ export const PLAN_PRICES: Record<string, { plan: PlanKind; billing: BillingInter
   price_1Uq4muELQRSdKeB6IU9eVmGM: { plan: "state", billing: "annual" }, // $1,188/yr
   price_1Uq4msELQRSdKeB65t8X4XyX: { plan: "national", billing: "monthly" }, // $399/mo
   price_1Uq4muELQRSdKeB64ucQoqf7: { plan: "national", billing: "annual" }, // $2,388/yr
+  price_1Uq5GkELQRSdKeB6pn2TswBD: { plan: "state", billing: "monthly" }, // CA $239/mo
+  price_1Uq5GjELQRSdKeB6bSYUAYF0: { plan: "state", billing: "annual" }, // CA $2388/yr
+  price_1Uq5GoELQRSdKeB6oMl6qro3: { plan: "state", billing: "monthly" }, // NY $179/mo
+  price_1Uq5GnELQRSdKeB6igJLtg3B: { plan: "state", billing: "annual" }, // NY $1788/yr
+  price_1Uq5GsELQRSdKeB6svjxdbIv: { plan: "state", billing: "monthly" }, // VA/OH/FL $149/mo
+  price_1Uq5GsELQRSdKeB6M7d9enc6: { plan: "state", billing: "annual" }, // VA/OH/FL $1428/yr
+  price_1Uq5GxELQRSdKeB6V0vG6wzI: { plan: "state", billing: "monthly" }, // TX/PA $119/mo
+  price_1Uq5GxELQRSdKeB6Jl69vh8n: { plan: "state", billing: "annual" }, // TX/PA $1188/yr
+  price_1Uq5H3ELQRSdKeB6170kkHi2: { plan: "state", billing: "monthly" }, // CO/CT/NC/AZ/MI/IN/MO/TN $79/mo
+  price_1Uq5H2ELQRSdKeB6BQu4W0Go: { plan: "state", billing: "annual" }, // CO/CT/NC/AZ/MI/IN/MO/TN $828/yr
+  price_1Uq5H8ELQRSdKeB65OjGbOjO: { plan: "state", billing: "monthly" }, // WA/NJ/IL $49/mo
+  price_1Uq5H7ELQRSdKeB6GomqlSnJ: { plan: "state", billing: "annual" }, // WA/NJ/IL $468/yr
   [STATE_PRICE_ID]: { plan: "state", billing: "monthly" },
   [NATIONAL_PRICE_ID]: { plan: "national", billing: "monthly" },
 };
@@ -331,13 +343,18 @@ export const PLAN_AMOUNTS: Record<number, { plan: PlanKind; billing: BillingInte
   11900: { plan: "state", billing: "monthly" },
   118800: { plan: "state", billing: "annual" },
   39900: { plan: "national", billing: "monthly" },
-  238800: { plan: "national", billing: "annual" },
+  238800: { plan: "national", billing: "annual" }, // CA state annual is also 238800; price ID/metadata win
+  23900: { plan: "state", billing: "monthly" }, 17900: { plan: "state", billing: "monthly" },
+  14900: { plan: "state", billing: "monthly" }, 7900: { plan: "state", billing: "monthly" },
+  4900: { plan: "state", billing: "monthly" },
+  178800: { plan: "state", billing: "annual" }, 142800: { plan: "state", billing: "annual" },
+  82800: { plan: "state", billing: "annual" }, 46800: { plan: "state", billing: "annual" },
 };
 
 // One-time full-library add-on (monthly subscribers): full active queue in
 // the first file, then back to the trailing-30-day window.
-export const LIBRARY_PRICE_IDS: string[] = ["price_1Uq4mxELQRSdKeB6UEGdPiSb", "price_1Uq4myELQRSdKeB6cK0T1eKN"]; // state $149, national $297
-export const LIBRARY_AMOUNTS = [14900, 29700];
+export const LIBRARY_PRICE_IDS: string[] = ["price_1Uq4mxELQRSdKeB6UEGdPiSb", "price_1Uq4myELQRSdKeB6cK0T1eKN", "price_1Uq5GlELQRSdKeB6smkKgggM", "price_1Uq5GpELQRSdKeB6ORRhcQfW", "price_1Uq5GuELQRSdKeB6FYXEdbWB", "price_1Uq5GyELQRSdKeB6oxDS74FX", "price_1Uq5H4ELQRSdKeB6bCoQdVny", "price_1Uq5H9ELQRSdKeB6GepVVBkg"]; // legacy state $149, national $297, then state bands $297/$249/$199/$149/$99/$79
+export const LIBRARY_AMOUNTS = [7900, 9900, 14900, 19900, 24900, 29700];
 
 // Contact Enrichment add-on: monthly +$50 state / +$100 national;
 // annual +$600/yr state / +$1,200/yr national (same per-month rate).

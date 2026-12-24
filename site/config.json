@@ -1,1 +1,103 @@
-{"brand":"Liquor Permit Leads","priceLibraryNational":297,"priceLibraryState":149,"priceNationalAnnual":2388,"priceNationalAnnualMonthly":199,"priceNationalMonthly":399,"priceStateAnnual":1188,"priceStateAnnualMonthly":99,"priceStateMonthly":119,"siteUrl":"https://liquorpermitleads.com","stripeNationalAnnualLink":"https://buy.stripe.com/bJe00jaYW7O02B9dg01kA0a","stripeNationalMonthlyLink":"https://buy.stripe.com/7sY14n4Ay0lyejRcbW1kA09","stripeStateAnnualLink":"https://buy.stripe.com/cNicN56IGb0c0t18ZK1kA08","stripeStateMonthlyLink":"https://buy.stripe.com/aFacN5d747O04Jh5Ny1kA07","targetDomain":"liquorpermitleads.com"}
+{
+ "brand": "Liquor Permit Leads",
+ "priceLibraryNational": 297,
+ "priceNationalAnnual": 2388,
+ "priceNationalAnnualMonthly": 199,
+ "priceNationalMonthly": 399,
+ "siteUrl": "https://liquorpermitleads.com",
+ "stripeNationalAnnualLink": "https://buy.stripe.com/bJe00jaYW7O02B9dg01kA0a",
+ "stripeNationalMonthlyLink": "https://buy.stripe.com/7sY14n4Ay0lyejRcbW1kA09",
+ "targetDomain": "liquorpermitleads.com",
+ "stateBands": [
+  {
+   "annual": 199,
+   "monthly": 239,
+   "library": 297,
+   "states": [
+    "CA"
+   ],
+   "priceAnnual": "price_1Uq5GjELQRSdKeB6bSYUAYF0",
+   "priceMonthly": "price_1Uq5GkELQRSdKeB6pn2TswBD",
+   "priceLibrary": "price_1Uq5GlELQRSdKeB6smkKgggM",
+   "linkAnnual": "https://buy.stripe.com/8x27sL2sq4BOcbJ8ZK1kA0b",
+   "linkMonthly": "https://buy.stripe.com/6oU6oHaYW2tGfnVa3O1kA0c"
+  },
+  {
+   "annual": 149,
+   "monthly": 179,
+   "library": 249,
+   "states": [
+    "NY"
+   ],
+   "priceAnnual": "price_1Uq5GnELQRSdKeB6igJLtg3B",
+   "priceMonthly": "price_1Uq5GoELQRSdKeB6oMl6qro3",
+   "priceLibrary": "price_1Uq5GpELQRSdKeB6ORRhcQfW",
+   "linkAnnual": "https://buy.stripe.com/28E14n9US3xK8Zx3Fq1kA0d",
+   "linkMonthly": "https://buy.stripe.com/aFa7sL0ki3xK5Nl3Fq1kA0e"
+  },
+  {
+   "annual": 119,
+   "monthly": 149,
+   "library": 199,
+   "states": [
+    "VA",
+    "OH",
+    "FL"
+   ],
+   "priceAnnual": "price_1Uq5GsELQRSdKeB6M7d9enc6",
+   "priceMonthly": "price_1Uq5GsELQRSdKeB6svjxdbIv",
+   "priceLibrary": "price_1Uq5GuELQRSdKeB6FYXEdbWB",
+   "linkAnnual": "https://buy.stripe.com/7sYdR94Ay8S4a3Bdg01kA0f",
+   "linkMonthly": "https://buy.stripe.com/00w5kDeb8eco7Vt2Bm1kA0g"
+  },
+  {
+   "annual": 99,
+   "monthly": 119,
+   "library": 149,
+   "states": [
+    "TX",
+    "PA"
+   ],
+   "priceAnnual": "price_1Uq5GxELQRSdKeB6Jl69vh8n",
+   "priceMonthly": "price_1Uq5GxELQRSdKeB6V0vG6wzI",
+   "priceLibrary": "price_1Uq5GyELQRSdKeB6oxDS74FX",
+   "linkAnnual": "https://buy.stripe.com/8x23cv7MK4BO7Vta3O1kA0h",
+   "linkMonthly": "https://buy.stripe.com/8x2bJ10ki6JW6RpcbW1kA0i"
+  },
+  {
+   "annual": 69,
+   "monthly": 79,
+   "library": 99,
+   "states": [
+    "CO",
+    "CT",
+    "NC",
+    "AZ",
+    "MI",
+    "IN",
+    "MO",
+    "TN"
+   ],
+   "priceAnnual": "price_1Uq5H2ELQRSdKeB6BQu4W0Go",
+   "priceMonthly": "price_1Uq5H3ELQRSdKeB6170kkHi2",
+   "priceLibrary": "price_1Uq5H4ELQRSdKeB6bCoQdVny",
+   "linkAnnual": "https://buy.stripe.com/8x29AT1om2tG3Fdgsc1kA0j",
+   "linkMonthly": "https://buy.stripe.com/bJe4gz9US0ly3Fd1xi1kA0k"
+  },
+  {
+   "annual": 39,
+   "monthly": 49,
+   "library": 79,
+   "states": [
+    "WA",
+    "NJ",
+    "IL"
+   ],
+   "priceAnnual": "price_1Uq5H7ELQRSdKeB6GomqlSnJ",
+   "priceMonthly": "price_1Uq5H8ELQRSdKeB65OjGbOjO",
+   "priceLibrary": "price_1Uq5H9ELQRSdKeB6GepVVBkg",
+   "linkAnnual": "https://buy.stripe.com/00w9AT2sq9W87Vtfo81kA0l",
+   "linkMonthly": "https://buy.stripe.com/7sYdR99US8S4cbJ7VG1kA0m"
+  }
+ ]
+}

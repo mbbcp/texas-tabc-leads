@@ -246,3 +246,6 @@ ul.plan-features li::before{content:"✓";position:absolute;left:0;color:#1f7a4d
 .pricing-launch{grid-column:1/-1;margin:0;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
 @media (max-width:900px){.pricing-detail{grid-template-columns:1fr}}
 @media (max-width:560px){.price{padding:26px 22px}.billing-toggle label{padding:9px 22px}}
+
+.state-select-label{display:block;margin:14px 0 4px;font-weight:600;font-size:.92rem}
+.state-price-select{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-weight:400;color:var(--ink)}
