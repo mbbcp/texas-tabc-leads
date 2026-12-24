@@ -5,7 +5,16 @@
 // venue_category, status_stage, and event_type, derived from the decoded
 // permit name + raw status so every state filters the same way.
 const CATEGORY_RULES = [
-  // Florida DBPR series + Ohio DOLC classes (code-specific, match first)
+  // NC ABC codes, AZ DLLC series, FL DBPR series + OH DOLC classes (code-specific, match first)
+  [/mixed beverages hotel|series 11|011 hotel/i, "Hotel"],
+  [/mixed beverages bar|series 6 bar|006 bar|series 7|007 beer/i, "Bar / on-premise"],
+  [/mixed beverages restaurant|series 12|012 restaurant/i, "Restaurant"],
+  [/off-premises (malt|unfortified|fortified)|series 10|010 beer and wine store/i, "Grocery"],
+  [/series 9 liquor store|009 liquor store/i, "Liquor / package store"],
+  [/mobile bar/i, "Caterer / event venue"],
+  [/brown bagging|byob|common area entertainment/i, "Bar / on-premise"],
+  [/interim permit/i, "Bar / on-premise"],
+  [/wine shop|malt beverage shop/i, "Retail (off-premise)"],
   [/\b3PS\b|liquor package/i, "Liquor / package store"],
   [/\b[12]APS\b|beer and wine package|beer package/i, "Grocery"],
   [/\b13CT\b/i, "Caterer / event venue"],
@@ -44,6 +53,7 @@ export function statusStage(status, feedKind) {
   if (/conditionally approved|approved for provisional|provisional/.test(s)) return "conditionally_approved";
   if (/final inspection/.test(s)) return "final_inspection";
   if (/hearing|reconsideration|protest/.test(s)) return "hearing";
+  if (/pending/.test(s)) return "in_review";
   if (/issued|recently approved|active/.test(s) || feedKind === "newly-issued") return "issued";
   if (/received|intake|new application|application accepted/.test(s)) return "intake";
   if (/incomplete|deficiency/.test(s)) return "incomplete";

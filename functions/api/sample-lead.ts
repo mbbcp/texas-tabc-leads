@@ -12,7 +12,7 @@ interface Env extends BaseEnv {
 
 const BRAND = "Liquor Permit Leads";
 
-const STATES: Record<string, { slug: string; name: string; acronym: string; agency: string; feedKind: "pending" | "newly-issued" }> = {
+const STATES: Record<string, { slug: string; name: string; acronym: string; agency: string; feedKind: "pending" | "newly-issued" | "mixed" }> = {
   TX: { slug: "texas", name: "Texas", acronym: "TABC", agency: "Texas Alcoholic Beverage Commission", feedKind: "pending" },
   CA: { slug: "california", name: "California", acronym: "CA ABC", agency: "California Department of Alcoholic Beverage Control", feedKind: "pending" },
   NY: { slug: "new-york", name: "New York", acronym: "NY SLA", agency: "New York State Liquor Authority", feedKind: "pending" },
@@ -25,6 +25,8 @@ const STATES: Record<string, { slug: string; name: string; acronym: string; agen
   MO: { slug: "missouri", name: "Missouri", acronym: "MO ATC", agency: "Missouri Division of Alcohol and Tobacco Control", feedKind: "newly-issued" },
   FL: { slug: "florida", name: "Florida", acronym: "FL DBPR", agency: "Florida DBPR Division of Alcoholic Beverages and Tobacco", feedKind: "newly-issued" },
   OH: { slug: "ohio", name: "Ohio", acronym: "OH DOLC", agency: "Ohio Division of Liquor Control", feedKind: "pending" },
+  NC: { slug: "north-carolina", name: "North Carolina", acronym: "NC ABC", agency: "North Carolina Alcoholic Beverage Control Commission", feedKind: "pending" },
+  AZ: { slug: "arizona", name: "Arizona", acronym: "AZ DLLC", agency: "Arizona Department of Liquor Licenses and Control", feedKind: "mixed" },
 };
 const METROS: Record<string, Record<string, string>> = {
   TX: { houston: "Houston (Harris County)", dallas: "Dallas County", austin: "Austin (Travis County)", "san-antonio": "San Antonio (Bexar County)", "fort-worth": "Fort Worth (Tarrant County)", "el-paso": "El Paso County" },
@@ -39,6 +41,8 @@ const METROS: Record<string, Record<string, string>> = {
   MO: { "kansas-city": "Kansas City area (Jackson County)", "st-louis": "St. Louis (City & County)" },
   FL: { miami: "Miami-Dade & Broward Counties", orlando: "Orlando (Orange County)", tampa: "Tampa Bay (Hillsborough & Pinellas)", jacksonville: "Jacksonville (Duval County)", "palm-beach": "Palm Beach County" },
   OH: { columbus: "Columbus (Franklin County)", cleveland: "Cleveland (Cuyahoga County)", cincinnati: "Cincinnati (Hamilton County)", akron: "Akron (Summit County)", toledo: "Toledo (Lucas County)", dayton: "Dayton (Montgomery County)" },
+  NC: { charlotte: "Charlotte (Mecklenburg County)", raleigh: "Raleigh (Wake County)", triad: "Triad (Guilford & Forsyth Counties)" },
+  AZ: { phoenix: "Phoenix (Maricopa County)", tucson: "Tucson (Pima County)" },
 };
 const VENDORS = new Set(["pos", "insurance", "distributor", "kitchen", "merchant", "other"]);
 const STATE_NAMES: Record<string, string> = Object.fromEntries(Object.entries(STATES).flatMap(([c, s]) => [[c.toLowerCase(), c], [s.name.toLowerCase(), c], [s.slug, c]]));
@@ -84,7 +88,7 @@ function summaryHtml(summary: any, state: string, metro: string, site: string): 
     const n = summary?.national;
     const rows = Object.entries(STATES).map(([code, s]) => {
       const d = summary?.states?.[code];
-      return "<tr><td>" + esc(s.name) + "</td><td>" + esc(s.acronym) + "</td><td>" + (s.feedKind === "newly-issued" ? "Newly issued" : "Pending") + "</td><td>" + esc(d?.count ?? "–") + "</td></tr>";
+      return "<tr><td>" + esc(s.name) + "</td><td>" + esc(s.acronym) + "</td><td>" + (s.feedKind === "newly-issued" ? "Newly issued" : s.feedKind === "mixed" ? "Pending interim + newly issued" : "Pending") + "</td><td>" + esc(d?.count ?? "–") + "</td></tr>";
     }).join("");
     return "<p><strong>" + esc(n?.pendingTotal ?? "") + "</strong> pending applications across 8 states, plus <strong>" + esc(n?.newlyIssuedTotal ?? "") + "</strong> newly issued licenses in Colorado and Missouri.</p>" +
       '<table cellpadding="6" style="border-collapse:collapse" border="1"><tr><th>State</th><th>Agency</th><th>Feed</th><th>Records</th></tr>' + rows + "</table>";
@@ -96,8 +100,8 @@ function summaryHtml(summary: any, state: string, metro: string, site: string): 
   const count = m ? m.count : d?.count;
   const types: any[] = (m ? m.permitTypes : d?.permitTypes) || [];
   const samples: any[] = (m ? m.samples : d?.samples) || [];
-  const noun = st.feedKind === "newly-issued" ? "newly issued licenses" : "pending applications";
-  let html = "<p><strong>" + esc(scope) + ":</strong> " + esc(count ?? "–") + " " + noun + " in the latest " + esc(st.acronym) + " refresh" + (st.feedKind === "newly-issued" ? " (newly issued, not pending applications)" : "") + ".</p>";
+  const noun = st.feedKind === "newly-issued" ? "newly issued licenses" : st.feedKind === "mixed" ? "pending interim permits and newly issued licenses" : "pending applications";
+  let html = "<p><strong>" + esc(scope) + ":</strong> " + esc(count ?? "–") + " " + noun + " in the latest " + esc(st.acronym) + " refresh" + (st.feedKind === "newly-issued" ? " (newly issued, not pending applications)" : st.feedKind === "mixed" ? " (Arizona publishes no pending list; interim permits are the pending subset)" : "") + ".</p>";
   if (types.length) {
     html += "<h3>Top permit types</h3><ul>" + types.slice(0, 6).map((t) => "<li>" + esc(t.type) + ": " + esc(t.count) + "</li>").join("") + "</ul>";
   }
@@ -167,7 +171,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     try {
       const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, "");
       const summary = await loadSummary(env, request);
-      const place = state === "ALL" ? "all 12 states" : metro !== "statewide" ? METROS[state][metro] : STATES[state].name;
+      const place = state === "ALL" ? "all 14 states" : metro !== "statewide" ? METROS[state][metro] : STATES[state].name;
       const notify = env.LEAD_NOTIFY_EMAIL || "breezelichen87@mail.grokbot.com";
       const html = '<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><h2>Your free ' + esc(place) + " sample list from " + BRAND + "</h2>" +
         summaryHtml(summary, state, metro, site) + decoderHtml(state) +

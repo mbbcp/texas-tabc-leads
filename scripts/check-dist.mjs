@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Verifies dist/: required pages/files exist (home, state directory, 12 state hubs,
+// Verifies dist/: required pages/files exist (home, state directory, state hubs,
 // all metro pages, free-sample hub, legacy Texas routes), internal links resolve,
 // JSON-LD parses, titles/descriptions are unique, lead forms are present, and no
 // paid-only data or CSV is present.
@@ -10,9 +10,9 @@ import { STATES } from "./lib/states-meta.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
-const required = ["index.html", "states/index.html", "free-sample/index.html", "pricing/index.html", "methodology/index.html",
+const required = ["index.html", "states/index.html", "free-sample/index.html", "pricing/index.html", "account/index.html", "methodology/index.html",
   "houston/index.html", "dallas/index.html", "austin/index.html", "san-antonio/index.html", "fort-worth/index.html", "texas-statewide/index.html",
-  "sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt", "how-to-find-new-restaurants-before-they-open/index.html", "for-pos-sales/index.html", "for-commercial-insurance/index.html", "for-liquor-distributors/index.html", "data/public-summary.json", "data/states-summary.json", "styles.css", "preview.js", "lead-form.js", "_redirects"];
+  "sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt", "how-to-find-new-restaurants-before-they-open/index.html", "for-pos-sales/index.html", "for-commercial-insurance/index.html", "for-liquor-distributors/index.html", "data/public-summary.json", "data/states-summary.json", "styles.css", "preview.js", "lead-form.js", "account.js", "_redirects"];
 const statePages = STATES.map((s) => "states/" + s.slug + "/index.html");
 const metroPages = STATES.flatMap((s) => s.metros.map((m) => "states/" + s.slug + "/" + m.slug + "/index.html"));
 required.push(...statePages, ...metroPages);
@@ -49,7 +49,7 @@ for (const f of files) {
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try { JSON.parse(m[1]); } catch (e) { errors.push(rel + ": invalid JSON-LD " + e.message); }
   }
-  if (rel !== "404.html" && !legacy.has(rel)) {
+  if (rel !== "404.html" && rel !== "account/index.html" && !legacy.has(rel)) {
     for (const type of ["FAQPage"]) if (!html.includes('"@type":"' + type + '"')) errors.push(rel + ": missing " + type + " schema");
     if (rel !== "pricing/index.html" && rel !== "methodology/index.html" && !html.includes('"@type":"Product"')) errors.push(rel + ": missing Product schema");
     if ((statePages.includes(rel) || metroPages.includes(rel)) && !html.includes('"@type":"BreadcrumbList"')) errors.push(rel + ": missing BreadcrumbList schema");
@@ -141,7 +141,7 @@ for (const f of files) {
   const m = txt.match(PORTAL);
   if (m) { portalHits++; errors.push(path.relative(dist, f) + ": government portal reference '" + m[0] + "'"); }
   for (const a of txt.matchAll(/<a\s[^>]*href="(https?:\/\/[^"]+)"/g)) {
-    if (!/^https:\/\/(texas-tabc-leads\.pages\.dev|buy\.stripe\.com|liquorpermitleads\.com)/.test(a[1])) errors.push(path.relative(dist, f) + ": unexpected outbound link " + a[1]);
+    if (!/^https:\/\/(texas-tabc-leads\.pages\.dev|buy\.stripe\.com|billing\.stripe\.com|liquorpermitleads\.com)/.test(a[1])) errors.push(path.relative(dist, f) + ": unexpected outbound link " + a[1]);
   }
 }
 

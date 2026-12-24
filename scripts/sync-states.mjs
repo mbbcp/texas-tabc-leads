@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Multi-state daily sync for Liquor Permit Leads.
 // 1. Runs scripts/fetch_states.py, which pulls live data for TX, NY, CA, VA, PA, CT,
-//    IN, WA, OH (pending / new applications) and CO, MO, FL (newly issued) into
+//    IN, WA, OH, NC (pending / new applications), CO, MO, FL (newly issued), and
+//    AZ (mixed: pending interim permits + newly issued) into
 //    private/states/<ST>.json (git-ignored, full records).
 // 2. Builds the REDACTED public summary site/data/states-summary.json: aggregate
 //    counts, freshest dates, agency metadata, top areas, permit-type breakdowns and
@@ -150,6 +151,8 @@ function summarize(state, payload) {
     permitTypes: types.slice(0, 15),
     statuses,
     venueCategories,
+    pendingCount: rows.filter((r) => OPEN_STAGES.includes(statusStage(r.status, state.feedKind))).length,
+    issuedCount: rows.filter((r) => statusStage(r.status, state.feedKind) === "issued").length,
     statusStages,
     eventTypes,
     queueOpen,
@@ -194,8 +197,8 @@ for (const st of STATES) {
 }
 
 const have = Object.values(states);
-const pending = have.filter((s) => s.feedKind === "pending");
-const issued = have.filter((s) => s.feedKind === "newly-issued");
+const pending = have.filter((s) => s.feedKind === "pending" || s.feedKind === "mixed");
+const issued = have.filter((s) => s.feedKind === "newly-issued" || s.feedKind === "mixed");
 const summary = {
   brand: "Liquor Permit Leads",
   generatedAt: now.toISOString(),
@@ -203,8 +206,8 @@ const summary = {
     statesCovered: have.length,
     pendingStates: pending.length,
     newlyIssuedStates: issued.length,
-    pendingTotal: pending.reduce((a, s) => a + s.count, 0),
-    newlyIssuedTotal: issued.reduce((a, s) => a + s.count, 0),
+    pendingTotal: have.reduce((a, s) => a + (s.pendingCount ?? (s.feedKind === "pending" ? s.count : 0)), 0),
+    newlyIssuedTotal: have.reduce((a, s) => a + (s.issuedCount ?? (s.feedKind === "newly-issued" ? s.count : 0)), 0),
     allTotal: have.reduce((a, s) => a + s.count, 0),
     queueOpen: have.reduce((a, s) => a + (s.queueOpen || 0), 0),
     newLast7: have.reduce((a, s) => a + (s.newLast7 || 0), 0),

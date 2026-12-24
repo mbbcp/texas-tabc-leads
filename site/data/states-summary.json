@@ -1,16 +1,16 @@
 {
   "brand": "Liquor Permit Leads",
-  "generatedAt": "2026-12-24T03:35:12.530Z",
+  "generatedAt": "2026-12-24T04:08:01.371Z",
   "national": {
-    "statesCovered": 12,
-    "pendingStates": 9,
-    "newlyIssuedStates": 3,
-    "pendingTotal": 14129,
-    "newlyIssuedTotal": 1803,
-    "allTotal": 15932,
-    "queueOpen": 14129,
-    "newLast7": 378,
-    "newLast30": 1736,
+    "statesCovered": 14,
+    "pendingStates": 11,
+    "newlyIssuedStates": 4,
+    "pendingTotal": 14572,
+    "newlyIssuedTotal": 1976,
+    "allTotal": 16548,
+    "queueOpen": 14572,
+    "newLast7": 441,
+    "newLast30": 2008,
     "trackingNote": "newLast7/newLast30 count records first seen in that window (filing date where published, else first daily snapshot containing the record). Backfilled undated records are excluded until observed turnover accumulates."
   },
   "refreshLog": [
@@ -73,6 +73,16 @@
       "state": "OH",
       "status": "fresh",
       "count": 1604
+    },
+    {
+      "state": "NC",
+      "status": "fresh",
+      "count": 323
+    },
+    {
+      "state": "AZ",
+      "status": "fresh",
+      "count": 293
     }
   ],
   "states": {
@@ -83,7 +93,7 @@
       "feedKind": "pending",
       "count": 775,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-24T03:35:13.594269+00:00",
+      "fetchedAt": "2026-12-24T04:08:03.329503+00:00",
       "sourceMeta": {
         "rawRows": 775
       },
@@ -212,6 +222,8 @@
         "Retail (off-premise)": 80,
         "Private club": 7
       },
+      "pendingCount": 775,
+      "issuedCount": 0,
       "statusStages": {
         "in_review": 700,
         "intake": 75
@@ -765,7 +777,7 @@
       "newLast7": 136,
       "newLast30": 569,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:35:13.594269+00:00"
+      "lastGoodAt": "2026-12-24T04:08:03.329503+00:00"
     },
     "CA": {
       "code": "CA",
@@ -774,7 +786,7 @@
       "feedKind": "pending",
       "count": 5599,
       "freshestDate": "",
-      "fetchedAt": "2026-12-24T03:35:22.614944+00:00",
+      "fetchedAt": "2026-12-24T04:08:19.682451+00:00",
       "sourceMeta": {
         "rawRows": 129423,
         "pendingTypeRows": 7109,
@@ -907,6 +919,8 @@
         "Bar / on-premise": 171,
         "Caterer / event venue": 1
       },
+      "pendingCount": 5599,
+      "issuedCount": 0,
       "statusStages": {
         "in_review": 5599
       },
@@ -1293,7 +1307,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:35:22.614944+00:00"
+      "lastGoodAt": "2026-12-24T04:08:19.682451+00:00"
     },
     "NY": {
       "code": "NY",
@@ -1302,7 +1316,7 @@
       "feedKind": "pending",
       "count": 2961,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-24T03:35:14.932835+00:00",
+      "fetchedAt": "2026-12-24T04:08:05.486760+00:00",
       "sourceMeta": {
         "rawRows": 2961
       },
@@ -1438,6 +1452,8 @@
         "Bar / on-premise": 14,
         "Shipper / carrier (non-venue)": 12
       },
+      "pendingCount": 2961,
+      "issuedCount": 0,
       "statusStages": {
         "intake": 1107,
         "in_review": 1020,
@@ -1827,7 +1843,7 @@
       "newLast7": 22,
       "newLast30": 266,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:35:14.932835+00:00"
+      "lastGoodAt": "2026-12-24T04:08:05.486760+00:00"
     },
     "VA": {
       "code": "VA",
@@ -1836,7 +1852,7 @@
       "feedKind": "pending",
       "count": 1701,
       "freshestDate": "",
-      "fetchedAt": "2026-12-24T03:35:35.503657+00:00",
+      "fetchedAt": "2026-12-24T04:08:45.285496+00:00",
       "sourceMeta": {
         "rawRows": 68445,
         "applicationRows": 1705,
@@ -1973,6 +1989,8 @@
         "Bar / on-premise": 5,
         "Private club": 3
       },
+      "pendingCount": 1701,
+      "issuedCount": 0,
       "statusStages": {
         "in_review": 1700,
         "hearing": 1
@@ -2277,7 +2295,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:35:35.503657+00:00"
+      "lastGoodAt": "2026-12-24T04:08:45.285496+00:00"
     },
     "PA": {
       "code": "PA",
@@ -2286,7 +2304,7 @@
       "feedKind": "pending",
       "count": 755,
       "freshestDate": "",
-      "fetchedAt": "2026-12-24T03:35:49.684414+00:00",
+      "fetchedAt": "2026-12-24T04:09:03.081511+00:00",
       "sourceMeta": {
         "rawRows": 61518
       },
@@ -2417,6 +2435,8 @@
         "Bar / on-premise": 3,
         "Caterer / event venue": 3
       },
+      "pendingCount": 755,
+      "issuedCount": 0,
       "statusStages": {
         "in_review": 755
       },
@@ -2637,7 +2657,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:35:49.684414+00:00"
+      "lastGoodAt": "2026-12-24T04:09:03.081511+00:00"
     },
     "CT": {
       "code": "CT",
@@ -2646,7 +2666,7 @@
       "feedKind": "pending",
       "count": 362,
       "freshestDate": "",
-      "fetchedAt": "2026-12-24T03:35:51.604618+00:00",
+      "fetchedAt": "2026-12-24T04:09:05.276725+00:00",
       "sourceMeta": {
         "rawRows": 362
       },
@@ -2784,6 +2804,8 @@
         "Caterer / event venue": 6,
         "Hotel": 4
       },
+      "pendingCount": 362,
+      "issuedCount": 0,
       "statusStages": {
         "intake": 257,
         "conditionally_approved": 56,
@@ -2987,7 +3009,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:35:51.604618+00:00"
+      "lastGoodAt": "2026-12-24T04:09:05.276725+00:00"
     },
     "IN": {
       "code": "IN",
@@ -2996,7 +3018,7 @@
       "feedKind": "pending",
       "count": 227,
       "freshestDate": "2026-12-18",
-      "fetchedAt": "2026-12-24T03:36:05.441693+00:00",
+      "fetchedAt": "2026-12-24T04:09:16.151862+00:00",
       "sourceMeta": {
         "rawRows": 17082
       },
@@ -3126,6 +3148,8 @@
         "Producer (brewery/winery/distillery)": 2,
         "Hotel": 1
       },
+      "pendingCount": 227,
+      "issuedCount": 0,
       "statusStages": {
         "in_review": 144,
         "transfer": 83
@@ -3344,7 +3368,7 @@
       "newLast7": 2,
       "newLast30": 49,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:36:05.441693+00:00"
+      "lastGoodAt": "2026-12-24T04:09:16.151862+00:00"
     },
     "WA": {
       "code": "WA",
@@ -3353,7 +3377,7 @@
       "feedKind": "pending",
       "count": 145,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-24T03:36:06.574620+00:00",
+      "fetchedAt": "2026-12-24T04:09:24.210846+00:00",
       "sourceMeta": {
         "sectionRecords": 2082,
         "cannabisExcluded": 20,
@@ -3488,6 +3512,8 @@
         "Hotel": 1,
         "Retail (off-premise)": 1
       },
+      "pendingCount": 145,
+      "issuedCount": 0,
       "statusStages": {
         "intake": 105,
         "transfer": 40
@@ -3710,7 +3736,7 @@
       "newLast7": 28,
       "newLast30": 145,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:36:06.574620+00:00"
+      "lastGoodAt": "2026-12-24T04:09:24.210846+00:00"
     },
     "CO": {
       "code": "CO",
@@ -3719,7 +3745,7 @@
       "feedKind": "newly-issued",
       "count": 430,
       "freshestDate": "2026-11-30",
-      "fetchedAt": "2026-12-24T03:36:07.700752+00:00",
+      "fetchedAt": "2026-12-24T04:09:25.556086+00:00",
       "sourceMeta": {
         "rawRows": 527,
         "tobaccoOrEventExcluded": 97
@@ -3850,6 +3876,8 @@
         "Distributor / wholesale": 13,
         "Liquor / package store": 11
       },
+      "pendingCount": 0,
+      "issuedCount": 430,
       "statusStages": {
         "issued": 430
       },
@@ -4070,7 +4098,7 @@
       "newLast7": 0,
       "newLast30": 23,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:36:07.700752+00:00"
+      "lastGoodAt": "2026-12-24T04:09:25.556086+00:00"
     },
     "MO": {
       "code": "MO",
@@ -4079,7 +4107,7 @@
       "feedKind": "newly-issued",
       "count": 225,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-24T03:36:08.360566+00:00",
+      "fetchedAt": "2026-12-24T04:09:26.864168+00:00",
       "sourceMeta": {
         "rawRows": 312,
         "closedOrInactiveExcluded": 87
@@ -4209,6 +4237,8 @@
         "Shipper / carrier (non-venue)": 4,
         "Distributor / wholesale": 1
       },
+      "pendingCount": 0,
+      "issuedCount": 225,
       "statusStages": {
         "issued": 225
       },
@@ -4429,7 +4459,7 @@
       "newLast7": 76,
       "newLast30": 225,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:36:08.360566+00:00"
+      "lastGoodAt": "2026-12-24T04:09:26.864168+00:00"
     },
     "FL": {
       "code": "FL",
@@ -4438,7 +4468,7 @@
       "feedKind": "newly-issued",
       "count": 1148,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-24T03:36:09.178306+00:00",
+      "fetchedAt": "2026-12-24T04:09:31.589743+00:00",
       "sourceMeta": {
         "rawRows": 52572,
         "windowDays": 90,
@@ -4578,6 +4608,8 @@
         "Private club": 14,
         "Other / unclassified": 3
       },
+      "pendingCount": 0,
+      "issuedCount": 1148,
       "statusStages": {
         "issued": 1148
       },
@@ -5035,7 +5067,7 @@
       "newLast7": 72,
       "newLast30": 281,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:36:09.178306+00:00"
+      "lastGoodAt": "2026-12-24T04:09:31.589743+00:00"
     },
     "OH": {
       "code": "OH",
@@ -5044,7 +5076,7 @@
       "feedKind": "pending",
       "count": 1604,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-24T03:37:13.115925+00:00",
+      "fetchedAt": "2026-12-24T04:10:43.571378+00:00",
       "sourceMeta": {
         "modelName": "DOLC Public Data Model",
         "lastRefreshTime": "2026-12-23T13:07:29.87",
@@ -5202,9 +5234,11 @@
         "Hotel": 25,
         "Other / unclassified": 7
       },
+      "pendingCount": 1604,
+      "issuedCount": 0,
       "statusStages": {
         "transfer": 816,
-        "intake": 788
+        "in_review": 788
       },
       "eventTypes": {
         "transfer": 816,
@@ -5756,7 +5790,783 @@
       "newLast7": 42,
       "newLast30": 178,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:37:13.115925+00:00"
+      "lastGoodAt": "2026-12-24T04:10:43.571378+00:00"
+    },
+    "NC": {
+      "code": "NC",
+      "slug": "north-carolina",
+      "name": "North Carolina",
+      "feedKind": "pending",
+      "count": 323,
+      "freshestDate": "2026-12-23",
+      "fetchedAt": "2026-12-24T04:10:46.313792+00:00",
+      "sourceMeta": {
+        "searchTotalVenuePending": 326,
+        "uniqueItemIds": 326,
+        "detailPagesFetched": 0,
+        "detailCacheHits": 326,
+        "excluded": {
+          "stale_temp_expired": 1,
+          "duplicate_dba_address": 2
+        },
+        "cadence": "Permittee Search live; temp-issued dates same-day at probe"
+      },
+      "areaCount": 69,
+      "topAreas": [
+        {
+          "name": "Wake",
+          "count": 39
+        },
+        {
+          "name": "Mecklenburg",
+          "count": 38
+        },
+        {
+          "name": "Guilford",
+          "count": 18
+        },
+        {
+          "name": "Buncombe",
+          "count": 13
+        },
+        {
+          "name": "New Hanover",
+          "count": 12
+        },
+        {
+          "name": "Iredell",
+          "count": 10
+        },
+        {
+          "name": "Carteret",
+          "count": 9
+        },
+        {
+          "name": "Forsyth",
+          "count": 9
+        },
+        {
+          "name": "Pitt",
+          "count": 8
+        },
+        {
+          "name": "Alamance",
+          "count": 7
+        },
+        {
+          "name": "Cabarrus",
+          "count": 7
+        },
+        {
+          "name": "Cumberland",
+          "count": 7
+        }
+      ],
+      "permitTypes": [
+        {
+          "type": "AY",
+          "count": 111
+        },
+        {
+          "type": "AK",
+          "count": 97
+        },
+        {
+          "type": "AJ",
+          "count": 59
+        },
+        {
+          "type": "DZ",
+          "count": 36
+        },
+        {
+          "type": "CY",
+          "count": 7
+        },
+        {
+          "type": "AL",
+          "count": 3
+        },
+        {
+          "type": "MS",
+          "count": 3
+        },
+        {
+          "type": "AM",
+          "count": 2
+        },
+        {
+          "type": "BU",
+          "count": 2
+        },
+        {
+          "type": "BT",
+          "count": 1
+        },
+        {
+          "type": "DI",
+          "count": 1
+        },
+        {
+          "type": "DL",
+          "count": 1
+        }
+      ],
+      "statuses": {
+        "Pending-Temporary": 323
+      },
+      "venueCategories": {
+        "Restaurant": 111,
+        "Bar / on-premise": 100,
+        "Grocery": 99,
+        "Hotel": 7,
+        "Caterer / event venue": 3,
+        "Producer (brewery/winery/distillery)": 2,
+        "Private club": 1
+      },
+      "pendingCount": 323,
+      "issuedCount": 0,
+      "statusStages": {
+        "in_review": 323
+      },
+      "eventTypes": {
+        "new_application": 323
+      },
+      "queueOpen": 323,
+      "samples": [
+        {
+          "date": "2026-12-23",
+          "name": "T•• a•• N•• Bu•••• R•• L••",
+          "permitType": "AK",
+          "city": "Columbia",
+          "area": "Tyrrell",
+          "status": "Pending-Temporary"
+        },
+        {
+          "date": "2026-12-23",
+          "name": "Ra•• Ho•••• In•••• I••",
+          "permitType": "AY",
+          "city": "Hendersonville",
+          "area": "Henderson",
+          "status": "Pending-Temporary"
+        },
+        {
+          "date": "2026-12-23",
+          "name": "Co•••• ••• L••",
+          "permitType": "AJ",
+          "city": "Wilmington",
+          "area": "New Hanover",
+          "status": "Pending-Temporary"
+        },
+        {
+          "date": "2026-12-23",
+          "name": "E•• Ma•••• O•• Me•••• Re•••• I••",
+          "permitType": "AY",
+          "city": "Murphy",
+          "area": "Cherokee",
+          "status": "Pending-Temporary"
+        },
+        {
+          "date": "2026-12-23",
+          "name": "Bo•••• Ba•••• L••",
+          "permitType": "DZ",
+          "city": "Lumberton",
+          "area": "Robeson",
+          "status": "Pending-Temporary"
+        }
+      ],
+      "metros": {
+        "charlotte": {
+          "slug": "charlotte",
+          "name": "Charlotte",
+          "label": "Charlotte (Mecklenburg County)",
+          "count": 38,
+          "permitTypes": [
+            {
+              "type": "AY",
+              "count": 14
+            },
+            {
+              "type": "AK",
+              "count": 10
+            },
+            {
+              "type": "AJ",
+              "count": 6
+            },
+            {
+              "type": "DZ",
+              "count": 4
+            },
+            {
+              "type": "CY",
+              "count": 2
+            },
+            {
+              "type": "BT",
+              "count": 1
+            },
+            {
+              "type": "BU",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-22",
+              "name": "Si•• F•• Ko•• L••",
+              "permitType": "AY",
+              "city": "Charlotte",
+              "area": "Mecklenburg",
+              "status": "Pending-Temporary"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "N•• C•• V•• S•• Ph•••• L••",
+              "permitType": "AK",
+              "city": "Pineville",
+              "area": "Mecklenburg",
+              "status": "Pending-Temporary"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "Lo•••• P•• a•• Gr•• ••• L••",
+              "permitType": "AY",
+              "city": "Charlotte",
+              "area": "Mecklenburg",
+              "status": "Pending-Temporary"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "Mi•••• Ex•••• L••",
+              "permitType": "AK",
+              "city": "Charlotte",
+              "area": "Mecklenburg",
+              "status": "Pending-Temporary"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "Ei••• Ta••• Ho•••• Gr••• L••",
+              "permitType": "AY",
+              "city": "Charlotte",
+              "area": "Mecklenburg",
+              "status": "Pending-Temporary"
+            }
+          ],
+          "freshestDate": "2026-12-22"
+        },
+        "raleigh": {
+          "slug": "raleigh",
+          "name": "Raleigh",
+          "label": "Raleigh (Wake County)",
+          "count": 39,
+          "permitTypes": [
+            {
+              "type": "AY",
+              "count": 18
+            },
+            {
+              "type": "DZ",
+              "count": 8
+            },
+            {
+              "type": "AJ",
+              "count": 6
+            },
+            {
+              "type": "AK",
+              "count": 4
+            },
+            {
+              "type": "CY",
+              "count": 2
+            },
+            {
+              "type": "MS",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-21",
+              "name": "Wi•• Bo•• Lo•••• L••",
+              "permitType": "MS",
+              "city": "Raleigh",
+              "area": "Wake",
+              "status": "Pending-Temporary"
+            },
+            {
+              "date": "2026-12-18",
+              "name": "Sh•• a•• Sa•• Ma•• I••",
+              "permitType": "AK",
+              "city": "Wendell",
+              "area": "Wake",
+              "status": "Pending-Temporary"
+            },
+            {
+              "date": "2026-12-16",
+              "name": "Mi•••• Pi•••• L••",
+              "permitType": "AJ",
+              "city": "Raleigh",
+              "area": "Wake",
+              "status": "Pending-Temporary"
+            },
+            {
+              "date": "2026-12-09",
+              "name": "Gr•••• Gl•••• L••",
+              "permitType": "AY",
+              "city": "Raleigh",
+              "area": "Wake",
+              "status": "Pending-Temporary"
+            },
+            {
+              "date": "2026-12-09",
+              "name": "So•••• Se•••• Ma•••• L••",
+              "permitType": "DZ",
+              "city": "Apex",
+              "area": "Wake",
+              "status": "Pending-Temporary"
+            }
+          ],
+          "freshestDate": "2026-12-21"
+        },
+        "triad": {
+          "slug": "triad",
+          "name": "Triad",
+          "label": "Triad (Guilford & Forsyth Counties)",
+          "count": 27,
+          "permitTypes": [
+            {
+              "type": "AY",
+              "count": 7
+            },
+            {
+              "type": "AK",
+              "count": 6
+            },
+            {
+              "type": "DZ",
+              "count": 6
+            },
+            {
+              "type": "AJ",
+              "count": 5
+            },
+            {
+              "type": "AL",
+              "count": 1
+            },
+            {
+              "type": "CY",
+              "count": 1
+            },
+            {
+              "type": "MS",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-17",
+              "name": "Ph•••• Gr•••• I••",
+              "permitType": "AK",
+              "city": "Greensboro",
+              "area": "Guilford",
+              "status": "Pending-Temporary"
+            },
+            {
+              "date": "2026-12-16",
+              "name": "Br•••• L••",
+              "permitType": "DZ",
+              "city": "Winston Salem",
+              "area": "Forsyth",
+              "status": "Pending-Temporary"
+            },
+            {
+              "date": "2026-12-15",
+              "name": "Re••• Ci•••• I••",
+              "permitType": "AJ",
+              "city": "High Point",
+              "area": "Guilford",
+              "status": "Pending-Temporary"
+            },
+            {
+              "date": "2026-12-15",
+              "name": "Se•••• Sp•••• L••",
+              "permitType": "MS",
+              "city": "Greensboro",
+              "area": "Guilford",
+              "status": "Pending-Temporary"
+            },
+            {
+              "date": "2026-12-14",
+              "name": "Ca•• Br••• Br•••• C•• I••",
+              "permitType": "DZ",
+              "city": "Greensboro",
+              "area": "Guilford",
+              "status": "Pending-Temporary"
+            }
+          ],
+          "freshestDate": "2026-12-17"
+        }
+      },
+      "newLast7": 38,
+      "newLast30": 171,
+      "refreshStatus": "fresh",
+      "lastGoodAt": "2026-12-24T04:10:46.313792+00:00"
+    },
+    "AZ": {
+      "code": "AZ",
+      "slug": "arizona",
+      "name": "Arizona",
+      "feedKind": "mixed",
+      "count": 293,
+      "freshestDate": "2026-12-23",
+      "fetchedAt": "2026-12-24T04:12:56.492543+00:00",
+      "sourceMeta": {
+        "rawRows90d": 4517,
+        "classification": {
+          "venue_not_active": 125,
+          "new_venue_issued": 173,
+          "venue_renewal_transfer_amendment": 1842,
+          "pending_interim": 110,
+          "excluded_nonvenue_addon": 2266,
+          "interim_not_active": 1
+        },
+        "inpRows120d": 133,
+        "inpActive": 120,
+        "issuedWindowDays": 90,
+        "inpWindowDays": 120,
+        "cadence": "DLLC guest search live database; no pending feed published"
+      },
+      "areaCount": 13,
+      "topAreas": [
+        {
+          "name": "Maricopa",
+          "count": 170
+        },
+        {
+          "name": "Pima",
+          "count": 24
+        },
+        {
+          "name": "Yuma",
+          "count": 15
+        },
+        {
+          "name": "Cochise",
+          "count": 14
+        },
+        {
+          "name": "Yavapai",
+          "count": 13
+        },
+        {
+          "name": "Coconino",
+          "count": 11
+        },
+        {
+          "name": "Pinal",
+          "count": 11
+        },
+        {
+          "name": "Mohave",
+          "count": 10
+        },
+        {
+          "name": "Santa Cruz",
+          "count": 9
+        },
+        {
+          "name": "Gila",
+          "count": 5
+        },
+        {
+          "name": "La Paz",
+          "count": 5
+        },
+        {
+          "name": "Navajo",
+          "count": 5
+        }
+      ],
+      "permitTypes": [
+        {
+          "type": "INP Interim Permit",
+          "count": 120
+        },
+        {
+          "type": "012 Restaurant",
+          "count": 109
+        },
+        {
+          "type": "010 Beer and Wine Store",
+          "count": 39
+        },
+        {
+          "type": "007 Beer and Wine Bar",
+          "count": 6
+        },
+        {
+          "type": "011 Hotel / Motel",
+          "count": 4
+        },
+        {
+          "type": "013 Farm Winery",
+          "count": 4
+        },
+        {
+          "type": "006 Bar",
+          "count": 3
+        },
+        {
+          "type": "003 In State Microbrewery",
+          "count": 2
+        },
+        {
+          "type": "009 Liquor Store",
+          "count": 2
+        },
+        {
+          "type": "018 Craft Distiller",
+          "count": 2
+        },
+        {
+          "type": "014 Club",
+          "count": 1
+        },
+        {
+          "type": "019 Tasting Room",
+          "count": 1
+        }
+      ],
+      "statuses": {
+        "Issued (new)": 173,
+        "Pending (Interim Permit)": 120
+      },
+      "venueCategories": {
+        "Bar / on-premise": 129,
+        "Restaurant": 109,
+        "Grocery": 39,
+        "Producer (brewery/winery/distillery)": 8,
+        "Hotel": 4,
+        "Liquor / package store": 2,
+        "Other / unclassified": 1,
+        "Private club": 1
+      },
+      "pendingCount": 120,
+      "issuedCount": 173,
+      "statusStages": {
+        "issued": 173,
+        "in_review": 120
+      },
+      "eventTypes": {
+        "newly_issued": 173,
+        "new_application": 120
+      },
+      "queueOpen": 120,
+      "samples": [
+        {
+          "date": "2026-12-23",
+          "name": "TO••• MO•••• TE••• L••",
+          "permitType": "INP Interim Permit",
+          "city": "Tempe",
+          "area": "Maricopa",
+          "status": "Pending (Interim Permit)"
+        },
+        {
+          "date": "2026-12-23",
+          "name": "HO•••• AR•••• L••",
+          "permitType": "INP Interim Permit",
+          "city": "Mesa",
+          "area": "Maricopa",
+          "status": "Pending (Interim Permit)"
+        },
+        {
+          "date": "2026-12-23",
+          "name": "RA•••• BU•••• B•• ME•• L••",
+          "permitType": "INP Interim Permit",
+          "city": "Mesa",
+          "area": "Maricopa",
+          "status": "Pending (Interim Permit)"
+        },
+        {
+          "date": "2026-12-23",
+          "name": "K•• FO••• L••",
+          "permitType": "012 Restaurant",
+          "city": "Scottsdale",
+          "area": "Maricopa",
+          "status": "Issued (new)"
+        },
+        {
+          "date": "2026-12-23",
+          "name": "BO•••• ••• PA••• CL•• L••",
+          "permitType": "007 Beer and Wine Bar",
+          "city": "San Luis",
+          "area": "Yuma",
+          "status": "Issued (new)"
+        }
+      ],
+      "metros": {
+        "phoenix": {
+          "slug": "phoenix",
+          "name": "Phoenix",
+          "label": "Phoenix (Maricopa County)",
+          "count": 170,
+          "permitTypes": [
+            {
+              "type": "INP Interim Permit",
+              "count": 74
+            },
+            {
+              "type": "012 Restaurant",
+              "count": 73
+            },
+            {
+              "type": "010 Beer and Wine Store",
+              "count": 17
+            },
+            {
+              "type": "011 Hotel / Motel",
+              "count": 2
+            },
+            {
+              "type": "007 Beer and Wine Bar",
+              "count": 1
+            },
+            {
+              "type": "009 Liquor Store",
+              "count": 1
+            },
+            {
+              "type": "014 Club",
+              "count": 1
+            },
+            {
+              "type": "018 Craft Distiller",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-23",
+              "name": "TO••• MO•••• TE••• L••",
+              "permitType": "INP Interim Permit",
+              "city": "Tempe",
+              "area": "Maricopa",
+              "status": "Pending (Interim Permit)"
+            },
+            {
+              "date": "2026-12-23",
+              "name": "HO•••• AR•••• L••",
+              "permitType": "INP Interim Permit",
+              "city": "Mesa",
+              "area": "Maricopa",
+              "status": "Pending (Interim Permit)"
+            },
+            {
+              "date": "2026-12-23",
+              "name": "RA•••• BU•••• B•• ME•• L••",
+              "permitType": "INP Interim Permit",
+              "city": "Mesa",
+              "area": "Maricopa",
+              "status": "Pending (Interim Permit)"
+            },
+            {
+              "date": "2026-12-23",
+              "name": "K•• FO••• L••",
+              "permitType": "012 Restaurant",
+              "city": "Scottsdale",
+              "area": "Maricopa",
+              "status": "Issued (new)"
+            },
+            {
+              "date": "2026-12-22",
+              "name": "NI•• FI•••• L••",
+              "permitType": "INP Interim Permit",
+              "city": "Scottsdale",
+              "area": "Maricopa",
+              "status": "Pending (Interim Permit)"
+            }
+          ],
+          "freshestDate": "2026-12-23"
+        },
+        "tucson": {
+          "slug": "tucson",
+          "name": "Tucson",
+          "label": "Tucson (Pima County)",
+          "count": 24,
+          "permitTypes": [
+            {
+              "type": "012 Restaurant",
+              "count": 9
+            },
+            {
+              "type": "INP Interim Permit",
+              "count": 9
+            },
+            {
+              "type": "007 Beer and Wine Bar",
+              "count": 2
+            },
+            {
+              "type": "010 Beer and Wine Store",
+              "count": 2
+            },
+            {
+              "type": "011 Hotel / Motel",
+              "count": 2
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-21",
+              "name": "L•• CO•••• ME•••• FO•• LI••••",
+              "permitType": "012 Restaurant",
+              "city": "Green Valley",
+              "area": "Pima",
+              "status": "Issued (new)"
+            },
+            {
+              "date": "2026-12-15",
+              "name": "VA•••• OR•••• V•• L••",
+              "permitType": "011 Hotel / Motel",
+              "city": "Tucson",
+              "area": "Pima",
+              "status": "Issued (new)"
+            },
+            {
+              "date": "2026-12-01",
+              "name": "CA•• RO•••• RE•••• & SU••• MA•••• L••",
+              "permitType": "012 Restaurant",
+              "city": "Marana",
+              "area": "Pima",
+              "status": "Issued (new)"
+            },
+            {
+              "date": "2026-12-01",
+              "name": "TU•••• PE•••• L••",
+              "permitType": "010 Beer and Wine Store",
+              "city": "Tucson",
+              "area": "Pima",
+              "status": "Issued (new)"
+            },
+            {
+              "date": "2026-11-16",
+              "name": "TI•• MI•••• I••",
+              "permitType": "010 Beer and Wine Store",
+              "city": "Tucson",
+              "area": "Pima",
+              "status": "Issued (new)"
+            }
+          ],
+          "freshestDate": "2026-12-21"
+        }
+      },
+      "newLast7": 25,
+      "newLast30": 101,
+      "refreshStatus": "fresh",
+      "lastGoodAt": "2026-12-24T04:12:56.492543+00:00"
     }
   }
 }

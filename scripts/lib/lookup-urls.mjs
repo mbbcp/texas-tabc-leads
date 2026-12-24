@@ -14,7 +14,7 @@ export const LOOKUP_COLUMNS = [
 // States whose "dba" field holds the legal entity / licensee and whose "name" field is the trade name.
 const DBA_IS_LEGAL = new Set(["VA", "PA", "CT", "IN", "CO", "MO", "FL", "OH"]);
 // California: "name" is the primary (legal) name and "dba" is the trade name.
-const NAME_IS_LEGAL_DBA_IS_TRADE = new Set(["CA"]);
+const NAME_IS_LEGAL_DBA_IS_TRADE = new Set(["CA", "NC", "AZ"]); // NC corporation/trade name; AZ licensee/premise DBA
 
 const clean = (v) => String(v == null ? "" : v).replace(/\s+/g, " ").trim();
 const quote = (s) => '"' + s.replace(/"/g, "") + '"';
@@ -56,6 +56,8 @@ export const ENTITY_REGISTRY = {
   MO: { strategy: "google-site", domain: "bsd.sos.mo.gov" },
   FL: { strategy: "google-site", domain: "search.sunbiz.org" },
   OH: { strategy: "google-site", domain: "businesssearch.ohiosos.gov" },
+  NC: { strategy: "google-site", domain: "sosnc.gov" },
+  AZ: { strategy: "google-site", domain: "azcc.gov" },
 };
 
 export function entityLookupUrl(state, entity) {

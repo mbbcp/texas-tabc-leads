@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch + normalize live liquor-license feeds for 12 states (stdlib only).
+"""Fetch + normalize live liquor-license feeds for 14 states (stdlib only).
 
 PRIVATE OUTPUT ONLY: writes full normalized rows (names, street addresses, phones)
 to private/states/<ST>.json, which is git-ignored and never copied into dist/.
@@ -11,7 +11,7 @@ fails the whole daily build.
 
 Usage: python3 scripts/fetch_states.py [--only TX,CA]
 """
-import base64, csv, gzip, html, io, json, os, re, sys, time, urllib.request, urllib.error, uuid, zipfile
+import base64, csv, gzip, html, http.cookiejar, io, json, os, re, subprocess, sys, tempfile, time, urllib.parse, urllib.request, urllib.error, uuid, zipfile
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta, date
 
@@ -617,9 +617,322 @@ def fetch_oh(today, max_pages=120, since_days=540):
     return out, meta
 
 
+# ---------------- North Carolina (ABC Permittee Search, pending) ----------------
+NC_BASE = "https://abc2.nc.gov"
+NC_VENUE_TYPES = {
+    "AD": "Brown Bagging Bar", "AE": "Brewery",
+    "AJ": "On-Premises Malt Beverage", "AK": "Off-Premises Malt Beverage",
+    "AL": "On-Premises Unfortified Wine", "AM": "Off-Premises Unfortified Wine",
+    "AN": "On-Premises Fortified Wine", "AO": "Off-Premises Fortified Wine",
+    "AP": "Brown Bagging Restaurant (small)", "AQ": "Brown Bagging Restaurant (large)",
+    "AS": "Brown Bagging Private Club",
+    "AY": "Mixed Beverages Restaurant", "AZ": "Mixed Beverages Private Club",
+    "BC": "Unfortified Winery", "BD": "Fortified Winery", "BE": "Limited Winery",
+    "BF": "Distillery", "BN": "Mixed Beverages Convention Center",
+    "BO": "Mixed Beverages Community Theater", "BP": "Brown Bagging Community Theater",
+    "BT": "Mixed Beverages Sports Club", "BU": "Mixed Beverages Nonprofit Organization",
+    "BV": "Mixed Beverages Political Organization", "CF": "Brown Bagging Veterans Organization",
+    "CD": "On-Premises Brew", "CW": "Mixed Beverages Tourism Resort",
+    "CY": "Mixed Beverages Hotel", "CZ": "Mixed Beverages Residential Private Club",
+    "DA": "Mixed Beverages Tourism ABC Establishment", "DB": "Wine Shop",
+    "DC": "On-Premises Winemaking", "DE": "Mixed Beverages Historic ABC Establishment",
+    "DI": "Mixed Beverage Distillery", "DJ": "Malt Beverage Shop",
+    "DL": "Mixed Beverage Brewery", "DM": "Mixed Beverage Winery",
+    "DZ": "Mixed Beverages Bar", "EP": "Common Area Entertainment",
+    "MS": "Mobile Bar Services", "SV": "Mixed Beverages Sports and Entertainment Venue",
+    "YO": "BYOB",
+}
+NC_NAME_TO_CODE = {v: k for k, v in NC_VENUE_TYPES.items()}
+NC_PRIORITY = ["DZ","AY","AZ","CY","CW","CZ","DA","DE","DI","DL","DM","SV","BN","BO",
+               "BT","BU","BV","CF","AD","AP","AQ","AS","BP","AJ","AL","AN","CD","DC",
+               "AE","BF","BC","BD","BE","DB","DJ","AK","AM","AO","EP","MS","YO"]
+NC_DETAIL_CACHE = os.path.join(OUT, "nc-detail-cache.json")
+
+def _nc_client():
+    return urllib.request.build_opener(
+        urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+def _nc_fetch(opener, url, data=None, timeout=90):
+    headers = {"User-Agent": UA}
+    body = None
+    if data is not None:
+        headers["Referer"] = NC_BASE + "/Search/Permit"
+        body = urllib.parse.urlencode(data, doseq=True).encode()
+    req = urllib.request.Request(url, data=body, headers=headers)
+    with opener.open(req, timeout=timeout) as r:
+        return r.read()
+
+def _nc_detail(page):
+    def cl(s):
+        return clean(html.unescape(re.sub(r"<[^>]+>", " ", s or "")))
+    fields = {}
+    for label, val in re.findall(r'<div class="col-4">([^<]+)</div>\s*<div class="col-8">(.*?)</div>', page, re.S):
+        fields[label.strip().rstrip(":")] = cl(val)
+    permits = []
+    m = re.search(r'Application Permits.*?<table.*?</thead>\s*<tbody>(.*?)</tbody>', page, re.S)
+    if m:
+        for row in re.findall(r'<tr[^>]*>(.*?)</tr>', m.group(1), re.S):
+            cells = [cl(c) for c in re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)]
+            if len(cells) >= 4:
+                permits.append({"type": cells[0], "status": cells[1], "issued": cells[2],
+                                "expires": cells[3], "extended": cells[4] if len(cells) > 4 else ""})
+    return fields, permits
+
+def fetch_nc(today, max_age_days=180):
+    """Business Status 'New (Pending)' (detail: Pending-Temporary), venue types
+    only. Type-filtered POST is required: pending-only statewide times out on
+    the stale one-time-event backlog. Detail pages carry phone/type/date;
+    cached under private/ (gitignored) so daily runs fetch only new ids."""
+    today_d = date.fromisoformat(today)
+    opener = _nc_client()
+    form = _nc_fetch(opener, NC_BASE + "/Search/Permit").decode("utf-8", "ignore")
+    type_ids, status_ids = {}, {}
+    for m in re.finditer(r'<select[^>]*name="(PermitSearchPermitTypes|PermitSearchBusinessStatus)"[^>]*>(.*?)</select>', form, re.S):
+        for val, label in re.findall(r'<option[^>]*value="([^"]*)"[^>]*>([^<]*)</option>', m.group(2)):
+            label = clean(html.unescape(label))
+            if m.group(1) == "PermitSearchPermitTypes":
+                mm = re.match(r'([A-Z]{2}) - (.+)', label)
+                if mm: type_ids[mm.group(1)] = val
+            else:
+                status_ids[label] = val
+    pending_id = status_ids.get("New (Pending)")
+    if not pending_id:
+        raise RuntimeError("NC: 'New (Pending)' status not on official search form")
+    venue_ids = [type_ids[c] for c in NC_VENUE_TYPES if c in type_ids]
+    if len(venue_ids) < 30:
+        raise RuntimeError(f"NC: only {len(venue_ids)} venue permit types matched form")
+    post = [("PermitSearchBusinessStatus", pending_id), ("PermitSearchBulkPermitType", "-1")] + \
+           [("PermitSearchPermitTypes", i) for i in venue_ids]
+    results = _nc_fetch(opener, NC_BASE + "/Search/PermitSearch", data=post).decode("utf-8", "ignore")
+    m = re.search(r'Search Results \(1 - (\d+) of (\d+)\)', results)
+    total = int(m.group(2)) if m else 0
+    item_ids = list(dict.fromkeys(re.findall(r'item_id="(\d+)"', results)))
+    if not item_ids:
+        raise RuntimeError("NC: pending venue search returned no item ids")
+    cache = {}
+    if os.path.exists(NC_DETAIL_CACHE):
+        try: cache = json.load(open(NC_DETAIL_CACHE))
+        except Exception: cache = {}
+    out, excluded, fetched = [], {}, 0
+    new_cache = {}
+    for item_id in item_ids:
+        hit = cache.get(item_id)
+        if hit:
+            fields, permits = hit["fields"], hit["permits"]
+        else:
+            time.sleep(0.3)  # polite sequential detail fetches
+            try:
+                page = _nc_fetch(opener, f"{NC_BASE}/Permit/Information/{item_id}", timeout=45).decode("utf-8", "ignore")
+            except Exception as e:
+                excluded[f"detail_fetch_error:{type(e).__name__}"] = excluded.get(f"detail_fetch_error:{type(e).__name__}", 0) + 1
+                continue
+            fields, permits = _nc_detail(page)
+            fetched += 1
+        new_cache[item_id] = {"fields": fields, "permits": permits}
+        venue = [pp for pp in permits if pp["type"] in NC_NAME_TO_CODE and pp["status"] == "Pending-Temporary"]
+        if fields.get("Current Status") != "Pending-Temporary" or not venue:
+            excluded["not_pending_venue_on_detail"] = excluded.get("not_pending_venue_on_detail", 0) + 1
+            continue
+        def us(s):
+            try: return datetime.strptime(clean(s), "%m/%d/%Y").date()
+            except Exception: return None
+        issued = [d for d in (us(pp["issued"]) for pp in venue) if d]
+        expires = [d for d in (us(pp["extended"] or pp["expires"]) for pp in venue) if d]
+        issued_d = min(issued) if issued else None
+        if issued_d and (today_d - issued_d).days > max_age_days and (not expires or max(expires) < today_d):
+            excluded["stale_temp_expired"] = excluded.get("stale_temp_expired", 0) + 1
+            continue
+        codes = sorted({NC_NAME_TO_CODE[pp["type"]] for pp in venue},
+                       key=lambda x: NC_PRIORITY.index(x) if x in NC_PRIORITY else 99)
+        addr = city = zipc = ""
+        phys = fields.get("Physical Address", "")
+        mm = re.match(r'(.+),\s*([^,]+),\s*[A-Z]{2}\s*(\d{5})', phys)
+        if mm: addr, city, zipc = mm.group(1).strip(), mm.group(2).strip(), mm.group(3)
+        elif phys: addr = phys
+        if not city: city = fields.get("Town", "").strip()
+        county = fields.get("County", "").strip()
+        out.append(rec(item_id, fields.get("Corporation", ""), fields.get("Trade Name", ""),
+                       addr, title(city), county, county or title(city), codes[0],
+                       "Pending-Temporary", issued_d.isoformat() if issued_d else "",
+                       fields.get("Phone", ""), zipc))
+    os.makedirs(OUT, exist_ok=True)
+    with open(NC_DETAIL_CACHE, "w") as f:
+        json.dump(new_cache, f)
+    # Dedupe identical dba+address (separate brewery/distillery apps at one site)
+    seen_pairs, deduped = set(), []
+    for r in out:
+        k = ((r["dba"] or r["name"]).lower(), r["address"].lower())
+        if k in seen_pairs and r["address"]:
+            excluded["duplicate_dba_address"] = excluded.get("duplicate_dba_address", 0) + 1
+            continue
+        seen_pairs.add(k); deduped.append(r)
+    deduped.sort(key=lambda x: x["date"], reverse=True)
+    return deduped, {"searchTotalVenuePending": total, "uniqueItemIds": len(item_ids),
+                     "detailPagesFetched": fetched, "detailCacheHits": len(item_ids) - fetched,
+                     "excluded": excluded,
+                     "cadence": "Permittee Search live; temp-issued dates same-day at probe"}
+
+# ---------------- Arizona (DLLC issued search: interim pending + newly issued) ----------------
+AZ_BASE = "https://dllc.azliquor.gov/azdlprod/pub/Default.aspx?PossePresentation=LicenseSearch"
+AZ_TYPE_IDS = {
+ "001":"17194163","002":"17194164","003":"17194165","004":"17194166","005":"17194167",
+ "006":"17194168","007":"17194169","008":"17194170","009":"17194171","010":"17194172",
+ "10S":"17194173","011":"17194174","012":"17194175","12G":"17194176","013":"17194177",
+ "014":"17194178","015":"17194179","016":"17194180","017":"17194181","17W":"17194182",
+ "018":"17194183","019":"17194184","020":"17194185","021":"17194186","02D":"17194187",
+ "02L":"17194188","02M":"17194189","02W":"17194190","09S":"17194191","COO":"17194192",
+ "CRA":"17194193","INP":"17194194","SEC":"17194195","REG":"17194196","BYO":"17194197",
+}
+AZ_COUNTIES = {"01":"Apache","02":"Cochise","03":"Coconino","04":"Gila","05":"Graham",
+ "06":"Greenlee","07":"Maricopa","08":"Mohave","09":"Navajo","10":"Pima","11":"Pinal",
+ "12":"Santa Cruz","13":"Yavapai","14":"Yuma","15":"La Paz"}
+AZ_VENUE = {"001","003","006","007","009","010","011","012","013","014","018","019"}
+AZ_EXCLUDE = {"002","02D","02L","02M","02W","004","005","008","015","016","017","17W",
+              "020","021","BYO","COO","CRA","REG","SEC","10S","09S","12G"}
+
+class _AzSession:
+    """Posse guest search via curl (urllib truncates this host intermittently)."""
+    def __init__(self):
+        self.jar = tempfile.NamedTemporaryFile(delete=False, suffix=".cookies").name
+    def _curl(self, args):
+        last = None
+        for attempt in range(3):
+            p = subprocess.run(["curl", "-sS", "--max-time", "120", "-A", UA,
+                                "-c", self.jar, "-b", self.jar, "-e", AZ_BASE] + args,
+                               capture_output=True, text=True)
+            if p.returncode == 0 and len(p.stdout) > 1000:
+                return p.stdout
+            last = p.stderr[:200]; time.sleep(3)
+        raise RuntimeError(f"AZ curl failed: {last}")
+    def search(self, date_from, date_to, type_code=None):
+        d0, d1 = date.fromisoformat(date_from), date.fromisoformat(date_to)
+        if (d1 - d0).days > 60:  # server rejects Effective ranges over 60 days
+            rows, cur = [], d0
+            while cur <= d1:
+                end = min(cur + timedelta(days=60), d1)
+                rows += self.search(cur.isoformat(), end.isoformat(), type_code)
+                cur = end + timedelta(days=1); time.sleep(2)
+            return rows
+        page = self._curl([AZ_BASE])
+        def hidden(name):
+            m = re.search(rf'id={name}\b[^>]*value="([^"]*)"', page)
+            return html.unescape(m.group(1)) if m else ""
+        datachanges = hidden("datachanges")
+        for col, val in [(1535042, date_from), (1535058, date_to)]:
+            if val: datachanges += f",('C','S0',{col},'{val} 00:00:00')"
+        datachanges += ",('F','',0,0)"
+        changesxml = ""
+        if type_code:
+            changesxml = ('<object id="S0"><column name="LicenseType"><![CDATA['
+                          + AZ_TYPE_IDS[type_code] + ']]></column></object>')
+        fields = [("currentpaneid", hidden("currentpaneid") or "1535033"),
+                  ("paneid", "1535035"), ("functiondef", "5"),
+                  ("sortcolumns", hidden("sortcolumns") or "{}"),
+                  ("datachanges", datachanges), ("comesfrom", "posse"),
+                  ("changesxml", changesxml), ("changespending", ""), ("changesonobject", "")]
+        args = []
+        for k, v in fields: args += ["--data-urlencode", f"{k}={v}"]
+        time.sleep(2)  # polite; POST takes ~15-60s server-side
+        result = self._curl(args + [AZ_BASE])
+        if "must not be greater than 60" in result:
+            raise RuntimeError("AZ: server 60-day range error")
+        return _az_parse_grid(result)
+
+def _az_parse_grid(page):
+    page = re.sub(r"<script.*?</script>", "", page, flags=re.S | re.I)
+    pat = re.compile(r'<span id="([A-Za-z]+)_1535035_\d+_(\d+)_sp"[^>]*>(.*?)</span>', re.S)
+    rows = {}
+    for field, oid, val in pat.findall(page):
+        val = re.sub(r"<br\s*/?>", "\n", val, flags=re.I)
+        val = "\n".join(clean(html.unescape(re.sub(r"<[^>]+>", "", part))) for part in val.split("\n"))
+        rows.setdefault(oid, {})[field] = val
+    return list(rows.values())
+
+def _az_date(s):
+    try: return datetime.strptime(clean(s), "%b %d, %Y").date()
+    except Exception: return None
+
+def _az_county(row):
+    num = row.get("LicenseNumber", "")
+    series = (row.get("LicenseType", "").split() or [""])[0]
+    rest = num
+    for prefix in (series, series.lstrip("0"), series[:2]):
+        if prefix and num.startswith(prefix):
+            rest = num[len(prefix):]; break
+    return AZ_COUNTIES.get(rest[:2], "") if rest[:2].isdigit() else ""
+
+def _az_classify(row):
+    series = (row.get("LicenseType", "").split() or [""])[0]
+    eff, orig = _az_date(row.get("EffectiveDate")), _az_date(row.get("OriginalIssueDate"))
+    if series == "INP":
+        return "pending_interim" if row.get("State") == "Active" else "interim_not_active"
+    if series in AZ_EXCLUDE or series not in AZ_VENUE:
+        return "excluded_nonvenue_addon"
+    if row.get("State") != "Active":
+        return "venue_not_active"
+    if eff and orig and -14 <= (eff - orig).days <= 0:
+        return "new_venue_issued"
+    return "venue_renewal_transfer_amendment"
+
+def _az_rec(row, status):
+    lines = [l.strip() for l in row.get("Premise", "").splitlines() if l.strip()]
+    dba = lines[0] if lines else ""
+    city = zipc = ""
+    addr_lines = []
+    for l in lines[1:]:
+        m = re.match(r"^(.+?)\s*,\s*([A-Z]{2})\s+(\d{5})(?:-\d{4})?$", l)
+        if m: city, zipc = title(m.group(1)), m.group(3)
+        elif l != "USA": addr_lines.append(clean(l))
+    eff = _az_date(row.get("EffectiveDate"))
+    county = _az_county(row)
+    return rec(row.get("LicenseNumber", ""), row.get("Licensee", ""),
+               "" if dba == "Event Location" else (title(dba) if dba.isupper() else dba),
+               title(", ".join(addr_lines)), city, county, county or city,
+               row.get("LicenseType", ""), status,
+               eff.isoformat() if eff else "", "", zipc)
+
+def fetch_az(today, issued_days=90, inp_days=120):
+    """AZ publishes no pending-application feed. Honest mixed feed:
+    INP Interim Permit Active = pending subset (operating while transfer /
+    same-series original pending, <=105 days) + venue licenses newly issued
+    in the last 90 days (Original Issue Date within [Effective, Effective+14d]).
+    Renewals/transfers/amendments/add-ons excluded. No phone published;
+    county derived from license number."""
+    today_d = date.fromisoformat(today)
+    s = _AzSession()
+    try:
+        rows = s.search((today_d - timedelta(days=issued_days)).isoformat(), today)
+        time.sleep(2)
+        inp = s.search((today_d - timedelta(days=inp_days)).isoformat(), today, "INP")
+    finally:
+        try: os.remove(s.jar)
+        except OSError: pass
+    counts = {}
+    for r in rows:
+        counts[_az_classify(r)] = counts.get(_az_classify(r), 0) + 1
+    out, seen = [], set()
+    for r in rows:
+        if _az_classify(r) == "new_venue_issued":
+            k = (r.get("LicenseNumber"), r.get("EffectiveDate"))
+            if k not in seen:
+                seen.add(k); out.append(_az_rec(r, "Issued (new)"))
+    inp_active = 0
+    for r in inp:
+        if _az_classify(r) == "pending_interim":
+            inp_active += 1
+            k = (r.get("LicenseNumber"), r.get("EffectiveDate"))
+            if k not in seen:
+                seen.add(k); out.append(_az_rec(r, "Pending (Interim Permit)"))
+    out.sort(key=lambda x: (x["date"], x["id"]), reverse=True)
+    return out, {"rawRows90d": len(rows), "classification": counts,
+                 "inpRows120d": len(inp), "inpActive": inp_active,
+                 "issuedWindowDays": issued_days, "inpWindowDays": inp_days,
+                 "cadence": "DLLC guest search live database; no pending feed published"}
+
+
 FETCHERS = {"TX": fetch_tx, "NY": fetch_ny, "CA": fetch_ca, "VA": fetch_va, "PA": fetch_pa,
             "CT": fetch_ct, "IN": fetch_in, "WA": fetch_wa, "CO": fetch_co, "MO": fetch_mo,
-            "FL": fetch_fl, "OH": fetch_oh}
+            "FL": fetch_fl, "OH": fetch_oh, "NC": fetch_nc, "AZ": fetch_az}
 
 
 def main():

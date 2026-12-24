@@ -319,10 +319,10 @@ export function isEnrichmentItem(item: any): boolean {
 export function detectEnrichment(items: any[] | undefined | null): boolean {
   return Array.isArray(items) && items.some(isEnrichmentItem);
 }
-export const LIVE_STATE_CODES = ["CA", "NY", "VA", "TX", "PA", "CT", "IN", "WA", "CO", "MO", "FL", "OH"];
+export const LIVE_STATE_CODES = ["CA", "NY", "VA", "TX", "PA", "CT", "IN", "WA", "CO", "MO", "FL", "OH", "NC", "AZ"];
 const STATE_NAMES: Record<string, string> = {
   CA: "California", NY: "New York", VA: "Virginia", TX: "Texas", PA: "Pennsylvania",
-  CT: "Connecticut", IN: "Indiana", WA: "Washington", CO: "Colorado", MO: "Missouri", FL: "Florida", OH: "Ohio",
+  CT: "Connecticut", IN: "Indiana", WA: "Washington", CO: "Colorado", MO: "Missouri", FL: "Florida", OH: "Ohio", NC: "North Carolina", AZ: "Arizona",
 };
 
 /** Map a checkout value such as "CA", "ca", "California" or "state_NY" to a live state code. */
@@ -342,7 +342,7 @@ export function normalizeStateCode(input: unknown): string | null {
 /** Confirmation email for non-Texas Single State and National buyers; the first CSV follows from the daily delivery. */
 export async function sendWelcomeConfirmation(env: Env, to: string, plan: string, stateCode: string) {
   const label = plan === "national" || stateCode === "ALL"
-    ? "all 12 live states (CA, NY, VA, TX, PA, CT, IN, WA, CO, MO, FL, OH)"
+    ? "all 14 live states (CA, NY, VA, TX, PA, CT, IN, WA, CO, MO, FL, OH, NC, AZ)"
     : `${STATE_NAMES[stateCode] || stateCode} (${stateCode})`;
   const planName = plan === "national" ? "National" : "Single State";
   const html = `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5">
