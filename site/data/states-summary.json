@@ -1,6 +1,6 @@
 {
   "brand": "Liquor Permit Leads",
-  "generatedAt": "2026-12-24T03:18:41.094Z",
+  "generatedAt": "2026-12-24T03:35:12.530Z",
   "national": {
     "statesCovered": 12,
     "pendingStates": 9,
@@ -83,7 +83,7 @@
       "feedKind": "pending",
       "count": 775,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-24T03:18:42.336954+00:00",
+      "fetchedAt": "2026-12-24T03:35:13.594269+00:00",
       "sourceMeta": {
         "rawRows": 775
       },
@@ -765,7 +765,7 @@
       "newLast7": 136,
       "newLast30": 569,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:18:42.336954+00:00"
+      "lastGoodAt": "2026-12-24T03:35:13.594269+00:00"
     },
     "CA": {
       "code": "CA",
@@ -774,7 +774,7 @@
       "feedKind": "pending",
       "count": 5599,
       "freshestDate": "",
-      "fetchedAt": "2026-12-24T03:18:52.359725+00:00",
+      "fetchedAt": "2026-12-24T03:35:22.614944+00:00",
       "sourceMeta": {
         "rawRows": 129423,
         "pendingTypeRows": 7109,
@@ -1293,7 +1293,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:18:52.359725+00:00"
+      "lastGoodAt": "2026-12-24T03:35:22.614944+00:00"
     },
     "NY": {
       "code": "NY",
@@ -1302,7 +1302,7 @@
       "feedKind": "pending",
       "count": 2961,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-24T03:18:43.527281+00:00",
+      "fetchedAt": "2026-12-24T03:35:14.932835+00:00",
       "sourceMeta": {
         "rawRows": 2961
       },
@@ -1827,7 +1827,7 @@
       "newLast7": 22,
       "newLast30": 266,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:18:43.527281+00:00"
+      "lastGoodAt": "2026-12-24T03:35:14.932835+00:00"
     },
     "VA": {
       "code": "VA",
@@ -1836,7 +1836,7 @@
       "feedKind": "pending",
       "count": 1701,
       "freshestDate": "",
-      "fetchedAt": "2026-12-24T03:19:05.822194+00:00",
+      "fetchedAt": "2026-12-24T03:35:35.503657+00:00",
       "sourceMeta": {
         "rawRows": 68445,
         "applicationRows": 1705,
@@ -2277,7 +2277,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:19:05.822194+00:00"
+      "lastGoodAt": "2026-12-24T03:35:35.503657+00:00"
     },
     "PA": {
       "code": "PA",
@@ -2286,7 +2286,7 @@
       "feedKind": "pending",
       "count": 755,
       "freshestDate": "",
-      "fetchedAt": "2026-12-24T03:19:17.481744+00:00",
+      "fetchedAt": "2026-12-24T03:35:49.684414+00:00",
       "sourceMeta": {
         "rawRows": 61518
       },
@@ -2637,7 +2637,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:19:17.481744+00:00"
+      "lastGoodAt": "2026-12-24T03:35:49.684414+00:00"
     },
     "CT": {
       "code": "CT",
@@ -2646,7 +2646,7 @@
       "feedKind": "pending",
       "count": 362,
       "freshestDate": "",
-      "fetchedAt": "2026-12-24T03:19:18.304810+00:00",
+      "fetchedAt": "2026-12-24T03:35:51.604618+00:00",
       "sourceMeta": {
         "rawRows": 362
       },
@@ -2987,7 +2987,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:19:18.304810+00:00"
+      "lastGoodAt": "2026-12-24T03:35:51.604618+00:00"
     },
     "IN": {
       "code": "IN",
@@ -2996,7 +2996,7 @@
       "feedKind": "pending",
       "count": 227,
       "freshestDate": "2026-12-18",
-      "fetchedAt": "2026-12-24T03:19:30.174228+00:00",
+      "fetchedAt": "2026-12-24T03:36:05.441693+00:00",
       "sourceMeta": {
         "rawRows": 17082
       },
@@ -3344,7 +3344,7 @@
       "newLast7": 2,
       "newLast30": 49,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:19:30.174228+00:00"
+      "lastGoodAt": "2026-12-24T03:36:05.441693+00:00"
     },
     "WA": {
       "code": "WA",
@@ -3353,7 +3353,7 @@
       "feedKind": "pending",
       "count": 145,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-24T03:19:31.265939+00:00",
+      "fetchedAt": "2026-12-24T03:36:06.574620+00:00",
       "sourceMeta": {
         "sectionRecords": 2082,
         "cannabisExcluded": 20,
@@ -3710,7 +3710,7 @@
       "newLast7": 28,
       "newLast30": 145,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:19:31.265939+00:00"
+      "lastGoodAt": "2026-12-24T03:36:06.574620+00:00"
     },
     "CO": {
       "code": "CO",
@@ -3719,7 +3719,7 @@
       "feedKind": "newly-issued",
       "count": 430,
       "freshestDate": "2026-11-30",
-      "fetchedAt": "2026-12-24T03:19:32.114076+00:00",
+      "fetchedAt": "2026-12-24T03:36:07.700752+00:00",
       "sourceMeta": {
         "rawRows": 527,
         "tobaccoOrEventExcluded": 97
@@ -4070,7 +4070,7 @@
       "newLast7": 0,
       "newLast30": 23,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:19:32.114076+00:00"
+      "lastGoodAt": "2026-12-24T03:36:07.700752+00:00"
     },
     "MO": {
       "code": "MO",
@@ -4079,7 +4079,7 @@
       "feedKind": "newly-issued",
       "count": 225,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-24T03:19:33.468018+00:00",
+      "fetchedAt": "2026-12-24T03:36:08.360566+00:00",
       "sourceMeta": {
         "rawRows": 312,
         "closedOrInactiveExcluded": 87
@@ -4429,7 +4429,7 @@
       "newLast7": 76,
       "newLast30": 225,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:19:33.468018+00:00"
+      "lastGoodAt": "2026-12-24T03:36:08.360566+00:00"
     },
     "FL": {
       "code": "FL",
@@ -4438,7 +4438,7 @@
       "feedKind": "newly-issued",
       "count": 1148,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-24T03:19:34.543309+00:00",
+      "fetchedAt": "2026-12-24T03:36:09.178306+00:00",
       "sourceMeta": {
         "rawRows": 52572,
         "windowDays": 90,
@@ -5035,7 +5035,7 @@
       "newLast7": 72,
       "newLast30": 281,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:19:34.543309+00:00"
+      "lastGoodAt": "2026-12-24T03:36:09.178306+00:00"
     },
     "OH": {
       "code": "OH",
@@ -5044,7 +5044,7 @@
       "feedKind": "pending",
       "count": 1604,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-24T03:20:44.863297+00:00",
+      "fetchedAt": "2026-12-24T03:37:13.115925+00:00",
       "sourceMeta": {
         "modelName": "DOLC Public Data Model",
         "lastRefreshTime": "2026-12-23T13:07:29.87",
@@ -5756,7 +5756,7 @@
       "newLast7": 42,
       "newLast30": 178,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T03:20:44.863297+00:00"
+      "lastGoodAt": "2026-12-24T03:37:13.115925+00:00"
     }
   }
 }
