@@ -78,6 +78,13 @@
         {duration:220,easing:'ease-out'});
     }
     function savePct(a,m){return Math.round((1-a/m)*100);}
+    function libraryLine(src,annual){
+      var records=Number(src.getAttribute('data-library-records')||0);
+      var name=src.getAttribute('data-state-name')||(src.textContent||'').trim();
+      if(annual) return records>0?'Full library included \u2014 '+fmt(records)+' extra '+name+' records on day one':'Full library included on day one';
+      return records>0?'Full library ('+fmt(records)+' records) $'+src.getAttribute('data-library')+' one-time'
+                      :'Full library $'+src.getAttribute('data-library')+' one-time';
+    }
     function setBadge(card,text,show){
       var badge=card.querySelector('.save-badge');
       if(!badge) return;
@@ -102,7 +109,8 @@
       var nPrice=Number(natCard.getAttribute(annual?'data-annual':'data-monthly'));
       setCard(natCard,'$'+nPrice,
         annual?'billed annually ($'+fmt(nPrice*12)+'/yr)':'billed monthly',
-        annual?'Full library included':'Full library $'+natCard.getAttribute('data-library')+' one-time',
+        annual?'Full library included \u2014 '+fmt(natCard.getAttribute('data-library-records'))+' extra records on day one'
+              :'Full library ('+fmt(natCard.getAttribute('data-library-records'))+' records) $'+natCard.getAttribute('data-library')+' one-time',
         'Contact Enrichment: +$'+fmt(natCard.getAttribute(annual?'data-enrich-annual':'data-enrich-monthly'))+(annual?'/yr':'/mo')+' at checkout',
         'Subscribe',natCard.getAttribute(annual?'data-link-annual':'data-link-monthly'),false);
       setBadge(natCard,'Save '+savePct(Number(natCard.getAttribute('data-annual')),Number(natCard.getAttribute('data-monthly')))+'%',annual);
@@ -114,14 +122,14 @@
       if(!src){
         setCard(stateCard,'from $'+stateCard.getAttribute(annual?'data-min-annual':'data-min-monthly'),
           annual?'billed annually':'billed monthly',
-          annual?'Full library included':'Full library available one-time',
+          annual?'Full library included on day one':'Full library available one-time',
           addon,'Select a state','/states/',true);
         setBadge(stateCard,'Save up to '+stateCard.getAttribute('data-save-max')+'%',annual);
       }else{
         var price=Number(src.getAttribute(annual?'data-annual':'data-monthly'));
         setCard(stateCard,'$'+price,
           annual?'billed annually ($'+fmt(price*12)+'/yr)':'billed monthly',
-          annual?'Full library included':'Full library $'+src.getAttribute('data-library')+' one-time',
+          libraryLine(src,annual),
           addon,'Subscribe',src.getAttribute(annual?'data-link-annual':'data-link-monthly'),false);
         setBadge(stateCard,'Save '+savePct(Number(src.getAttribute('data-annual')),Number(src.getAttribute('data-monthly')))+'%',annual);
       }

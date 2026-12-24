@@ -27,7 +27,7 @@
     var billing = d.billingInterval === "annual" ? "Annual (paid upfront)" : "Monthly";
     var library = d.libraryAccess
       ? "Full library included — your daily file covers the entire active queue plus new adds."
-      : "New adds + trailing 30 days. The full historical library is included with annual billing, or as a one-time add-on at checkout.";
+      : "New adds + trailing 30 days. The full library queue is included with annual billing, or as a one-time add-on at checkout.";
     var html = "<h2>Your subscription</h2>" +
       "<p><strong>" + esc(plan) + "</strong> · " + esc(billing) + " · " + esc(d.email) + " · status: " + esc(d.status) + "</p>" +
       "<p>Library access: <strong>" + (d.libraryAccess ? "full library" : "trailing 30 days") + "</strong> — " + esc(library) + "</p>" +
