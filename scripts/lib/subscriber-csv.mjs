@@ -59,10 +59,10 @@ const cell = (v) => {
 export const ENRICHMENT_COLUMNS = [
   ["bestContact", "Best Contact"],
   ["contactRole", "Contact Role"],
+  ["contactPhone", "Contact Phone"],
+  ["contactEmail", "Contact Email"],
   ["contactConfidence", "Contact Confidence"],
   ["contactEvidence", "Contact Evidence"],
-  ["suggestedChannel", "Suggested Channel"],
-  ["opener", "Opener"],
 ];
 export const recordHash = (state, id) =>
   createHash("sha256").update(state + ":" + id).digest("hex").slice(0, 24);
@@ -77,13 +77,20 @@ function enrichmentFields(cache, r) {
   const hit = cache[recordHash(r.state, r.id || (r.name + "|" + r.address))];
   if (!hit) return {};
   const c = Array.isArray(hit.contacts) ? hit.contacts[0] || {} : hit;
+  const email = c.email || c.contactEmail || hit.contactEmail || hit.email || "";
+  let evidence = c.evidence || (Array.isArray(hit.sources) ? hit.sources.join(" ") : hit.contactEvidence || "");
+  const verified = c.email_verified ?? c.emailVerified ?? hit.email_verified ?? hit.emailVerified;
+  if (email && verified === true && !/email verified/i.test(evidence))
+    evidence = [evidence, "Email verified deliverable."].filter(Boolean).join(" ");
+  else if (email && verified === false && !/email (not )?verified/i.test(evidence))
+    evidence = [evidence, "Email not verified."].filter(Boolean).join(" ");
   return {
     bestContact: c.name || hit.bestContact || "",
     contactRole: c.role || hit.contactRole || "",
+    contactPhone: c.phone || c.contactPhone || hit.contactPhone || hit.phone || "",
+    contactEmail: email,
     contactConfidence: c.confidence || hit.confidence || "",
-    contactEvidence: c.evidence || (Array.isArray(hit.sources) ? hit.sources.join(" ") : hit.contactEvidence || ""),
-    suggestedChannel: c.channel || hit.suggestedChannel || "",
-    opener: c.opener || hit.opener || "",
+    contactEvidence: evidence,
   };
 }
 

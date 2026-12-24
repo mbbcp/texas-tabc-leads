@@ -4,7 +4,9 @@
 // private/enrichment-queue.json: records first seen in the last N days that
 // are not yet in private/enrichment-cache.json, prioritized by venue category.
 // A scheduled Muse bot consumes the queue and writes results back to the
-// cache (see docs/enrichment.md).
+// cache (see docs/enrichment.md). Each contact needs: name, role, phone
+// and/or email, confidence, evidence, and email_verified (bulk-verifier
+// result for the email, true/false) — no opener/channel fields.
 //
 // Usage: node scripts/enrichment-queue.mjs [--days 2] [--cap 200]
 //        ENRICHMENT_QUEUE_DAYS / ENRICHMENT_QUEUE_CAP env equivalents.
@@ -66,5 +68,6 @@ queue.sort((a, b) => rank(a.venueCategory) - rank(b.venueCategory)
 const capped = queue.slice(0, CAP);
 await mkdir(path.join(root, "private"), { recursive: true });
 const out = path.join(root, "private", "enrichment-queue.json");
-await writeFile(out, JSON.stringify({ generatedAt: new Date().toISOString(), days: DAYS, cap: CAP, total: queue.length, queue: capped }, null, 2) + "\n");
+await writeFile(out, JSON.stringify({ generatedAt: new Date().toISOString(), days: DAYS, cap: CAP, total: queue.length,
+  contactFields: ["name", "role", "phone", "email", "confidence", "evidence", "email_verified"], queue: capped }, null, 2) + "\n");
 console.log(`Enrichment queue: ${capped.length} of ${queue.length} new uncached records (last ${DAYS}d, cap ${CAP}) -> private/enrichment-queue.json`);

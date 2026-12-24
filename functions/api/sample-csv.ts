@@ -1,6 +1,7 @@
 // GET /api/sample-csv?state=TX|CA|...|ALL[&enriched=1]
-// enriched=1 adds the Contact Enrichment columns; top rows are clearly labeled
-// fictional EXAMPLE rows showing the format, real masked rows leave them blank.
+// enriched=1 adds the Contact Enrichment columns populated on EVERY row with
+// illustrative example contacts (fictional names, 555 numbers, example.com
+// emails) showing the format; real enriched files carry researched contacts.
 // Free, REDACTED sample CSV download built only from the public redacted summary
 // (dist/data/states-summary.json): masked business names, no street addresses, ZIPs,
 // phones, or record IDs. Includes the same three one-click lookup columns as the
@@ -36,32 +37,39 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const summary: any = await res.json();
 
   const enriched = ["1", "true", "yes"].includes((url.searchParams.get("enriched") || "").toLowerCase());
-  const ENRICHMENT_HEADER = ["Best Contact", "Contact Role", "Contact Confidence", "Contact Evidence", "Suggested Channel", "Opener"];
+  const ENRICHMENT_HEADER = ["Best Contact", "Contact Role", "Contact Phone", "Contact Email", "Contact Confidence", "Contact Evidence"];
   const header = ["State", "Date", "Business (masked)", "Permit Type", "City", "County / Area", "Status", "Street Address",
     "google_search_url", "google_maps_url", "entity_lookup_url", ...(enriched ? ENRICHMENT_HEADER : [])];
   const lines = [header.map(cell).join(",")];
-  if (enriched) {
-    // Illustrative format examples only: fictional venue and people, not real leads.
-    const exState = state === "ALL" ? "Example (EX)" : STATE_NAMES[state] + " (" + state + ")";
-    const examples = [
-      ["", "EXAMPLE — fictional venue (illustrative)", "Mixed Beverage / Restaurant", "Example City", "Example County", "Pending application", "Subscribers only", "", "", "",
-        "Example: Jane Doe (fictional)", "Example: Owner / managing member", "High",
-        "Example: Named as managing member in the state entity registry and on the license legal notice",
-        "Example: Walk-in to the premises, then email",
-        "Example: Saw your permit filing — most new venues lock in vendors before opening; can I quote you this week?"],
-      ["", "EXAMPLE — fictional venue (illustrative)", "Hotel / Mixed Beverage", "Example City", "Example County", "Pending application", "Subscribers only", "", "", "",
-        "Example: John Smith (fictional)", "Example: Director of food & beverage", "Medium",
-        "Example: Listed as F&B director in a local opening announcement; entity officer is a parent company",
-        "Example: LinkedIn, then phone",
-        "Example: Congrats on the new property — we help hotels set up beverage service before opening day."],
-      ["", "EXAMPLE — fictional venue (illustrative)", "Retail / Package Store", "Example City", "Example County", "Newly issued license", "Subscribers only", "", "", "",
-        "Example: Alex Rivera (fictional)", "Example: Owner-operator", "High",
-        "Example: Sole officer in the entity registry; quoted as owner in a neighborhood news post",
-        "Example: Email, then walk-in",
-        "Example: Noticed your license just issued — happy to send pricing before you place first orders."],
-    ];
-    for (const ex of examples) lines.push([exState, ...ex].map(cell).join(","));
-  }
+  // Illustrative example contacts for the enriched sample: fictional people in
+  // realistic format, varied by row (some phone-only, some email-only, as in
+  // real files). Deterministic so the sample is stable between downloads.
+  const EX_NAMES = ["Jane Doe", "John Smith", "Alex Rivera", "Maria Garcia", "David Kim", "Sarah Johnson", "Michael Brown", "Emily Davis", "James Wilson", "Lisa Anderson", "Robert Taylor", "Anna Martinez", "Chris Thompson", "Karen White", "Daniel Harris", "Laura Clark", "Kevin Lewis", "Megan Walker", "Brian Hall", "Rachel Young"];
+  const EX_ROLES = ["Owner / managing member", "Owner-operator", "Director of food & beverage", "General manager", "Managing member", "President", "Operations director", "Owner", "Vice president of operations", "Franchise owner"];
+  const EX_EVIDENCE = [
+    "Example: Named as managing member in the state entity registry and on the license legal notice. Email verified deliverable.",
+    "Example: Listed as owner in a local opening announcement; entity officer matches.",
+    "Example: Named in the community-board / licensing questionnaire as the principal. Email verified deliverable.",
+    "Example: Sole officer in the entity registry; quoted as owner in a neighborhood news post.",
+    "Example: Identified as F&B director in a press release for the new venue. Email verified deliverable.",
+    "Example: Officer in the entity registry and contact on the related health permit.",
+    "Example: Named as applicant contact on the filing; role confirmed on the business website.",
+    "Example: Listed as general manager in a hiring post for the venue. Email verified deliverable.",
+  ];
+  let exIdx = 0;
+  const exampleContact = (): string[] => {
+    const i = exIdx++;
+    const name = EX_NAMES[i % EX_NAMES.length];
+    const role = EX_ROLES[(i * 3 + 1) % EX_ROLES.length];
+    const phone = "(555) 555-01" + String(i % 100).padStart(2, "0");
+    const email = name.toLowerCase().replace(" ", ".") + "@venue.example.com";
+    const confidence = i % 4 === 3 ? "Medium" : "High";
+    const mode = i % 5;
+    // Vary coverage like real files: mostly both, some phone-only / email-only.
+    let evidence = EX_EVIDENCE[i % EX_EVIDENCE.length];
+    if (mode === 2) evidence = evidence.replace(" Email verified deliverable.", "");
+    return [name, role, mode === 3 ? "" : phone, mode === 2 ? "" : email, confidence, evidence];
+  };
   const codes = state === "ALL" ? STATE_ORDER : [state];
   for (const code of codes) {
     const d = summary?.states?.[code];
@@ -78,7 +86,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       lines.push([
         STATE_NAMES[code] + " (" + code + ")", r.date || "", r.name || "", r.permitType || "", r.city || "", r.area || "", r.status || "",
         "Subscribers only", look.google_search_url, look.google_maps_url, look.entity_lookup_url,
-        ...(enriched ? ["", "", "", "", "", ""] : []),
+        ...(enriched ? exampleContact() : []),
       ].map(cell).join(","));
     }
   }

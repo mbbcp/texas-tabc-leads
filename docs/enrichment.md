@@ -5,9 +5,17 @@ Two plans, one optional add-on (Stripe `optional_items` checkbox at checkout):
 - Single State $99/mo, **+ Contact Enrichment $50/mo = $149/mo**
 - National $199/mo, **+ Contact Enrichment $100/mo = $299/mo**
 
-Enriched subscribers get six extra CSV columns on every new lead: Best Contact,
-Contact Role, Contact Confidence, Contact Evidence, Suggested Channel, Opener.
+Enriched subscribers get six extra CSV columns on every new lead: Best Contact
+(name), Contact Role, Contact Phone, Contact Email, Contact Confidence,
+Contact Evidence. That is the whole deliverable — a name, a number, and/or an
+email, with how sure we are and why. No opener or suggested-channel columns.
 Non-enriched files are unchanged.
+
+The enriched free sample (`/api/sample-csv?state=TX&enriched=1`) populates those
+columns on every row with illustrative example contacts (fictional names,
+(555) numbers, `@venue.example.com` emails; some rows phone-only or email-only,
+as in real files) so prospects see a consistent file. Sample contacts are
+format examples only; real enriched files carry researched contacts.
 
 ## How a subscriber becomes enriched
 
@@ -24,6 +32,27 @@ Non-enriched files are unchanged.
 
 Apply `supabase/migrations/20261223_enrichment.sql` before selling the add-on
 (webhook/delivery degrade gracefully until then: flag is dropped, standard CSV).
+
+## Operating model: on-demand, no pre-spend
+
+Enrichment is filled **on-demand when the first enriched order lands** — not
+pre-built or pre-paid before there is a paying enriched subscriber. The
+workflow runs in minutes at that point:
+
+1. Research the best-known decision-maker per new lead (public sources below):
+   name, role, phone and/or email, confidence, evidence.
+2. Run the collected emails through a **bulk email verifier** integration
+   (paid per check, only once an order justifies it — no out-of-pocket spend
+   before the first enriched order) and record the result per contact as
+   `email_verified` (true/false) in the cache.
+3. Verified status surfaces to the subscriber in the CSV: "Email verified
+   deliverable." (or "Email not verified.") is appended to Contact Evidence,
+   and confidence reflects it.
+4. Cache results as below, so later enriched subscribers in the same coverage
+   reuse them; subsequent days only enrich genuinely new leads.
+
+No verifier purchase or integration is built yet — this is the documented
+workflow to execute when the first enriched order arrives.
 
 ## Daily bot workflow
 
@@ -45,14 +74,18 @@ Apply `supabase/migrations/20261223_enrichment.sql` before selling the add-on
      "<record_hash>": {
        "state": "TX", "entity_name": "Example LLC", "confidence": "high",
        "sources": ["https://…"], "enriched_at": "2026-12-24T00:00:00Z", "model": "…",
-       "contacts": [{ "name": "Jane Doe", "role": "Owner", "confidence": "high",
-                      "evidence": "https://…", "channel": "walk-in",
-                      "opener": "Saw your TABC filing for …" }]
+       "contacts": [{ "name": "Jane Doe", "role": "Owner",
+                      "phone": "(555) 555-0100", "email": "jane.doe@venue.example.com",
+                      "email_verified": true, "confidence": "high",
+                      "evidence": "Named as managing member in entity registry https://…" }]
      }
    }
    ```
 
    A miss is `"contacts": []` with `confidence: "none"` so it is not re-queued.
+   Contact fields: `name`, `role`, `phone`, `email`, `email_verified`
+   (bulk-verifier result; omit until verification has run), `confidence`,
+   `evidence`. Phone and/or email — whichever is found; blank if neither.
 4. Next delivery run picks the cache up automatically. Cache is shared across
    subscribers — enrich once, serve every enriched buyer in that state.
 5. Optionally mirror cache rows into the Supabase `enrichment_cache` table

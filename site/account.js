@@ -28,10 +28,10 @@
       "<p><strong>" + esc(plan) + "</strong> · " + esc(d.email) + " · status: " + esc(d.status) + "</p>" +
       "<p>Contact Enrichment: <strong>" + (d.enriched ? "on (+$" + d.enrichAmount + "/mo)" : "off") + "</strong></p>";
     if (d.enriched) {
-      html += "<p>Your daily CSV includes best-known decision-maker name &amp; role, confidence, evidence, suggested channel, and opener columns.</p>" +
+      html += "<p>Your daily CSV includes best-known decision-maker name, role, phone and/or email, confidence, and evidence columns.</p>" +
         '<button class="btn btn-outline" id="enrich-toggle" type="button">Remove Contact Enrichment</button>';
     } else {
-      html += "<p>Add Contact Enrichment for <strong>+$" + d.enrichAmount + "/mo</strong> (prorated today) and your next daily CSV gains best-known decision-maker name &amp; role, confidence, evidence, suggested channel, and opener columns on every new lead.</p>" +
+      html += "<p>Add Contact Enrichment for <strong>+$" + d.enrichAmount + "/mo</strong> (prorated today) and your next daily CSV gains best-known decision-maker name, role, phone and/or email, confidence, and evidence columns on every new lead.</p>" +
         '<button class="btn btn-primary" id="enrich-toggle" type="button">Add Contact Enrichment – +$' + d.enrichAmount + "/mo</button>";
     }
     html += '<p class="form-status" id="panel-status" role="status" aria-live="polite">' + esc(message || "") + "</p>";
