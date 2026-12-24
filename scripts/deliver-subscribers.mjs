@@ -4,7 +4,7 @@
 // and logs each delivery to Supabase. Skips cleanly if secrets are not configured.
 //
 // Two-plan model:
-//   plan 'national' (or state_code 'ALL')  -> one CSV with all 10 live states
+//   plan 'national' (or state_code 'ALL')  -> one CSV with all 12 live states
 //   plan 'state'                          -> CSV for the subscriber's state_code
 // Legacy rows: 'statewide' -> Texas statewide; 'metro' -> Texas metro (legacy filter).
 //
@@ -80,7 +80,7 @@ for (const s of subs) {
   const cov = coverageFor(s);
   const label = cov.kind === "legacy-metro"
     ? (LEGACY_METRO_LABELS[cov.coverage] || cov.coverage) + ", Texas"
-    : cov.coverage === "ALL" ? "all 10 live states (National)" : coverageLabel(cov.coverage);
+    : cov.coverage === "ALL" ? "all 12 live states (National)" : coverageLabel(cov.coverage);
   const fileTag = cov.kind === "legacy-metro" ? "tx-" + cov.coverage : cov.coverage === "ALL" ? "national" : cov.coverage.toLowerCase();
   let csv, count;
   try {
@@ -95,7 +95,7 @@ for (const s of subs) {
   if (DRY) { console.log(`[dry-run] ${s.email} plan=${s.plan} state_code=${s.state_code ?? "-"} -> ${fileTag} (${count} rows)`); continue; }
   let log = { subscriber_id: s.id, email: s.email, kind: welcome ? "welcome" : "daily", metro: fileTag, row_count: count };
   const scope = cov.coverage === "ALL" && cov.kind === "multi"
-    ? "pending liquor license applications (and newly issued licenses for Colorado and Missouri) across all 10 live states"
+    ? "pending liquor license applications (and newly issued licenses for Colorado, Missouri, and Florida) across all 12 live states"
     : "liquor license records for " + esc(label);
   try {
     const r = await fetch("https://api.resend.com/emails", {

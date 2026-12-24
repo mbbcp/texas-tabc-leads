@@ -1,7 +1,7 @@
 // PRIVATE multi-state subscriber CSV builder (server-side delivery only).
 // Reads the full normalized records written by scripts/sync-states.mjs into
 // private/states/<ST>.json (git-ignored, never copied into dist/) and builds one
-// consistent CSV for a Single State subscriber or the National (all 10 states) file.
+// consistent CSV for a Single State subscriber or the National (all live states) file.
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -14,7 +14,7 @@ import { venueCategory, statusStage, eventType } from "./harmonize.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const priv = path.join(root, "private", "states");
 
-export const LIVE_STATES = ["CA", "NY", "VA", "TX", "PA", "CT", "IN", "WA", "CO", "MO"];
+export const LIVE_STATES = ["CA", "NY", "VA", "TX", "PA", "CT", "IN", "WA", "CO", "MO", "FL", "OH"];
 export const STATE_NAMES = Object.fromEntries(STATES.map((s) => [s.code, s.name]));
 const DECODERS = Object.fromEntries(STATES.map((s) => [s.code, new Map((s.decoder || []).map(([c, n]) => [String(c).toLowerCase(), n]))]));
 const FEED_KIND = Object.fromEntries(STATES.map((s) => [s.code, s.feedKind]));
@@ -25,7 +25,7 @@ export function isLiveState(code) {
 
 export function coverageLabel(code) {
   const c = String(code || "").toUpperCase();
-  if (c === "ALL") return "all 10 live states";
+  if (c === "ALL") return "all " + LIVE_STATES.length + " live states";
   return STATE_NAMES[c] ? STATE_NAMES[c] + " (" + c + ")" : c;
 }
 

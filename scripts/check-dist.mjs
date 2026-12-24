@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Verifies dist/: required pages/files exist (home, state directory, 10 state hubs,
+// Verifies dist/: required pages/files exist (home, state directory, 12 state hubs,
 // all metro pages, free-sample hub, legacy Texas routes), internal links resolve,
 // JSON-LD parses, titles/descriptions are unique, lead forms are present, and no
 // paid-only data or CSV is present.

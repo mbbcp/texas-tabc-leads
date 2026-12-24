@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Multi-state daily sync for Liquor Permit Leads.
 // 1. Runs scripts/fetch_states.py, which pulls live data for TX, NY, CA, VA, PA, CT,
-//    IN, WA (pending / new applications) and CO, MO (newly issued) into
+//    IN, WA, OH (pending / new applications) and CO, MO, FL (newly issued) into
 //    private/states/<ST>.json (git-ignored, full records).
 // 2. Builds the REDACTED public summary site/data/states-summary.json: aggregate
 //    counts, freshest dates, agency metadata, top areas, permit-type breakdowns and
@@ -224,7 +224,7 @@ await writeFile(seenFile, JSON.stringify(seen) + "\n");
 
 console.log("\nMulti-state sync summary:");
 for (const l of log) console.log("  " + l.state + ": " + l.status + " - " + l.count + (l.error ? " - " + l.error : ""));
-console.log("  Pending total (8 states): " + summary.national.pendingTotal + "; newly issued (CO, MO): " + summary.national.newlyIssuedTotal);
+console.log("  Pending total (" + summary.national.pendingStates + " states): " + summary.national.pendingTotal + "; newly issued (" + summary.national.newlyIssuedStates + " states): " + summary.national.newlyIssuedTotal);
 if (!have.length) { console.error("No state data available at all."); process.exit(1); }
 
 try {

@@ -1,16 +1,16 @@
 {
   "brand": "Liquor Permit Leads",
-  "generatedAt": "2026-12-23T20:51:41.649Z",
+  "generatedAt": "2026-12-23T22:54:12.767Z",
   "national": {
-    "statesCovered": 10,
-    "pendingStates": 8,
-    "newlyIssuedStates": 2,
-    "pendingTotal": 12541,
-    "newlyIssuedTotal": 655,
-    "allTotal": 13196,
-    "queueOpen": 12541,
-    "newLast7": 318,
-    "newLast30": 1333,
+    "statesCovered": 12,
+    "pendingStates": 9,
+    "newlyIssuedStates": 3,
+    "pendingTotal": 14146,
+    "newlyIssuedTotal": 1820,
+    "allTotal": 15966,
+    "queueOpen": 14146,
+    "newLast7": 452,
+    "newLast30": 1811,
     "trackingNote": "newLast7/newLast30 count records first seen in that window (filing date where published, else first daily snapshot containing the record). Backfilled undated records are excluded until observed turnover accumulates."
   },
   "refreshLog": [
@@ -63,6 +63,16 @@
       "state": "MO",
       "status": "fresh",
       "count": 225
+    },
+    {
+      "state": "FL",
+      "status": "fresh",
+      "count": 1165
+    },
+    {
+      "state": "OH",
+      "status": "fresh",
+      "count": 1605
     }
   ],
   "states": {
@@ -73,7 +83,7 @@
       "feedKind": "pending",
       "count": 775,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-23T20:51:42.843080+00:00",
+      "fetchedAt": "2026-12-23T22:24:04.622074+00:00",
       "sourceMeta": {
         "rawRows": 775
       },
@@ -755,7 +765,7 @@
       "newLast7": 165,
       "newLast30": 590,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:51:42.843080+00:00"
+      "lastGoodAt": "2026-12-23T22:24:04.622074+00:00"
     },
     "CA": {
       "code": "CA",
@@ -764,7 +774,7 @@
       "feedKind": "pending",
       "count": 5599,
       "freshestDate": "",
-      "fetchedAt": "2026-12-23T20:51:53.081708+00:00",
+      "fetchedAt": "2026-12-23T22:24:21.185556+00:00",
       "sourceMeta": {
         "rawRows": 129423,
         "pendingTypeRows": 7109,
@@ -1283,7 +1293,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:51:53.081708+00:00"
+      "lastGoodAt": "2026-12-23T22:24:21.185556+00:00"
     },
     "NY": {
       "code": "NY",
@@ -1292,7 +1302,7 @@
       "feedKind": "pending",
       "count": 2979,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-23T20:51:43.986178+00:00",
+      "fetchedAt": "2026-12-23T22:24:06.917448+00:00",
       "sourceMeta": {
         "rawRows": 2979
       },
@@ -1817,7 +1827,7 @@
       "newLast7": 22,
       "newLast30": 289,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:51:43.986178+00:00"
+      "lastGoodAt": "2026-12-23T22:24:06.917448+00:00"
     },
     "VA": {
       "code": "VA",
@@ -1826,7 +1836,7 @@
       "feedKind": "pending",
       "count": 1701,
       "freshestDate": "",
-      "fetchedAt": "2026-12-23T20:52:06.040539+00:00",
+      "fetchedAt": "2026-12-23T22:24:45.004594+00:00",
       "sourceMeta": {
         "rawRows": 68445,
         "applicationRows": 1705,
@@ -2267,7 +2277,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:52:06.040539+00:00"
+      "lastGoodAt": "2026-12-23T22:24:45.004594+00:00"
     },
     "PA": {
       "code": "PA",
@@ -2276,7 +2286,7 @@
       "feedKind": "pending",
       "count": 753,
       "freshestDate": "",
-      "fetchedAt": "2026-12-23T20:52:16.635406+00:00",
+      "fetchedAt": "2026-12-23T22:25:00.515927+00:00",
       "sourceMeta": {
         "rawRows": 61516
       },
@@ -2627,7 +2637,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:52:16.635406+00:00"
+      "lastGoodAt": "2026-12-23T22:25:00.515927+00:00"
     },
     "CT": {
       "code": "CT",
@@ -2636,7 +2646,7 @@
       "feedKind": "pending",
       "count": 362,
       "freshestDate": "",
-      "fetchedAt": "2026-12-23T20:52:17.326267+00:00",
+      "fetchedAt": "2026-12-23T22:25:03.991494+00:00",
       "sourceMeta": {
         "rawRows": 362
       },
@@ -2977,7 +2987,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:52:17.326267+00:00"
+      "lastGoodAt": "2026-12-23T22:25:03.991494+00:00"
     },
     "IN": {
       "code": "IN",
@@ -2986,7 +2996,7 @@
       "feedKind": "pending",
       "count": 227,
       "freshestDate": "2026-12-18",
-      "fetchedAt": "2026-12-23T20:52:30.560329+00:00",
+      "fetchedAt": "2026-12-23T22:25:17.469515+00:00",
       "sourceMeta": {
         "rawRows": 17082
       },
@@ -3334,7 +3344,7 @@
       "newLast7": 7,
       "newLast30": 53,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:52:30.560329+00:00"
+      "lastGoodAt": "2026-12-23T22:25:17.469515+00:00"
     },
     "WA": {
       "code": "WA",
@@ -3343,7 +3353,7 @@
       "feedKind": "pending",
       "count": 145,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-23T20:52:31.988473+00:00",
+      "fetchedAt": "2026-12-23T22:25:23.924133+00:00",
       "sourceMeta": {
         "sectionRecords": 2082,
         "cannabisExcluded": 20,
@@ -3700,7 +3710,7 @@
       "newLast7": 35,
       "newLast30": 145,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:52:31.988473+00:00"
+      "lastGoodAt": "2026-12-23T22:25:23.924133+00:00"
     },
     "CO": {
       "code": "CO",
@@ -3709,7 +3719,7 @@
       "feedKind": "newly-issued",
       "count": 430,
       "freshestDate": "2026-11-30",
-      "fetchedAt": "2026-12-23T20:52:33.387264+00:00",
+      "fetchedAt": "2026-12-23T22:25:25.672647+00:00",
       "sourceMeta": {
         "rawRows": 527,
         "tobaccoOrEventExcluded": 97
@@ -4060,7 +4070,7 @@
       "newLast7": 0,
       "newLast30": 31,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:52:33.387264+00:00"
+      "lastGoodAt": "2026-12-23T22:25:25.672647+00:00"
     },
     "MO": {
       "code": "MO",
@@ -4069,7 +4079,7 @@
       "feedKind": "newly-issued",
       "count": 225,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-23T20:52:34.764300+00:00",
+      "fetchedAt": "2026-12-23T22:25:27.539421+00:00",
       "sourceMeta": {
         "rawRows": 312,
         "closedOrInactiveExcluded": 87
@@ -4419,7 +4429,1339 @@
       "newLast7": 89,
       "newLast30": 225,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T20:52:34.764300+00:00"
+      "lastGoodAt": "2026-12-23T22:25:27.539421+00:00"
+    },
+    "FL": {
+      "code": "FL",
+      "slug": "florida",
+      "name": "Florida",
+      "feedKind": "newly-issued",
+      "count": 1165,
+      "freshestDate": "2026-12-22",
+      "fetchedAt": "2026-12-23T22:25:31.115194+00:00",
+      "sourceMeta": {
+        "rawRows": 52572,
+        "windowDays": 90,
+        "cutoff": "2026-09-24",
+        "excluded": {
+          "noOriginalDate": 3919,
+          "outsideWindow": 47303,
+          "notCurrentOrTemp": 41,
+          "notActiveSecondary": 144
+        },
+        "lastModified": "",
+        "cadence": "DBPR extract refreshed weekly"
+      },
+      "areaCount": 55,
+      "topAreas": [
+        {
+          "name": "Miami-Dade",
+          "count": 137
+        },
+        {
+          "name": "Broward",
+          "count": 98
+        },
+        {
+          "name": "Orange",
+          "count": 82
+        },
+        {
+          "name": "Pinellas",
+          "count": 68
+        },
+        {
+          "name": "Palm Beach",
+          "count": 63
+        },
+        {
+          "name": "Hillsborough",
+          "count": 58
+        },
+        {
+          "name": "Duval",
+          "count": 51
+        },
+        {
+          "name": "Lee",
+          "count": 45
+        },
+        {
+          "name": "Polk",
+          "count": 42
+        },
+        {
+          "name": "Sarasota",
+          "count": 40
+        },
+        {
+          "name": "Collier",
+          "count": 35
+        },
+        {
+          "name": "Brevard",
+          "count": 31
+        }
+      ],
+      "permitTypes": [
+        {
+          "type": "2COP",
+          "count": 412
+        },
+        {
+          "type": "2APS",
+          "count": 324
+        },
+        {
+          "type": "4COP SFS",
+          "count": 240
+        },
+        {
+          "type": "13CT",
+          "count": 45
+        },
+        {
+          "type": "4COP",
+          "count": 29
+        },
+        {
+          "type": "4COP S",
+          "count": 22
+        },
+        {
+          "type": "1APS",
+          "count": 19
+        },
+        {
+          "type": "3PS",
+          "count": 17
+        },
+        {
+          "type": "11C",
+          "count": 9
+        },
+        {
+          "type": "4COP SAL",
+          "count": 9
+        },
+        {
+          "type": "5COP SFS",
+          "count": 8
+        },
+        {
+          "type": "11CG",
+          "count": 5
+        },
+        {
+          "type": "1COP",
+          "count": 5
+        },
+        {
+          "type": "4COP SH",
+          "count": 4
+        },
+        {
+          "type": "4COP SPX",
+          "count": 4
+        }
+      ],
+      "statuses": {
+        "Recently issued": 1050,
+        "Recently issued (temporary)": 115
+      },
+      "venueCategories": {
+        "Restaurant": 729,
+        "Grocery": 343,
+        "Caterer / event venue": 45,
+        "Liquor / package store": 17,
+        "Hotel": 14,
+        "Private club": 14,
+        "Other / unclassified": 3
+      },
+      "statusStages": {
+        "issued": 1165
+      },
+      "eventTypes": {
+        "newly_issued": 1165
+      },
+      "queueOpen": 0,
+      "samples": [
+        {
+          "date": "2026-12-22",
+          "name": "Ki•••• Ho••• O•• Pi•••",
+          "permitType": "2COP",
+          "city": "St. Petersburg",
+          "area": "Pinellas",
+          "status": "Recently issued (temporary)"
+        },
+        {
+          "date": "2026-12-22",
+          "name": "Ch•••• Me•••• Gr•••",
+          "permitType": "2COP",
+          "city": "South Pasadena",
+          "area": "Pinellas",
+          "status": "Recently issued (temporary)"
+        },
+        {
+          "date": "2026-12-22",
+          "name": "Ve••• B•• & Gr•••",
+          "permitType": "4COP SFS",
+          "city": "Kissimmee",
+          "area": "Osceola",
+          "status": "Recently issued (temporary)"
+        },
+        {
+          "date": "2026-12-22",
+          "name": "Be•• Ch•••• Br•••• C••",
+          "permitType": "5COP SFS",
+          "city": "Key West",
+          "area": "Monroe",
+          "status": "Recently issued (temporary)"
+        },
+        {
+          "date": "2026-12-22",
+          "name": "Jo•••• Di•••• Ho•••• L••",
+          "permitType": "2COP",
+          "city": "Hobe Sound",
+          "area": "Martin",
+          "status": "Recently issued (temporary)"
+        }
+      ],
+      "metros": {
+        "miami": {
+          "slug": "miami",
+          "name": "Miami",
+          "label": "Miami-Dade & Broward Counties",
+          "count": 235,
+          "permitTypes": [
+            {
+              "type": "2COP",
+              "count": 89
+            },
+            {
+              "type": "2APS",
+              "count": 69
+            },
+            {
+              "type": "4COP SFS",
+              "count": 42
+            },
+            {
+              "type": "13CT",
+              "count": 12
+            },
+            {
+              "type": "4COP",
+              "count": 7
+            },
+            {
+              "type": "4COP S",
+              "count": 4
+            },
+            {
+              "type": "4COP SH",
+              "count": 4
+            },
+            {
+              "type": "1APS",
+              "count": 3
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-22",
+              "name": "Ca•• D•• Mi•• #•••",
+              "permitType": "2APS",
+              "city": "Hialeah",
+              "area": "Miami-Dade",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-22",
+              "name": "Fl••• Tr•••• It••••",
+              "permitType": "4COP SFS",
+              "city": "Fort Lauderdale",
+              "area": "Broward",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-21",
+              "name": "E•• To•• Lo•• Ex•••• Da••••",
+              "permitType": "2COP",
+              "city": "Miami",
+              "area": "Miami-Dade",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-21",
+              "name": "Do•••• N•• Yo•• Pi••• E•• Cu•••• It••••",
+              "permitType": "2COP",
+              "city": "Hallandale Beach",
+              "area": "Broward",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-18",
+              "name": "Pu•••• E•• Pa••• ••• L••",
+              "permitType": "2APS",
+              "city": "Miami",
+              "area": "Miami-Dade",
+              "status": "Recently issued (temporary)"
+            }
+          ],
+          "freshestDate": "2026-12-22"
+        },
+        "orlando": {
+          "slug": "orlando",
+          "name": "Orlando",
+          "label": "Orlando (Orange County)",
+          "count": 82,
+          "permitTypes": [
+            {
+              "type": "2COP",
+              "count": 30
+            },
+            {
+              "type": "2APS",
+              "count": 19
+            },
+            {
+              "type": "4COP SFS",
+              "count": 19
+            },
+            {
+              "type": "4COP SAL",
+              "count": 7
+            },
+            {
+              "type": "13CT",
+              "count": 2
+            },
+            {
+              "type": "3PS",
+              "count": 2
+            },
+            {
+              "type": "4COP S",
+              "count": 2
+            },
+            {
+              "type": "4COP",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-21",
+              "name": "Da•• Pi•••",
+              "permitType": "2COP",
+              "city": "Orlando",
+              "area": "Orange",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-18",
+              "name": "Te•• Ya•• A•• Sp•••",
+              "permitType": "2COP",
+              "city": "Orlando",
+              "area": "Orange",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "La•••• Ba•• Gr•••",
+              "permitType": "4COP SFS",
+              "city": "Maitland",
+              "area": "Orange",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "Ya•••• Su•••",
+              "permitType": "2COP",
+              "city": "Orlando",
+              "area": "Orange",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-16",
+              "name": "••• St••• #•••",
+              "permitType": "2APS",
+              "city": "Orlando",
+              "area": "Orange",
+              "status": "Recently issued"
+            }
+          ],
+          "freshestDate": "2026-12-21"
+        },
+        "tampa": {
+          "slug": "tampa",
+          "name": "Tampa",
+          "label": "Tampa Bay (Hillsborough & Pinellas Counties)",
+          "count": 126,
+          "permitTypes": [
+            {
+              "type": "2COP",
+              "count": 48
+            },
+            {
+              "type": "2APS",
+              "count": 35
+            },
+            {
+              "type": "4COP SFS",
+              "count": 22
+            },
+            {
+              "type": "4COP",
+              "count": 7
+            },
+            {
+              "type": "1APS",
+              "count": 4
+            },
+            {
+              "type": "13CT",
+              "count": 3
+            },
+            {
+              "type": "4COP S",
+              "count": 3
+            },
+            {
+              "type": "3PS",
+              "count": 2
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-22",
+              "name": "Ki•••• Ho••• O•• Pi•••",
+              "permitType": "2COP",
+              "city": "St. Petersburg",
+              "area": "Pinellas",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-22",
+              "name": "Ch•••• Me•••• Gr•••",
+              "permitType": "2COP",
+              "city": "South Pasadena",
+              "area": "Pinellas",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-18",
+              "name": "Fl•••• Bo•••• B••",
+              "permitType": "2COP",
+              "city": "St. Petersburg",
+              "area": "Pinellas",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-18",
+              "name": "Am•••• Fo•• Ma••",
+              "permitType": "2APS",
+              "city": "Tampa",
+              "area": "Hillsborough",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "Ca•••• Ty•••• ••• L••",
+              "permitType": "2COP",
+              "city": "St. Petersburg",
+              "area": "Pinellas",
+              "status": "Recently issued"
+            }
+          ],
+          "freshestDate": "2026-12-22"
+        },
+        "jacksonville": {
+          "slug": "jacksonville",
+          "name": "Jacksonville",
+          "label": "Jacksonville (Duval County)",
+          "count": 51,
+          "permitTypes": [
+            {
+              "type": "2COP",
+              "count": 26
+            },
+            {
+              "type": "2APS",
+              "count": 11
+            },
+            {
+              "type": "4COP SFS",
+              "count": 9
+            },
+            {
+              "type": "13CT",
+              "count": 3
+            },
+            {
+              "type": "11C",
+              "count": 1
+            },
+            {
+              "type": "1COP",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-22",
+              "name": "Cc•• Ca••••",
+              "permitType": "13CT",
+              "city": "Jacksonville",
+              "area": "Duval",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-21",
+              "name": "Ta••• Do•• Ma••• T••",
+              "permitType": "2COP",
+              "city": "Jacksonville",
+              "area": "Duval",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-10",
+              "name": "Mi•••• Su••• Bi••••",
+              "permitType": "2COP",
+              "city": "Jacksonville",
+              "area": "Duval",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-10",
+              "name": "Se•••• Ex•••• A•• Mo•• Re••••",
+              "permitType": "2COP",
+              "city": "Jacksonville",
+              "area": "Duval",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-08",
+              "name": "Vi•••• Br••• Ca••",
+              "permitType": "2COP",
+              "city": "Jacksonville",
+              "area": "Duval",
+              "status": "Recently issued"
+            }
+          ],
+          "freshestDate": "2026-12-22"
+        },
+        "palm-beach": {
+          "slug": "palm-beach",
+          "name": "Palm Beach",
+          "label": "Palm Beach County",
+          "count": 63,
+          "permitTypes": [
+            {
+              "type": "2COP",
+              "count": 19
+            },
+            {
+              "type": "2APS",
+              "count": 18
+            },
+            {
+              "type": "4COP SFS",
+              "count": 15
+            },
+            {
+              "type": "4COP",
+              "count": 4
+            },
+            {
+              "type": "13CT",
+              "count": 2
+            },
+            {
+              "type": "4COP S",
+              "count": 2
+            },
+            {
+              "type": "3PS",
+              "count": 1
+            },
+            {
+              "type": "4COP SAL",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-18",
+              "name": "We•••• Pa••••",
+              "permitType": "2COP",
+              "city": "West Palm Beach",
+              "area": "Palm Beach",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-18",
+              "name": "Da••• Bo••• Ir••• P••",
+              "permitType": "4COP SFS",
+              "city": "Delray Beach",
+              "area": "Palm Beach",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-09",
+              "name": "E•• Se••••",
+              "permitType": "4COP SFS",
+              "city": "Palm Beach Gardens",
+              "area": "Palm Beach",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-08",
+              "name": "Be••• Fi••",
+              "permitType": "2COP",
+              "city": "Boca Raton",
+              "area": "Palm Beach",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-07",
+              "name": "Cr••• ••• Sm••• Sh•• In••",
+              "permitType": "2APS",
+              "city": "West Palm Beach",
+              "area": "Palm Beach",
+              "status": "Recently issued"
+            }
+          ],
+          "freshestDate": "2026-12-18"
+        }
+      },
+      "newLast7": 84,
+      "newLast30": 294,
+      "refreshStatus": "fresh",
+      "lastGoodAt": "2026-12-23T22:25:31.115194+00:00"
+    },
+    "OH": {
+      "code": "OH",
+      "slug": "ohio",
+      "name": "Ohio",
+      "feedKind": "pending",
+      "count": 1605,
+      "freshestDate": "2026-12-22",
+      "fetchedAt": "2026-12-23T22:54:07.361103+00:00",
+      "sourceMeta": {
+        "modelName": "DOLC Public Data Model",
+        "lastRefreshTime": "2026-12-23T13:07:29.87",
+        "nextRefreshTime": "2026-12-24T08:00:00",
+        "resourceKeyDiscoveredLive": true,
+        "modelId": 1603692,
+        "resumedFromCheckpointRows": 2541,
+        "sinceDays": 540,
+        "pages": 8,
+        "rawPermitClassRows": 3853,
+        "truncated": false,
+        "excluded": {
+          "group:Solicitors": 32,
+          "group:Supplier": 105,
+          "group:Shipping": 38,
+          "group:Transportation/Warehouse": 5,
+          "group:Wholesale Distributor": 10,
+          "group:Miscellaneous": 1
+        },
+        "addonOnlyExcluded": 219
+      },
+      "areaCount": 86,
+      "topAreas": [
+        {
+          "name": "Franklin",
+          "count": 204
+        },
+        {
+          "name": "Cuyahoga",
+          "count": 194
+        },
+        {
+          "name": "Hamilton",
+          "count": 161
+        },
+        {
+          "name": "Summit",
+          "count": 99
+        },
+        {
+          "name": "Butler",
+          "count": 67
+        },
+        {
+          "name": "Montgomery",
+          "count": 67
+        },
+        {
+          "name": "Lucas",
+          "count": 60
+        },
+        {
+          "name": "Stark",
+          "count": 40
+        },
+        {
+          "name": "Lorain",
+          "count": 36
+        },
+        {
+          "name": "Lake",
+          "count": 33
+        },
+        {
+          "name": "Trumbull",
+          "count": 29
+        },
+        {
+          "name": "Delaware",
+          "count": 28
+        }
+      ],
+      "permitTypes": [
+        {
+          "type": "C-1 + C-2",
+          "count": 220
+        },
+        {
+          "type": "D-5 + D-6",
+          "count": 175
+        },
+        {
+          "type": "D-5",
+          "count": 149
+        },
+        {
+          "type": "C-1 + C-2 + D-6",
+          "count": 140
+        },
+        {
+          "type": "C-1",
+          "count": 104
+        },
+        {
+          "type": "D-1 + D-2 + D-3 + D-6",
+          "count": 71
+        },
+        {
+          "type": "D-1 + D-2 + D-3 + D-3A + D-6",
+          "count": 61
+        },
+        {
+          "type": "D-1 + D-2 + D-3",
+          "count": 57
+        },
+        {
+          "type": "D-1",
+          "count": 56
+        },
+        {
+          "type": "D-5J + D-6",
+          "count": 48
+        },
+        {
+          "type": "D-1 + D-2",
+          "count": 45
+        },
+        {
+          "type": "C-2",
+          "count": 33
+        },
+        {
+          "type": "D-2",
+          "count": 29
+        },
+        {
+          "type": "D-1 + D-2 + D-3 + D-3A",
+          "count": 25
+        },
+        {
+          "type": "D-3",
+          "count": 24
+        }
+      ],
+      "statuses": {
+        "Pending — new application (In Process / Under Review)": 509,
+        "Pending — transfer of owner (In Process / Under Review)": 423,
+        "Pending — new application (Waiting on Applicant)": 236,
+        "Pending — transfer of owner (Waiting on Applicant)": 195,
+        "Pending — transfer of owner and location (In Process / Under Review)": 71,
+        "Pending — transfer of owner and location (Waiting on Applicant)": 40,
+        "Pending — transfer of location (In Process / Under Review)": 31,
+        "Pending — new application": 26,
+        "Pending — new application (Waiting on Other)": 18,
+        "Pending — transfer of location (Waiting on Applicant)": 17,
+        "Pending — transfer of owner": 17,
+        "Pending — transfer of owner (Waiting on Other)": 16,
+        "Pending — transfer of owner and location (Waiting on Other)": 4,
+        "Pending — transfer of owner and location": 2
+      },
+      "venueCategories": {
+        "Bar / on-premise": 928,
+        "Retail (off-premise)": 566,
+        "Producer (brewery/winery/distillery)": 50,
+        "Restaurant": 29,
+        "Hotel": 25,
+        "Other / unclassified": 7
+      },
+      "statusStages": {
+        "transfer": 816,
+        "intake": 789
+      },
+      "eventTypes": {
+        "transfer": 816,
+        "new_application": 789
+      },
+      "queueOpen": 1605,
+      "samples": [
+        {
+          "date": "2026-12-22",
+          "name": "Co•••• Fr•••• A•• Ca••",
+          "permitType": "D-1 + D-3",
+          "city": "Akron",
+          "area": "Summit",
+          "status": "Pending — new application"
+        },
+        {
+          "date": "2026-12-22",
+          "name": "R•• Pl•• Bo••••",
+          "permitType": "D-1 + D-2 + D-3 + D-3A + D-6",
+          "city": "Boardman",
+          "area": "Mahoning",
+          "status": "Pending — transfer of owner"
+        },
+        {
+          "date": "2026-12-22",
+          "name": "R•• Pl•• Ho••••",
+          "permitType": "D-5 + D-6",
+          "city": "Warren",
+          "area": "Trumbull",
+          "status": "Pending — transfer of owner"
+        },
+        {
+          "date": "2026-12-22",
+          "name": "••• E•• Ex•••• St•••• Lo••••",
+          "permitType": "D-1 + D-3 + D-3A + D-6",
+          "city": "Akron",
+          "area": "Summit",
+          "status": "Pending — new application"
+        },
+        {
+          "date": "2026-12-22",
+          "name": "••• Ma•••• Pa••••",
+          "permitType": "D-5J",
+          "city": "Cincinnati",
+          "area": "Hamilton",
+          "status": "Pending — new application"
+        }
+      ],
+      "metros": {
+        "columbus": {
+          "slug": "columbus",
+          "name": "Columbus",
+          "label": "Columbus (Franklin County)",
+          "count": 204,
+          "permitTypes": [
+            {
+              "type": "D-5 + D-6",
+              "count": 29
+            },
+            {
+              "type": "C-1 + C-2",
+              "count": 23
+            },
+            {
+              "type": "C-1 + C-2 + D-6",
+              "count": 21
+            },
+            {
+              "type": "D-5",
+              "count": 16
+            },
+            {
+              "type": "D-1 + D-2 + D-3 + D-3A + D-6",
+              "count": 14
+            },
+            {
+              "type": "D-1 + D-2 + D-3 + D-6",
+              "count": 11
+            },
+            {
+              "type": "D-1 + D-2",
+              "count": 6
+            },
+            {
+              "type": "D-1 + D-2 + D-3",
+              "count": 6
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-22",
+              "name": "Su•••• Go•••• Gi•• Ba••••",
+              "permitType": "C-2",
+              "city": "Columbus",
+              "area": "Franklin",
+              "status": "Pending — new application"
+            },
+            {
+              "date": "2026-12-21",
+              "name": "Zc•• - Co••••",
+              "permitType": "C-1 + C-2 + D-6",
+              "city": "Worthington",
+              "area": "Franklin",
+              "status": "Pending — new application"
+            },
+            {
+              "date": "2026-12-21",
+              "name": "Po•••• Re••••",
+              "permitType": "D-1 + D-2 + D-3 + D-3A + D-6",
+              "city": "Columbus",
+              "area": "Franklin",
+              "status": "Pending — transfer of owner"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "Ea•••• Ma••••",
+              "permitType": "C-1 + C-2 + D-6",
+              "city": "Columbus",
+              "area": "Franklin",
+              "status": "Pending — transfer of owner"
+            },
+            {
+              "date": "2026-12-15",
+              "name": "Ju•• Bu••• Co•••• Cl••",
+              "permitType": "D-5 + D-6",
+              "city": "Columbus",
+              "area": "Franklin",
+              "status": "Pending — transfer of owner and location (In Process / Under Review)"
+            }
+          ],
+          "freshestDate": "2026-12-22"
+        },
+        "cleveland": {
+          "slug": "cleveland",
+          "name": "Cleveland",
+          "label": "Cleveland (Cuyahoga County)",
+          "count": 194,
+          "permitTypes": [
+            {
+              "type": "D-5 + D-6",
+              "count": 28
+            },
+            {
+              "type": "C-1 + C-2",
+              "count": 20
+            },
+            {
+              "type": "C-1",
+              "count": 18
+            },
+            {
+              "type": "D-5",
+              "count": 17
+            },
+            {
+              "type": "D-1 + D-2 + D-3 + D-3A + D-6",
+              "count": 16
+            },
+            {
+              "type": "C-1 + C-2 + D-6",
+              "count": 15
+            },
+            {
+              "type": "C-2",
+              "count": 8
+            },
+            {
+              "type": "C-1 + D-6",
+              "count": 6
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-22",
+              "name": "B•• G•• St••••",
+              "permitType": "C-1",
+              "city": "Cleveland",
+              "area": "Cuyahoga",
+              "status": "Pending — transfer of owner"
+            },
+            {
+              "date": "2026-12-20",
+              "name": "T•• Co•••• Pe•••",
+              "permitType": "D-5 + D-6",
+              "city": "Parma",
+              "area": "Cuyahoga",
+              "status": "Pending — transfer of owner (In Process / Under Review)"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "Je•••• In••",
+              "permitType": "C-1 + C-2 + D-6",
+              "city": "Warrensville Heights",
+              "area": "Cuyahoga",
+              "status": "Pending — transfer of owner (In Process / Under Review)"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "Cl•••• Cl••",
+              "permitType": "D-5 + D-6",
+              "city": "Cleveland",
+              "area": "Cuyahoga",
+              "status": "Pending — transfer of owner"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "Wa•••• G•• & Wa•• Co••••",
+              "permitType": "C-1 + C-2 + D-6",
+              "city": "Pepper Pike",
+              "area": "Cuyahoga",
+              "status": "Pending — new application"
+            }
+          ],
+          "freshestDate": "2026-12-22"
+        },
+        "cincinnati": {
+          "slug": "cincinnati",
+          "name": "Cincinnati",
+          "label": "Cincinnati (Hamilton County)",
+          "count": 161,
+          "permitTypes": [
+            {
+              "type": "D-5 + D-6",
+              "count": 21
+            },
+            {
+              "type": "D-5J + D-6",
+              "count": 17
+            },
+            {
+              "type": "D-5",
+              "count": 16
+            },
+            {
+              "type": "C-1 + C-2",
+              "count": 12
+            },
+            {
+              "type": "C-1 + C-2 + D-6",
+              "count": 12
+            },
+            {
+              "type": "D-1 + D-2 + D-3 + D-6",
+              "count": 11
+            },
+            {
+              "type": "D-5J",
+              "count": 10
+            },
+            {
+              "type": "C-1",
+              "count": 8
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-22",
+              "name": "••• Ma•••• Pa••••",
+              "permitType": "D-5J",
+              "city": "Cincinnati",
+              "area": "Hamilton",
+              "status": "Pending — new application"
+            },
+            {
+              "date": "2026-12-22",
+              "name": "Oa•••• Sl•••• B••",
+              "permitType": "D-1 + D-2 + D-3",
+              "city": "Cincinnati",
+              "area": "Hamilton",
+              "status": "Pending — transfer of owner and location"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "Pl•••• Mi•• Ma••",
+              "permitType": "C-1 + C-2 + D-6",
+              "city": "Deer Park",
+              "area": "Hamilton",
+              "status": "Pending — transfer of owner"
+            },
+            {
+              "date": "2026-12-16",
+              "name": "Lu••",
+              "permitType": "D-3",
+              "city": "Cincinnati",
+              "area": "Hamilton",
+              "status": "Pending — new application (In Process / Under Review)"
+            },
+            {
+              "date": "2026-12-15",
+              "name": "Su•••• M•• Be•••• ••• L••",
+              "permitType": "C-1",
+              "city": "Forest Park",
+              "area": "Hamilton",
+              "status": "Pending — new application (In Process / Under Review)"
+            }
+          ],
+          "freshestDate": "2026-12-22"
+        },
+        "akron": {
+          "slug": "akron",
+          "name": "Akron",
+          "label": "Akron (Summit County)",
+          "count": 99,
+          "permitTypes": [
+            {
+              "type": "C-1 + C-2",
+              "count": 12
+            },
+            {
+              "type": "C-1",
+              "count": 9
+            },
+            {
+              "type": "D-5 + D-6",
+              "count": 9
+            },
+            {
+              "type": "C-1 + C-2 + D-6",
+              "count": 8
+            },
+            {
+              "type": "D-5",
+              "count": 8
+            },
+            {
+              "type": "D-3",
+              "count": 6
+            },
+            {
+              "type": "C-2",
+              "count": 5
+            },
+            {
+              "type": "D-1 + D-2 + D-3 + D-3A",
+              "count": 5
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-22",
+              "name": "Co•••• Fr•••• A•• Ca••",
+              "permitType": "D-1 + D-3",
+              "city": "Akron",
+              "area": "Summit",
+              "status": "Pending — new application"
+            },
+            {
+              "date": "2026-12-22",
+              "name": "••• E•• Ex•••• St•••• Lo••••",
+              "permitType": "D-1 + D-3 + D-3A + D-6",
+              "city": "Akron",
+              "area": "Summit",
+              "status": "Pending — new application"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "No••• Ho•••",
+              "permitType": "D-5 + D-6",
+              "city": "Hudson",
+              "area": "Summit",
+              "status": "Pending — transfer of owner"
+            },
+            {
+              "date": "2026-12-16",
+              "name": "Ak•••• Br•••• Ro••",
+              "permitType": "C-1",
+              "city": "Akron",
+              "area": "Summit",
+              "status": "Pending — new application (In Process / Under Review)"
+            },
+            {
+              "date": "2026-12-08",
+              "name": "Ta••• O•• No•••• L••",
+              "permitType": "D-2",
+              "city": "Northfield",
+              "area": "Summit",
+              "status": "Pending — new application (In Process / Under Review)"
+            }
+          ],
+          "freshestDate": "2026-12-22"
+        },
+        "toledo": {
+          "slug": "toledo",
+          "name": "Toledo",
+          "label": "Toledo (Lucas County)",
+          "count": 60,
+          "permitTypes": [
+            {
+              "type": "D-5 + D-6",
+              "count": 15
+            },
+            {
+              "type": "C-1 + C-2",
+              "count": 9
+            },
+            {
+              "type": "C-1",
+              "count": 6
+            },
+            {
+              "type": "D-5J + D-6",
+              "count": 5
+            },
+            {
+              "type": "C-1 + C-2 + D-6",
+              "count": 4
+            },
+            {
+              "type": "D-1 + D-2 + D-3 + D-6",
+              "count": 3
+            },
+            {
+              "type": "D-5",
+              "count": 3
+            },
+            {
+              "type": "D-5A + D-6",
+              "count": 3
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-22",
+              "name": "Lu••• Ma••",
+              "permitType": "C-1",
+              "city": "Toledo",
+              "area": "Lucas",
+              "status": "Pending — transfer of owner"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "Sh•••• Ba•• Fo•••",
+              "permitType": "D-5",
+              "city": "Toledo",
+              "area": "Lucas",
+              "status": "Pending — new application"
+            },
+            {
+              "date": "2026-12-11",
+              "name": "Mi•••• Co•••• St••• ••• L••",
+              "permitType": "C-1 + C-2",
+              "city": "Toledo",
+              "area": "Lucas",
+              "status": "Pending — transfer of owner (In Process / Under Review)"
+            },
+            {
+              "date": "2026-12-09",
+              "name": "So•••• •••",
+              "permitType": "D-5 + D-6",
+              "city": "Toledo",
+              "area": "Lucas",
+              "status": "Pending — transfer of owner (In Process / Under Review)"
+            },
+            {
+              "date": "2026-12-07",
+              "name": "••• #•••",
+              "permitType": "C-1 + C-2 + D-6",
+              "city": "Toledo",
+              "area": "Lucas",
+              "status": "Pending — transfer of owner (In Process / Under Review)"
+            }
+          ],
+          "freshestDate": "2026-12-22"
+        },
+        "dayton": {
+          "slug": "dayton",
+          "name": "Dayton",
+          "label": "Dayton (Montgomery County)",
+          "count": 67,
+          "permitTypes": [
+            {
+              "type": "C-1 + C-2",
+              "count": 10
+            },
+            {
+              "type": "D-5 + D-6",
+              "count": 8
+            },
+            {
+              "type": "C-1",
+              "count": 6
+            },
+            {
+              "type": "D-1",
+              "count": 6
+            },
+            {
+              "type": "D-5J + D-6",
+              "count": 4
+            },
+            {
+              "type": "C-1 + C-2 + D-6",
+              "count": 3
+            },
+            {
+              "type": "D-1 + D-2",
+              "count": 3
+            },
+            {
+              "type": "D-1 + D-2 + D-3",
+              "count": 2
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-18",
+              "name": "Gi••• •••",
+              "permitType": "C-1",
+              "city": "Dayton",
+              "area": "Montgomery",
+              "status": "Pending — new application"
+            },
+            {
+              "date": "2026-12-16",
+              "name": "A•• Fo•• Ma••",
+              "permitType": "C-1 + C-2 + D-6",
+              "city": "Kettering",
+              "area": "Montgomery",
+              "status": "Pending — transfer of owner (In Process / Under Review)"
+            },
+            {
+              "date": "2026-12-14",
+              "name": "Bi•••• Be••••",
+              "permitType": "D-5 + D-6",
+              "city": "Dayton",
+              "area": "Montgomery",
+              "status": "Pending — transfer of owner (In Process / Under Review)"
+            },
+            {
+              "date": "2026-12-08",
+              "name": "H•• In•••• D•• T•• Ma••••",
+              "permitType": "C-1 + C-2 + D-6 + D-8",
+              "city": "Kettering",
+              "area": "Montgomery",
+              "status": "Pending — transfer of owner (In Process / Under Review)"
+            },
+            {
+              "date": "2026-12-05",
+              "name": "Do•••• Da••••",
+              "permitType": "D-5J + D-6",
+              "city": "Dayton",
+              "area": "Montgomery",
+              "status": "Pending — new application (In Process / Under Review)"
+            }
+          ],
+          "freshestDate": "2026-12-18"
+        }
+      },
+      "newLast7": 50,
+      "newLast30": 184,
+      "refreshStatus": "fresh",
+      "lastGoodAt": "2026-12-23T22:54:07.361103+00:00"
     }
   }
 }

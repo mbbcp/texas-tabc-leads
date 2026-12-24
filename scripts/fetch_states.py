@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch + normalize live liquor-license feeds for 10 states (stdlib only).
+"""Fetch + normalize live liquor-license feeds for 12 states (stdlib only).
 
 PRIVATE OUTPUT ONLY: writes full normalized rows (names, street addresses, phones)
 to private/states/<ST>.json, which is git-ignored and never copied into dist/.
@@ -11,9 +11,9 @@ fails the whole daily build.
 
 Usage: python3 scripts/fetch_states.py [--only TX,CA]
 """
-import csv, html, io, json, os, re, sys, time, urllib.request, urllib.error, zipfile
+import base64, csv, gzip, html, io, json, os, re, sys, time, urllib.request, urllib.error, uuid, zipfile
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta, date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "private", "states")
@@ -375,8 +375,251 @@ def fetch_mo(today):
     return out, {"rawRows": len(rows), "closedOrInactiveExcluded": excluded}
 
 
+# ---------------- Florida (DBPR retail extract, newly issued) ----------------
+FL_COUNTIES = ["Alachua","Baker","Bay","Bradford","Brevard","Broward","Calhoun","Charlotte",
+"Citrus","Clay","Collier","Columbia","Miami-Dade","DeSoto","Dixie","Duval","Escambia",
+"Flagler","Franklin","Gadsden","Gilchrist","Glades","Gulf","Hamilton","Hardee","Hendry",
+"Hernando","Highlands","Hillsborough","Holmes","Indian River","Jackson","Jefferson",
+"Lafayette","Lake","Lee","Leon","Levy","Liberty","Madison","Manatee","Marion","Martin",
+"Monroe","Nassau","Okaloosa","Okeechobee","Orange","Osceola","Palm Beach","Pasco",
+"Pinellas","Polk","Putnam","St. Johns","St. Lucie","Santa Rosa","Sarasota","Seminole",
+"Sumter","Suwannee","Taylor","Union","Volusia","Wakulla","Walton","Washington"]
+FL_COUNTY_BY_CODE = {str(i + 11): c for i, c in enumerate(FL_COUNTIES)}
+
+def fetch_fl(today):
+    """Newly issued = Original Licensure Date within 90 days (renewals keep the
+    original date). DBPR extract refreshes weekly. daily.csv is NOT snapshotted."""
+    days = 90
+    today_d = date.fromisoformat(today)
+    cutoff = (today_d - timedelta(days=days)).isoformat()
+    b, h = get("https://www2.myfloridalicense.com/sto/file_download/extracts/bd4006lic.csv", timeout=180)
+    rows = list(csv.DictReader(io.StringIO(b.decode("utf-8-sig", errors="replace"))))
+    if not rows or "Original Licensure Date" not in rows[0]:
+        raise RuntimeError("FL DBPR extract: unexpected header")
+    out = []
+    excluded = {"noOriginalDate": 0, "outsideWindow": 0, "notCurrentOrTemp": 0, "notActiveSecondary": 0}
+    for r in rows:
+        orig = iso_date(r.get("Original Licensure Date"))
+        if not orig:
+            excluded["noOriginalDate"] += 1; continue
+        if orig < cutoff or orig > today:
+            excluded["outsideWindow"] += 1; continue
+        if clean(r.get("Primary Status")) not in ("20", "21"):
+            excluded["notCurrentOrTemp"] += 1; continue
+        if clean(r.get("Secondary Status")) != "20":
+            excluded["notActiveSecondary"] += 1; continue
+        county = FL_COUNTY_BY_CODE.get(clean(r.get("Location County")), "")
+        series, modifier = clean(r.get("Series")), clean(r.get("Modifier"))
+        ptype = series + (f" {modifier}" if modifier else "")
+        status = "Recently issued (temporary)" if clean(r.get("Primary Status")) == "21" else "Recently issued"
+        addr = clean(" ".join([clean(r.get("Location Address 1")), clean(r.get("Location Address 2"))]))
+        out.append(rec(r.get("License Number"), title(r.get("DBA")) or title(r.get("Owner Name")),
+                       title(r.get("Owner Name")), title(addr), title(r.get("Location City")),
+                       county, county or title(r.get("Location City")), ptype, status, orig,
+                       "", clean(r.get("Location ZIP"))[:5]))
+    out.sort(key=lambda x: x["date"], reverse=True)
+    return out, {"rawRows": len(rows), "windowDays": days, "cutoff": cutoff,
+                 "excluded": excluded, "lastModified": h.get("Last-Modified", ""),
+                 "cadence": "DBPR extract refreshed weekly"}
+
+# ---------------- Ohio (DOLC Power BI public report, pending) ----------------
+OH_INFO_PAGE = ("https://com.ohio.gov/divisions-and-programs/liquor-control/"
+                "renewal-existing-permit-info/guides-and-resources/liquor-control-information")
+OH_API_HOST = "https://wabi-us-gov-virginia-api.analysis.usgovcloudapi.net"
+OH_KEEP_GROUPS = {"Retailer/Restaurant/Bar", "Manufacturer", "Add-on"}
+OH_KEEP_SUBMISSIONS = {"New", "Transfer of Owner", "Transfer of Location",
+                       "Transfer of Owner and Location"}
+OH_ADDON_ONLY = {"D-6", "Duplicate Bar"}
+OH_CHECKPOINT = os.path.join(OUT, "oh-checkpoint.json")
+
+def _oh_http(url, body=None, key=None, tries=6):
+    last = None
+    for i in range(tries):
+        try:
+            headers = {"User-Agent": UA, "Accept": "application/json", "Accept-Encoding": "gzip"}
+            if key:
+                headers.update({"X-PowerBI-ResourceKey": key,
+                                "Content-Type": "application/json;charset=UTF-8",
+                                "Origin": "https://app.powerbigov.us",
+                                "Referer": "https://app.powerbigov.us/",
+                                "ActivityId": str(uuid.uuid4()), "RequestId": str(uuid.uuid4())})
+            req = urllib.request.Request(url, data=json.dumps(body).encode() if body is not None else None,
+                                         headers=headers, method="POST" if body is not None else "GET")
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data = r.read()
+            if data[:2] == b"\x1f\x8b":
+                data = gzip.decompress(data)
+            return data
+        except Exception as e:  # endpoint intermittently drops connections (rate limit)
+            last = e; time.sleep(5 * (i + 1))
+    raise RuntimeError(f"OH fetch failed {url}: {last}")
+
+def _oh_discover():
+    html_text = _oh_http(OH_INFO_PAGE).decode("utf-8", "replace")
+    tokens = re.findall(r'app\.powerbigov\.us/view\?r=([A-Za-z0-9_\-=]+)', html_text)
+    if not tokens:
+        raise RuntimeError("OH: no Power BI report token on official page")
+    # All report links share the DOLC Public Data Model; a given report's
+    # anonymous grant can be exhausted (404/dropped), so try tokens in order
+    # (All permits first) until one resolves.
+    last = None
+    for token in tokens:
+        try:
+            info = json.loads(base64.b64decode(token + "=" * (-len(token) % 4)))
+            key = info["k"]
+            models = json.loads(_oh_http(f"{OH_API_HOST}/public/reports/modelsAndExploration?preferReadOnlySession=true", key=key, tries=2))
+            model = models["models"][0]
+            break
+        except Exception as e:
+            last = e
+    else:
+        raise RuntimeError(f"OH: no report token resolved: {last}")
+    return key, model["id"], {"modelName": model.get("displayName"),
+                              "lastRefreshTime": model.get("LastRefreshTime"),
+                              "nextRefreshTime": model.get("NextRefreshTime")}
+
+def _oh_col(a, p): return {"Column": {"Expression": {"SourceRef": {"Source": a}}, "Property": p}, "Name": f"{a}.{p}"}
+def _oh_eq(a, p, v):
+    return {"Condition": {"Comparison": {"ComparisonKind": 0,
+            "Left": {"Column": {"Expression": {"SourceRef": {"Source": a}}, "Property": p}},
+            "Right": {"Literal": {"Value": f"'{v}'"}}}}}
+def _oh_ge(a, p, v):
+    return {"Condition": {"Comparison": {"ComparisonKind": 2,
+            "Left": {"Column": {"Expression": {"SourceRef": {"Source": a}}, "Property": p}},
+            "Right": {"Literal": {"Value": f"datetime'{v}'"}}}}}
+
+def _oh_query(key, model_id, selects, froms, where, count=200, restart=None):
+    q = {"Version": 2, "From": froms, "Select": selects, "Where": where}
+    window = {"Count": count}
+    if restart: window["RestartTokens"] = restart
+    body = {"version": "1.0.0", "cancelQueries": [], "modelId": model_id,
+            "queries": [{"Query": {"Commands": [{"SemanticQueryDataShapeCommand": {
+                "Query": q, "Binding": {"Primary": {"Groupings": [{"Projections": list(range(len(selects)))}]},
+                "DataReduction": {"DataVolume": 4, "Primary": {"Window": window}}, "Version": 1}}}]},
+                "QueryId": "", "ApplicationContext": {"DatasetId": "", "Sources": [{"ReportId": ""}]}}]}
+    return json.loads(_oh_http(f"{OH_API_HOST}/public/reports/querydata?synchronous=true", body=body, key=key))
+
+def _oh_decode(resp, names):
+    ds = resp["results"][0]["result"]["data"]["dsr"]["DS"][0]
+    dicts = ds.get("ValueDicts", {})
+    rows, prev, schema = [], [None] * len(names), None
+    for item in ds["PH"][0]["DM0"]:
+        if "S" in item: schema = item["S"]
+        if "C" not in item and any(k.startswith("G") for k in item):
+            row = [item.get(f"G{i}") for i in range(len(names))]
+            for i, v in enumerate(row):
+                dn = schema[i].get("DN") if schema and i < len(schema) else None
+                if dn and isinstance(v, int): row[i] = dicts[dn][v]
+            prev = row[:]; rows.append(dict(zip(names, row))); continue
+        c, r, nul, ci, row = item.get("C", []), item.get("R", 0), item.get("Ø", 0), 0, []
+        for i in range(len(names)):
+            if nul >> i & 1: val = None
+            elif r >> i & 1: val = prev[i]
+            else:
+                v = c[ci]; ci += 1
+                dn = schema[i].get("DN") if schema and i < len(schema) else None
+                if dn and isinstance(v, int): v = dicts[dn][v]
+                val = v
+            row.append(val)
+        prev = row[:]; rows.append(dict(zip(names, row)))
+    return rows, ds.get("RT")
+
+OH_FROMS = [{"Name": "x", "Entity": "Permit Transaction", "Type": 0},
+            {"Name": "a", "Entity": "Account", "Type": 0},
+            {"Name": "c", "Entity": "Permit Class Type", "Type": 0},
+            {"Name": "s", "Entity": "Permit Status", "Type": 0},
+            {"Name": "t", "Entity": "Permit Submission Type", "Type": 0},
+            {"Name": "h", "Entity": "Permit Header", "Type": 0},
+            {"Name": "p", "Entity": "Parent Account", "Type": 0}]
+OH_SELECTS = [_oh_col("h", "Permit Number"), _oh_col("a", "Account Name"), _oh_col("p", "Account Name"),
+              _oh_col("a", "Address 1 Street 1"), _oh_col("a", "Address 1 City"), _oh_col("a", "Address 1 County"),
+              _oh_col("a", "Address 1 PostalCode"), _oh_col("c", "Permit Class"), _oh_col("c", "Class Group"),
+              _oh_col("s", "Permit Status Reason"), _oh_col("t", "Submission Type"),
+              _oh_col("x", "Submitted Date"), _oh_col("h", "Current Stage")]
+OH_NAMES = ["permit", "account", "parent", "addr", "city", "county", "zip", "class",
+            "group", "reason", "submission", "submitted", "stage"]
+
+def fetch_oh(today, max_pages=120, since_days=540):
+    """Pending New + owner/location transfers. Checkpoint under private/states/
+    (gitignored) enables resume after rate-limit drops; removed on success.
+    Registered last in FETCHERS so a slow/failed OH pull never blocks others;
+    main() failure isolation keeps last-known-good OH.json."""
+    key, model_id, meta = _oh_discover()
+    meta.update({"resourceKeyDiscoveredLive": True, "modelId": model_id})
+    raw, pages, truncated = [], 0, False
+    resume_sub, resume_restart = None, None
+    if os.path.exists(OH_CHECKPOINT):
+        try:
+            ck = json.load(open(OH_CHECKPOINT))
+            if isinstance(ck, dict) and ck.get("submission") in OH_KEEP_SUBMISSIONS:
+                raw, resume_sub, resume_restart = ck["raw"], ck["submission"], ck["restart"]
+                meta["resumedFromCheckpointRows"] = len(raw)
+        except Exception:
+            pass
+    submissions = sorted(OH_KEEP_SUBMISSIONS)
+    if resume_sub in submissions:
+        submissions = submissions[submissions.index(resume_sub):]
+    since = (datetime.now(timezone.utc) - timedelta(days=since_days)).strftime("%Y-%m-%dT00:00:00")
+    os.makedirs(OUT, exist_ok=True)
+    for submission in submissions:
+        restart = resume_restart if submission == resume_sub else None
+        while pages < max_pages:
+            resp = _oh_query(key, model_id, OH_SELECTS, OH_FROMS,
+                             [_oh_eq("s", "Public Status", "Pending"), _oh_eq("t", "Submission Type", submission),
+                              _oh_ge("x", "Submitted Date", since)],
+                             count=200, restart=restart)
+            rows, restart = _oh_decode(resp, OH_NAMES)
+            raw += rows; pages += 1
+            with open(OH_CHECKPOINT, "w") as f:
+                json.dump({"raw": raw, "submission": submission, "restart": restart}, f)
+            if not restart or len(rows) < 200:
+                break
+            time.sleep(2.5)  # pace: anonymous grant rate-limits
+        else:
+            truncated = True
+        time.sleep(2.5)
+    meta.update({"sinceDays": since_days, "pages": pages, "rawPermitClassRows": len(raw), "truncated": truncated})
+    by_key, excluded = {}, {}
+    for r in raw:
+        if r["submission"] not in OH_KEEP_SUBMISSIONS:
+            excluded[r["submission"] or "none"] = excluded.get(r["submission"] or "none", 0) + 1; continue
+        if r["group"] not in OH_KEEP_GROUPS:
+            excluded[f"group:{r['group']}"] = excluded.get(f"group:{r['group']}", 0) + 1; continue
+        submitted = ""
+        if isinstance(r["submitted"], (int, float)) and r["submitted"] > 0:
+            submitted = datetime.fromtimestamp(r["submitted"] / 1000, timezone.utc).strftime("%Y-%m-%d")
+        k = (clean(r["permit"]), submitted, r["submission"])
+        e = by_key.setdefault(k, {"row": r, "classes": [], "submitted": submitted})
+        if r["class"] and r["class"] not in e["classes"]:
+            e["classes"].append(r["class"])
+    out, addon_only = [], 0
+    for (permit, submitted, submission), e in by_key.items():
+        classes = sorted(e["classes"])
+        if classes and set(classes) <= OH_ADDON_ONLY:
+            addon_only += 1  # existing venue adding Sunday/duplicate-bar only
+            continue
+        r = e["row"]
+        county = title(r["county"])
+        status = ("Pending — new application" if submission == "New"
+                  else f"Pending — {submission.lower()}")
+        if r["reason"] and r["reason"] not in ("Submitted",):
+            status += f" ({r['reason']})"
+        # Account = trade name; Parent Account = legal owner (dba field)
+        out.append(rec(permit, title(r["account"]) or title(r["parent"]), title(r["parent"]),
+                       title(r["addr"]), title(r["city"]),
+                       county, county or title(r["city"]), " + ".join(classes),
+                       status, submitted, "", clean(r["zip"])[:5]))
+    out.sort(key=lambda x: x["date"], reverse=True)
+    meta["excluded"] = excluded
+    meta["addonOnlyExcluded"] = addon_only
+    if not truncated and os.path.exists(OH_CHECKPOINT):
+        os.remove(OH_CHECKPOINT)
+    return out, meta
+
+
 FETCHERS = {"TX": fetch_tx, "NY": fetch_ny, "CA": fetch_ca, "VA": fetch_va, "PA": fetch_pa,
-            "CT": fetch_ct, "IN": fetch_in, "WA": fetch_wa, "CO": fetch_co, "MO": fetch_mo}
+            "CT": fetch_ct, "IN": fetch_in, "WA": fetch_wa, "CO": fetch_co, "MO": fetch_mo,
+            "FL": fetch_fl, "OH": fetch_oh}
 
 
 def main():

@@ -12,7 +12,7 @@ export const LOOKUP_COLUMNS = [
 ];
 
 // States whose "dba" field holds the legal entity / licensee and whose "name" field is the trade name.
-const DBA_IS_LEGAL = new Set(["VA", "PA", "CT", "IN", "CO", "MO"]);
+const DBA_IS_LEGAL = new Set(["VA", "PA", "CT", "IN", "CO", "MO", "FL", "OH"]);
 // California: "name" is the primary (legal) name and "dba" is the trade name.
 const NAME_IS_LEGAL_DBA_IS_TRADE = new Set(["CA"]);
 
@@ -38,7 +38,7 @@ export function entityName(state, r) {
 const google = (q) => "https://www.google.com/search?q=" + encodeURIComponent(q);
 const siteSearch = (domain, entity) => google("site:" + domain + (entity ? " " + quote(entity) : ""));
 
-// Official state business-entity registries for the 10 covered states.
+// Official state business-entity registries for the covered states.
 // TX: the Comptroller franchise-tax account search accepts a GET "name" parameter and returns the
 //     matching entity (name, taxpayer number) directly.
 // All others are POST- or JavaScript-only search apps, so we use a Google "site:" search scoped to the
@@ -54,6 +54,8 @@ export const ENTITY_REGISTRY = {
   CT: { strategy: "google-site", domain: "service.ct.gov" },
   IN: { strategy: "google-site", domain: "bsd.sos.in.gov" },
   MO: { strategy: "google-site", domain: "bsd.sos.mo.gov" },
+  FL: { strategy: "google-site", domain: "search.sunbiz.org" },
+  OH: { strategy: "google-site", domain: "businesssearch.ohiosos.gov" },
 };
 
 export function entityLookupUrl(state, entity) {

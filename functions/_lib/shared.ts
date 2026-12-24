@@ -286,10 +286,10 @@ export function mapStripeStatus(stripeStatus: string): string {
 
 
 export const NATIONAL_PRICE_ID = "price_1UpvGyELQRSdKeB6onzKstdG";
-export const LIVE_STATE_CODES = ["CA", "NY", "VA", "TX", "PA", "CT", "IN", "WA", "CO", "MO"];
+export const LIVE_STATE_CODES = ["CA", "NY", "VA", "TX", "PA", "CT", "IN", "WA", "CO", "MO", "FL", "OH"];
 const STATE_NAMES: Record<string, string> = {
   CA: "California", NY: "New York", VA: "Virginia", TX: "Texas", PA: "Pennsylvania",
-  CT: "Connecticut", IN: "Indiana", WA: "Washington", CO: "Colorado", MO: "Missouri",
+  CT: "Connecticut", IN: "Indiana", WA: "Washington", CO: "Colorado", MO: "Missouri", FL: "Florida", OH: "Ohio",
 };
 
 /** Map a checkout value such as "CA", "ca", "California" or "state_NY" to a live state code. */
@@ -309,7 +309,7 @@ export function normalizeStateCode(input: unknown): string | null {
 /** Confirmation email for non-Texas Single State and National buyers; the first CSV follows from the daily delivery. */
 export async function sendWelcomeConfirmation(env: Env, to: string, plan: string, stateCode: string) {
   const label = plan === "national" || stateCode === "ALL"
-    ? "all 10 live states (CA, NY, VA, TX, PA, CT, IN, WA, CO, MO)"
+    ? "all 12 live states (CA, NY, VA, TX, PA, CT, IN, WA, CO, MO, FL, OH)"
     : `${STATE_NAMES[stateCode] || stateCode} (${stateCode})`;
   const planName = plan === "national" ? "National" : "Single State";
   const html = `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5">

@@ -23,6 +23,8 @@ const STATES: Record<string, { slug: string; name: string; acronym: string; agen
   WA: { slug: "washington", name: "Washington", acronym: "WSLCB", agency: "Washington State Liquor and Cannabis Board", feedKind: "pending" },
   CO: { slug: "colorado", name: "Colorado", acronym: "CO LED", agency: "Colorado Liquor Enforcement Division", feedKind: "newly-issued" },
   MO: { slug: "missouri", name: "Missouri", acronym: "MO ATC", agency: "Missouri Division of Alcohol and Tobacco Control", feedKind: "newly-issued" },
+  FL: { slug: "florida", name: "Florida", acronym: "FL DBPR", agency: "Florida DBPR Division of Alcoholic Beverages and Tobacco", feedKind: "newly-issued" },
+  OH: { slug: "ohio", name: "Ohio", acronym: "OH DOLC", agency: "Ohio Division of Liquor Control", feedKind: "pending" },
 };
 const METROS: Record<string, Record<string, string>> = {
   TX: { houston: "Houston (Harris County)", dallas: "Dallas County", austin: "Austin (Travis County)", "san-antonio": "San Antonio (Bexar County)", "fort-worth": "Fort Worth (Tarrant County)", "el-paso": "El Paso County" },
@@ -35,6 +37,8 @@ const METROS: Record<string, Record<string, string>> = {
   WA: { seattle: "Seattle", "tacoma-spokane": "Tacoma and Spokane" },
   CO: { denver: "Denver", "colorado-springs": "Colorado Springs" },
   MO: { "kansas-city": "Kansas City area (Jackson County)", "st-louis": "St. Louis (City & County)" },
+  FL: { miami: "Miami-Dade & Broward Counties", orlando: "Orlando (Orange County)", tampa: "Tampa Bay (Hillsborough & Pinellas)", jacksonville: "Jacksonville (Duval County)", "palm-beach": "Palm Beach County" },
+  OH: { columbus: "Columbus (Franklin County)", cleveland: "Cleveland (Cuyahoga County)", cincinnati: "Cincinnati (Hamilton County)", akron: "Akron (Summit County)", toledo: "Toledo (Lucas County)", dayton: "Dayton (Montgomery County)" },
 };
 const VENDORS = new Set(["pos", "insurance", "distributor", "kitchen", "merchant", "other"]);
 const STATE_NAMES: Record<string, string> = Object.fromEntries(Object.entries(STATES).flatMap(([c, s]) => [[c.toLowerCase(), c], [s.name.toLowerCase(), c], [s.slug, c]]));
@@ -163,7 +167,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     try {
       const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, "");
       const summary = await loadSummary(env, request);
-      const place = state === "ALL" ? "all 10 states" : metro !== "statewide" ? METROS[state][metro] : STATES[state].name;
+      const place = state === "ALL" ? "all 12 states" : metro !== "statewide" ? METROS[state][metro] : STATES[state].name;
       const notify = env.LEAD_NOTIFY_EMAIL || "breezelichen87@mail.grokbot.com";
       const html = '<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><h2>Your free ' + esc(place) + " sample list from " + BRAND + "</h2>" +
         summaryHtml(summary, state, metro, site) + decoderHtml(state) +

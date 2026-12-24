@@ -5,6 +5,18 @@
 // venue_category, status_stage, and event_type, derived from the decoded
 // permit name + raw status so every state filters the same way.
 const CATEGORY_RULES = [
+  // Florida DBPR series + Ohio DOLC classes (code-specific, match first)
+  [/\b3PS\b|liquor package/i, "Liquor / package store"],
+  [/\b[12]APS\b|beer and wine package|beer package/i, "Grocery"],
+  [/\b13CT\b/i, "Caterer / event venue"],
+  [/\b11C(G)?\b|golf club/i, "Private club"],
+  [/\b5COP\b|hotel\/motel/i, "Hotel"],
+  [/\b[12478]COP\b/i, "Restaurant"],
+  [/\bD-5A\b/i, "Hotel"],
+  [/\bD-5I\b/i, "Restaurant"],
+  [/\bC-[12]X?\b|carryout/i, "Retail (off-premise)"],
+  [/\bA-[123]/i, "Producer (brewery/winery/distillery)"],
+  [/\bD-[1-9]/i, "Bar / on-premise"],
   [/hotel|lodging/i, "Hotel"],
   [/grocery|supermarket|drug store/i, "Grocery"],
   [/package store|liquor store|off-sale general|off-premise.*liquor|original package/i, "Liquor / package store"],
