@@ -107,7 +107,7 @@ export const STATES = [
     noun: "pending applications",
     areaLabel: "Locality",
     cadence: "Refreshed daily",
-    quirks: "Pending rows are records whose type ends in 'Application' with a Pending or Pending Hearing status. The total includes tobacco, banquet, shipper, and carrier applications as well as retail venues. The issued-date column on applications is not a reliable filing date.",
+    quirks: "Pending rows are venues whose type ends in 'Application' with a Pending or Pending Hearing status. The total includes tobacco, banquet, shipper, and carrier applications as well as retail venues. The issued-date column on applications is not a reliable filing date.",
     query: "Virginia ABC Pending Restaurant Applications",
     decoder: [
       ["Retail Restaurant or Caterer", "Retail Restaurant or Caterer Application", "Restaurants and caterers applying to sell beer, wine, or mixed beverages."],

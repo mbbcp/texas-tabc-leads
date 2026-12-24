@@ -79,7 +79,7 @@
     }
     function savePct(a,m){return Math.round((1-a/m)*100);}
     function libraryLine(src,annual){
-      var records=Number(src.getAttribute('data-library-records')||0);
+      var records=Number(src.getAttribute('data-library-venues')||0);
       var name=src.getAttribute('data-state-name')||(src.textContent||'').trim();
       if(annual) return 'Last year + next year included';
       return records>0?'Last + current month \u00b7 full library (last year) $'+src.getAttribute('data-library')+' one-time'
