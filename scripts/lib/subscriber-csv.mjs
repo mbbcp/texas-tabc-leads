@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { STATES } from "./states-meta.mjs";
 import { fetchPendingApplications } from "./tabc.mjs";
 import { LOOKUP_COLUMNS, lookupUrls } from "./lookup-urls.mjs";
-import { venueCategory, statusStage, eventType } from "./harmonize.mjs";
+import { venueCategory, statusStage, eventType, isNonVenueCategory } from "./harmonize.mjs";
 import { dedupeLocations } from "./dedupe.mjs";
 import { loadEnrichmentCacheRemote } from "./lead-library-store.mjs";
 
@@ -234,7 +234,11 @@ export async function buildSubscriberCsv(coverage, opts = {}) {
       stageOf: (r) => statusStage(r.status, FEED_KIND[r.state]),
     });
     if (merged) console.log(`Dedupe ${c}: ${stateRows.length} applications -> ${d.length} locations (${merged} secondary/duplicate merged)`);
-    dedupedRows.push(...d);
+    // Standalone non-venue permits (tobacco/shipper/carrier) are not
+    // opening venues: exclude from delivery (raw library keeps them).
+    const venues = d.filter((r) => !isNonVenueCategory(venueCategory(permitName(r.state, r.permitType), r.permitType)));
+    if (venues.length !== d.length) console.log(`Non-venue filter ${c}: ${d.length} -> ${venues.length} venues (${d.length - venues.length} tobacco/shipper excluded)`);
+    dedupedRows.push(...venues);
   }
   rows.length = 0; rows.push(...dedupedRows);
   const totalCount = rows.length;

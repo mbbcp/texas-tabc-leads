@@ -103,3 +103,44 @@ workflow to execute when the first enriched order arrives.
    source of truth today, so the daily workflow must persist it like
    `data/seen-ids.json` (private data — never commit it to the public repo;
    store as a CI artifact/secret or in Supabase and hydrate before delivery).
+
+## Secondary enrichment pass (2026-12-24)
+
+First pass often lands a name before the venue has a website. Those rows are
+not finished — they are scheduled. `node scripts/enrichment-secondary-flags.mjs`
+(idempotent, run after every cache merge) buckets every cache row and flags:
+
+- `named_domain` — named contact with an email/domain. Done.
+- `named_no_domain` — named decision-maker, no domain yet. **Secondary due.**
+- `phone_only` — business phone, no name. Lower priority; revisit only if
+  high-value venue.
+- `miss` — no contact found. **Secondary due** (venue may surface later).
+
+Flags: `enrichment_bucket`, `secondary_priority` (high = named + hotel/
+restaurant/bar/grocery/liquor/event venue), `secondary_pass_count`,
+`secondary_pass_due` = first_seen +30d (pass 1), +60d (pass 2), +90d (pass 3,
+high-value only), `secondary_status` (due_scheduled / exhausted / not_needed).
+
+Secondary pass workflow per due row:
+1. Domain discovery: business website, socials (Instagram/Facebook), Google
+   listing, job posts, press — a domain must be evidenced as the business's
+   own (no gmail/yahoo, no franchisor domain for a franchisee).
+2. With name + strict domain, validate top-3 conventions sequentially with
+   Reoon **power** mode: `firstname@` → `firstname.lastname@` → `flastname@`,
+   stop at first safe/deliverable. Catch-all is NOT verified; guessed emails
+   on catch-all domains are not kept. Only Reoon power safe counts as valid.
+3. Miss rows: re-research name/phone/domain fresh (openings surface websites,
+   listings, hiring posts 30–90 days after filing).
+4. Increment `secondary_pass_count`, re-run flags script, merge to Supabase.
+
+Token ROI rules:
+- Batch by state/priority, high-priority named rows first; dedupe chain
+  contacts (research/validate once, apply to all locations).
+- Stop after 2 failed secondary passes (90d third pass only for high-value
+  venues); exhausted rows stay in the historical library — a 3–10-year-old
+  decision-maker contact still has value, and any later pass is cheap because
+  the name/domain work is cached.
+- Skip low-value repeats: convenience/secondary permits with two misses do
+  not get re-researched on a schedule.
+- Reoon spend only on named + strict-domain rows, max 3 checks/person,
+  stop at first safe.

@@ -17,7 +17,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { STATES } from "./lib/states-meta.mjs";
-import { venueCategory, statusStage, eventType, OPEN_STAGES } from "./lib/harmonize.mjs";
+import { venueCategory, statusStage, eventType, OPEN_STAGES, isNonVenueCategory } from "./lib/harmonize.mjs";
 import { dedupeLocations } from "./lib/dedupe.mjs";
 import { createHash } from "node:crypto";
 import { fetchPendingApplications, fetchSourceUpdatedAt, buildPublicSummary } from "./lib/tabc.mjs";
@@ -204,6 +204,11 @@ for (const st of STATES) {
       stageOf: (r) => statusStage(r.status, st.feedKind),
     });
     if (merged) console.log(`Dedupe ${st.code}: ${payload.rows.length} applications -> ${deduped.length} locations (${merged} merged)`);
+    // Published counts = opening venues only: standalone tobacco/shipper/
+    // carrier permits excluded (matches delivered CSV; raw library keeps all).
+    const venueRows = deduped.filter((r) => !isNonVenueCategory(venueCategory(nameOf(r), r.permitType)));
+    if (venueRows.length !== deduped.length) console.log(`Non-venue filter ${st.code}: ${deduped.length} -> ${venueRows.length} venues (${deduped.length - venueRows.length} excluded)`);
+    deduped.length = 0; deduped.push(...venueRows);
     const d7 = new Date(now - 7 * 864e5).toISOString().slice(0, 10);
     const d30 = new Date(now - 30 * 864e5).toISOString().slice(0, 10);
     const adds = {

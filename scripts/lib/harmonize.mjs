@@ -77,3 +77,11 @@ export function eventType(status, feedKind) {
   return "new_application";
 }
 export const OPEN_STAGES = ["intake", "incomplete", "in_review", "hearing", "conditionally_approved", "final_inspection", "transfer"];
+// Standalone non-venue permits (tobacco-only, shipper/carrier/importer):
+// no opening venue/budget to sell into. Filtered from delivered CSVs and
+// published counts after location dedupe (so a tobacco permit merged into
+// a real venue row survives as a secondary permit); raw records stay in
+// private/states + the historical library. VA audit 2026-12-24: 57/266
+// monthly-window rows were non-venue and unenriched, diluting quality.
+export const NON_VENUE_CATEGORIES = new Set(["Tobacco (non-venue)", "Shipper / carrier (non-venue)"]);
+export function isNonVenueCategory(category) { return NON_VENUE_CATEGORIES.has(category); }
