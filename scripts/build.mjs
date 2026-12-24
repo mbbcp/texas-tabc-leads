@@ -404,27 +404,27 @@ const stateEconExamples = TOP_NEW_STATES
   .map((x) => x.code + " " + approxCount(x.new30) + " new/mo")
   .join(" \u00b7 ");
 function leadCostComparison() {
-  const rows = [
-    ["Bought leads", "$70\u2013$150/lead", "Typical price per bought lead"],
-    ["Google Ads", "~$70/lead", "Average cost per lead, all industries"],
-  ];
   return '<div class="lead-compare"><h3>The best cost per lead for highly targeted leads</h3>' +
-    '<p>Other channels charge <strong>$70\u2013$150 for a lead</strong>. Ours works out to <strong>' + NAT_PER_LEAD + ' on annual billing (' + NAT_PER_LEAD_MONTHLY + ' monthly)</strong> \u2014 for highly targeted, pre-opening venues, months before they open. We could be charging <strong>1,000x our per-lead price</strong> and still be in line with what the market charges \u2014 this is a limited-time early supporter deal. That\u2019s not cheap; it\u2019s a no-brainer: <strong>the easiest decision you\u2019ll make today.</strong></p>' +
-    '<p class="breakout"><strong>' + BREAKOUT_LINE + '.</strong> Monthly covers the current-month new leads; annual includes the full library queue on day one too.</p>' +
-    '<table class="compare-table"><thead><tr><th>Channel</th><th>Cost</th><th>What you get</th></tr></thead><tbody>' +
-    rows.map((r) => "<tr><td>" + r[0] + "</td><td><strong>" + r[1] + "</strong></td><td>" + r[2] + "</td></tr>").join("") +
-    '<tr class="ours"><td>' + esc(BRAND) + ' National \u2014 annual</td><td><strong>' + NAT_PER_LEAD + '/new lead</strong></td><td>' + approxCount(NAT_NEW30) + ' new pre-opening venues/mo (' + NEW30_PCT + '% of tracked records), plus the full library queue \u2014 ' + fmt(LIBRARY_RECORDS) + ' extra records on day one (' + LIBRARY_PCT + '% of tracked), which brings year one to ' + NAT_FIRST_YEAR_PER_LEAD + '/lead across ' + approxLeads(NAT_FIRST_YEAR_LEADS) + ' leads</td></tr>' +
-    '<tr class="ours"><td>' + esc(BRAND) + ' National \u2014 monthly</td><td><strong>' + NAT_PER_LEAD_MONTHLY + '/new lead</strong></td><td>Same ' + approxCount(NAT_NEW30) + ' new venues/mo, trailing 30 days; full library as a one-time $' + PRICE_LIBRARY_NATIONAL + ' add-on (~2\u00a2/lead)</td></tr>' +
+    '<p>Other channels charge <strong>$70\u2013$150/lead</strong>. Ours: <strong>' + NAT_FIRST_YEAR_PER_LEAD + '/lead in year one</strong> on annual (' + NAT_PER_LEAD_MONTHLY + ' monthly) \u2014 1,000x less. <strong>The easiest decision you\u2019ll make today.</strong></p>' +
+    '<table class="compare-table"><tbody>' +
+    '<tr><td>Bought leads / Google Ads</td><td><strong>$70\u2013$150/lead</strong></td></tr>' +
+    '<tr class="ours"><td>' + esc(BRAND) + ' National \u2014 annual</td><td><strong>' + NAT_FIRST_YEAR_PER_LEAD + '/lead</strong> year one, library included</td></tr>' +
+    '<tr class="ours"><td>' + esc(BRAND) + ' National \u2014 monthly</td><td><strong>' + NAT_PER_LEAD_MONTHLY + '/lead</strong> on new adds</td></tr>' +
     "</tbody></table>" +
-    '<p class="muted small">Benchmarks: WordStream Google Ads 2025 (~$70 average cost per lead); bought-lead range is typical market pricing per lead. Our figures are the National launch price divided by new leads first seen in the last 30 days (' + fmt(NAT_NEW30) + '), a floor \u2014 ' + UNDATED_STATES.join(", ") + ' carry no filing dates, so their new filings aren\u2019t counted yet.</p></div>';
+    '<p class="muted small">Benchmarks: WordStream Google Ads 2025; typical bought-lead pricing.</p>' +
+    '<details class="calc-details"><summary>How we calculate this</summary>' +
+    '<p>' + BREAKOUT_LINE + '. Annual includes the full library on day one; monthly covers new adds + trailing 30 days (library one-time $' + PRICE_LIBRARY_NATIONAL + ').</p>' +
+    '<p>National annual, year one: $' + fmt(PRICE_NATIONAL_ANNUAL) + ' \u00f7 (' + fmt(LIBRARY_RECORDS) + ' library records day one + ~' + fmt(NEW30) + ' new/mo \u00d7 12 \u2248 ' + approxLeads(NAT_FIRST_YEAR_LEADS).slice(1) + ' leads) = ' + NAT_FIRST_YEAR_PER_LEAD + '/lead. On new adds alone: ' + NAT_PER_LEAD + '/lead annual, ' + NAT_PER_LEAD_MONTHLY + '/lead monthly ($' + PRICE_NATIONAL_MONTHLY + ' \u00f7 ' + fmt(NAT_NEW30) + ').</p>' +
+    '<p>Texas example: $' + fmt(TX_PRICING.annual * 12) + '/yr \u00f7 (' + fmt(TX_LIBRARY_RECORDS) + ' day one + ~' + fmt(TX_NEW30) + '/mo \u00d7 12) = ' + TX_FIRST_YEAR_PER_LEAD + '/lead in year one, vs ' + TX_MONTHLY_PER_LEAD + ' monthly. New-lead counts are a floor \u2014 ' + UNDATED_STATES.join(", ") + ' publish no filing dates, so their new filings aren\u2019t counted yet.</p>' +
+    "</details></div>";
 }
 
 function pricingDetailStrip(ref) {
   return '<div class="pricing-detail">' +
-    '<div><strong>' + BREAKOUT_LINE + '.</strong><span>Annual includes the full library queue on day one; monthly covers new adds + trailing 30 days, library one-time.</span></div>' +
-    '<div><strong>National annual, year one: ' + approxLeads(NAT_FIRST_YEAR_LEADS) + ' leads \u00b7 ' + NAT_FIRST_YEAR_PER_LEAD + '/lead.</strong><span>$' + fmt(PRICE_NATIONAL_ANNUAL) + ' \u00f7 (' + fmt(LIBRARY_RECORDS) + ' library records on day one + ~' + fmt(NEW30) + ' new/mo \u00d7 12). Monthly plan: ' + NAT_MONTHLY_PER_LEAD + '/lead on new adds alone. Texas example: $' + fmt(TX_PRICING.annual * 12) + '/yr \u00f7 (' + fmt(TX_LIBRARY_RECORDS) + ' day one + ~' + fmt(TX_NEW30) + '/mo \u00d7 12 \u2248 ' + approxLeads(TX_FIRST_YEAR_LEADS).slice(1) + ' leads) = ' + TX_FIRST_YEAR_PER_LEAD + '/lead in year one, vs ' + TX_MONTHLY_PER_LEAD + ' monthly.</span></div>' +
-    '<div><strong>' + NATIONAL_COVERAGE_LINE + '.</strong><span>' + STATE_LIST + '. New states included at no extra charge.</span></div>' +
-    '<p class="pricing-launch">' + LAUNCH_LINE + ' State prices scale with records tracked ($' + PRICE_STATE_MIN + ' floor); National launch discount 75% annual / 50% monthly.</p></div>';
+    '<div><strong>~' + fmt(NEW30) + ' new leads/mo</strong><span>Plus ' + fmt(LIBRARY_RECORDS) + ' library records on day one with annual.</span></div>' +
+    '<div><strong>' + NAT_FIRST_YEAR_PER_LEAD + '/lead in year one</strong><span>National annual, library included. Monthly: ' + NAT_MONTHLY_PER_LEAD + '/lead.</span></div>' +
+    '<div><strong>' + NATIONAL_COVERAGE_LINE + '</strong><span>New states included at no extra charge.</span></div>' +
+    '<p class="pricing-launch">Limited-time launch pricing \u2014 will increase after launch. State prices scale with records tracked, from $' + PRICE_STATE_MIN + '/mo.</p></div>';
 }
 // Two plans (Single State, National) x two billing intervals, Stripe
 // pricing-table simplicity: one card element each, JS (lead-form.js) swaps

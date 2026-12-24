@@ -165,6 +165,9 @@ table caption{text-align:left;font-weight:600;margin-bottom:6px}
 .launch-banner span{font-size:.95rem}
 .launch-badge{display:inline-block;align-self:flex-start;background:#fdf3e3;border:1.5px solid var(--gold);color:var(--accent2);font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border-radius:999px;margin:10px 0 4px}
 .lead-compare>p{font-size:1.02rem}
+.lead-compare .calc-details{border-bottom:0;padding:10px 0 0}
+.lead-compare .calc-details summary{font-size:.92rem;color:var(--muted)}
+.lead-compare .calc-details p{font-size:.9rem;line-height:1.55}
 
 /* Clean formatted CSV sample preview */
 .csv-preview{overflow-x:auto;-webkit-overflow-scrolling:touch;box-shadow:0 6px 24px rgba(20,33,61,.06)}
@@ -264,10 +267,10 @@ ul.plan-features{gap:14px;margin:0 0 28px}
 .addon-line{min-height:1.5em}
 
 /* Slider billing toggle + per-card save badge (2026-12-24) */
-.billing-toggle{position:relative;display:flex;width:280px;max-width:100%;padding:4px;gap:0}
-.billing-toggle .toggle-thumb{position:absolute;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);border-radius:999px;background:var(--ink);box-shadow:0 2px 8px rgba(20,33,61,.22);transition:transform .32s cubic-bezier(.4,0,.2,1)}
+.billing-toggle{position:relative;display:flex;box-sizing:border-box;width:280px;max-width:100%;padding:4px;gap:0}
+.billing-toggle .toggle-thumb{position:absolute;top:4px;left:4px;width:calc((100% - 8px)/2);height:calc(100% - 8px);border-radius:999px;background:var(--ink);box-shadow:0 2px 8px rgba(20,33,61,.22);transition:transform .32s cubic-bezier(.4,0,.2,1)}
 .billing-toggle:has(input[value="monthly"]:checked) .toggle-thumb{transform:translateX(100%)}
-.billing-toggle label{position:relative;z-index:1;flex:1;padding:10px 0;text-align:center;font-size:.95rem;font-weight:600;letter-spacing:.01em;color:var(--muted);background:transparent;box-shadow:none;transition:color .25s ease}
+.billing-toggle label{position:relative;z-index:1;display:flex;flex:1 1 0;min-width:0;align-items:center;justify-content:center;padding:10px 0;border:0;border-radius:999px;text-align:center;font-size:.95rem;font-weight:600;letter-spacing:.01em;color:var(--muted);background:transparent;box-shadow:none;transition:color .25s ease}
 .billing-toggle label:hover{color:var(--ink)}
 .billing-toggle input:checked+label{background:transparent;color:#fff;box-shadow:none}
 .billing-toggle input:checked+label:hover{color:#fff}
