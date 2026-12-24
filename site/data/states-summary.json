@@ -1,16 +1,16 @@
 {
   "brand": "Liquor Permit Leads",
-  "generatedAt": "2026-12-23T22:54:12.767Z",
+  "generatedAt": "2026-12-24T03:18:41.094Z",
   "national": {
     "statesCovered": 12,
     "pendingStates": 9,
     "newlyIssuedStates": 3,
-    "pendingTotal": 14146,
-    "newlyIssuedTotal": 1820,
-    "allTotal": 15966,
-    "queueOpen": 14146,
-    "newLast7": 452,
-    "newLast30": 1811,
+    "pendingTotal": 14129,
+    "newlyIssuedTotal": 1803,
+    "allTotal": 15932,
+    "queueOpen": 14129,
+    "newLast7": 378,
+    "newLast30": 1736,
     "trackingNote": "newLast7/newLast30 count records first seen in that window (filing date where published, else first daily snapshot containing the record). Backfilled undated records are excluded until observed turnover accumulates."
   },
   "refreshLog": [
@@ -27,7 +27,7 @@
     {
       "state": "NY",
       "status": "fresh",
-      "count": 2979
+      "count": 2961
     },
     {
       "state": "VA",
@@ -37,7 +37,7 @@
     {
       "state": "PA",
       "status": "fresh",
-      "count": 753
+      "count": 755
     },
     {
       "state": "CT",
@@ -67,12 +67,12 @@
     {
       "state": "FL",
       "status": "fresh",
-      "count": 1165
+      "count": 1148
     },
     {
       "state": "OH",
       "status": "fresh",
-      "count": 1605
+      "count": 1604
     }
   ],
   "states": {
@@ -83,7 +83,7 @@
       "feedKind": "pending",
       "count": 775,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-23T22:24:04.622074+00:00",
+      "fetchedAt": "2026-12-24T03:18:42.336954+00:00",
       "sourceMeta": {
         "rawRows": 775
       },
@@ -762,10 +762,10 @@
           "freshestDate": "2026-12-21"
         }
       },
-      "newLast7": 165,
-      "newLast30": 590,
+      "newLast7": 136,
+      "newLast30": 569,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T22:24:04.622074+00:00"
+      "lastGoodAt": "2026-12-24T03:18:42.336954+00:00"
     },
     "CA": {
       "code": "CA",
@@ -774,7 +774,7 @@
       "feedKind": "pending",
       "count": 5599,
       "freshestDate": "",
-      "fetchedAt": "2026-12-23T22:24:21.185556+00:00",
+      "fetchedAt": "2026-12-24T03:18:52.359725+00:00",
       "sourceMeta": {
         "rawRows": 129423,
         "pendingTypeRows": 7109,
@@ -1293,44 +1293,44 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T22:24:21.185556+00:00"
+      "lastGoodAt": "2026-12-24T03:18:52.359725+00:00"
     },
     "NY": {
       "code": "NY",
       "slug": "new-york",
       "name": "New York",
       "feedKind": "pending",
-      "count": 2979,
-      "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-23T22:24:06.917448+00:00",
+      "count": 2961,
+      "freshestDate": "2026-12-23",
+      "fetchedAt": "2026-12-24T03:18:43.527281+00:00",
       "sourceMeta": {
-        "rawRows": 2979
+        "rawRows": 2961
       },
       "areaCount": 65,
       "topAreas": [
         {
           "name": "New York",
-          "count": 619
+          "count": 615
         },
         {
           "name": "Kings",
-          "count": 442
+          "count": 440
         },
         {
           "name": "Queens",
-          "count": 340
+          "count": 337
         },
         {
           "name": "Suffolk",
-          "count": 185
+          "count": 183
         },
         {
           "name": "Nassau",
-          "count": 182
+          "count": 180
         },
         {
           "name": "Bronx",
-          "count": 155
+          "count": 153
         },
         {
           "name": "Westchester",
@@ -1338,7 +1338,7 @@
         },
         {
           "name": "Erie",
-          "count": 104
+          "count": 102
         },
         {
           "name": "Monroe",
@@ -1354,37 +1354,37 @@
         },
         {
           "name": "Onondaga",
-          "count": 51
+          "count": 50
         }
       ],
       "permitTypes": [
         {
           "type": "340 – Restaurant",
-          "count": 798
+          "count": 793
         },
         {
           "type": "81 – Grocery Store",
-          "count": 701
-        },
-        {
-          "type": "240 – Restaurant",
-          "count": 325
+          "count": 696
         },
         {
           "type": "370 – Food & Beverage Business",
           "count": 324
         },
         {
+          "type": "240 – Restaurant",
+          "count": 323
+        },
+        {
           "type": "100 – Liquor Store",
-          "count": 178
+          "count": 176
         },
         {
           "type": "71 – Grocery Store",
-          "count": 163
+          "count": 160
         },
         {
           "type": "267 – Food & Beverage Business",
-          "count": 121
+          "count": 122
         },
         {
           "type": "346 – Catering Establishment",
@@ -1407,11 +1407,11 @@
           "count": 13
         },
         {
-          "type": "417 – Cabaret",
-          "count": 12
+          "type": "2 – Wholesale Beer",
+          "count": 11
         },
         {
-          "type": "2 – Wholesale Beer",
+          "type": "417 – Cabaret",
           "count": 11
         },
         {
@@ -1420,35 +1420,51 @@
         }
       ],
       "statuses": {
-        "IntakeComplete": 1132,
-        "Under Review": 1003,
-        "Conditionally Approved": 780,
-        "Reconsideration": 64
+        "IntakeComplete": 1107,
+        "Under Review": 1020,
+        "Conditionally Approved": 777,
+        "Reconsideration": 57
       },
       "venueCategories": {
-        "Restaurant": 1623,
-        "Grocery": 878,
-        "Liquor / package store": 178,
+        "Restaurant": 1617,
+        "Grocery": 870,
+        "Liquor / package store": 176,
         "Caterer / event venue": 78,
         "Hotel": 52,
         "Producer (brewery/winery/distillery)": 48,
         "Other / unclassified": 46,
         "Distributor / wholesale": 25,
-        "Private club": 24,
-        "Bar / on-premise": 15,
+        "Private club": 23,
+        "Bar / on-premise": 14,
         "Shipper / carrier (non-venue)": 12
       },
       "statusStages": {
-        "intake": 1132,
-        "in_review": 1003,
-        "conditionally_approved": 780,
-        "hearing": 64
+        "intake": 1107,
+        "in_review": 1020,
+        "conditionally_approved": 777,
+        "hearing": 57
       },
       "eventTypes": {
-        "new_application": 2979
+        "new_application": 2961
       },
-      "queueOpen": 2979,
+      "queueOpen": 2961,
       "samples": [
+        {
+          "date": "2026-12-23",
+          "name": "C•• SP•••• BO•• IN••",
+          "permitType": "370 – Food & Beverage Business",
+          "city": "Cazenovia",
+          "area": "Madison",
+          "status": "IntakeComplete"
+        },
+        {
+          "date": "2026-12-23",
+          "name": "Go•••• Wi•••• L••",
+          "permitType": "370 – Food & Beverage Business",
+          "city": "Brooklyn",
+          "area": "Kings",
+          "status": "IntakeComplete"
+        },
         {
           "date": "2026-12-22",
           "name": "I•• Co•••• L••",
@@ -1472,22 +1488,6 @@
           "city": "Jamaica",
           "area": "Queens",
           "status": "IntakeComplete"
-        },
-        {
-          "date": "2026-12-21",
-          "name": "FO••• PO••• BE•• CO•••• L••",
-          "permitType": "370 – Food & Beverage Business",
-          "city": "Brooklyn",
-          "area": "Kings",
-          "status": "IntakeComplete"
-        },
-        {
-          "date": "2026-12-21",
-          "name": "Ne•• & Si•• Co••",
-          "permitType": "100 – Liquor Store",
-          "city": "New York",
-          "area": "New York",
-          "status": "IntakeComplete"
         }
       ],
       "metros": {
@@ -1495,7 +1495,7 @@
           "slug": "manhattan",
           "name": "Manhattan",
           "label": "Manhattan (New York County)",
-          "count": 619,
+          "count": 615,
           "permitTypes": [
             {
               "type": "340 – Restaurant",
@@ -1503,19 +1503,19 @@
             },
             {
               "type": "240 – Restaurant",
-              "count": 87
+              "count": 86
             },
             {
               "type": "81 – Grocery Store",
-              "count": 74
+              "count": 73
             },
             {
               "type": "370 – Food & Beverage Business",
-              "count": 54
+              "count": 52
             },
             {
               "type": "267 – Food & Beverage Business",
-              "count": 44
+              "count": 45
             },
             {
               "type": "346 – Catering Establishment",
@@ -1527,7 +1527,7 @@
             },
             {
               "type": "71 – Grocery Store",
-              "count": 16
+              "count": 15
             }
           ],
           "samples": [
@@ -1578,15 +1578,15 @@
           "slug": "brooklyn",
           "name": "Brooklyn",
           "label": "Brooklyn (Kings County)",
-          "count": 442,
+          "count": 440,
           "permitTypes": [
             {
               "type": "340 – Restaurant",
-              "count": 104
+              "count": 103
             },
             {
               "type": "81 – Grocery Store",
-              "count": 101
+              "count": 100
             },
             {
               "type": "240 – Restaurant",
@@ -1594,11 +1594,11 @@
             },
             {
               "type": "370 – Food & Beverage Business",
-              "count": 54
+              "count": 55
             },
             {
               "type": "71 – Grocery Store",
-              "count": 44
+              "count": 43
             },
             {
               "type": "100 – Liquor Store",
@@ -1614,6 +1614,14 @@
             }
           ],
           "samples": [
+            {
+              "date": "2026-12-23",
+              "name": "Go•••• Wi•••• L••",
+              "permitType": "370 – Food & Beverage Business",
+              "city": "Brooklyn",
+              "area": "Kings",
+              "status": "IntakeComplete"
+            },
             {
               "date": "2026-12-22",
               "name": "I•• Co•••• L••",
@@ -1645,23 +1653,15 @@
               "city": "Brooklyn",
               "area": "Kings",
               "status": "IntakeComplete"
-            },
-            {
-              "date": "2026-12-15",
-              "name": "Me•• Po••• B•• L••",
-              "permitType": "370 – Food & Beverage Business",
-              "city": "Brooklyn",
-              "area": "Kings",
-              "status": "Under Review"
             }
           ],
-          "freshestDate": "2026-12-22"
+          "freshestDate": "2026-12-23"
         },
         "queens": {
           "slug": "queens",
           "name": "Queens",
           "label": "Queens County",
-          "count": 340,
+          "count": 337,
           "permitTypes": [
             {
               "type": "81 – Grocery Store",
@@ -1681,11 +1681,11 @@
             },
             {
               "type": "71 – Grocery Store",
-              "count": 28
+              "count": 27
             },
             {
               "type": "100 – Liquor Store",
-              "count": 24
+              "count": 23
             },
             {
               "type": "267 – Food & Beverage Business",
@@ -1744,15 +1744,15 @@
           "slug": "long-island",
           "name": "Long Island",
           "label": "Long Island (Nassau & Suffolk Counties)",
-          "count": 367,
+          "count": 363,
           "permitTypes": [
             {
               "type": "340 – Restaurant",
-              "count": 119
+              "count": 118
             },
             {
               "type": "81 – Grocery Store",
-              "count": 91
+              "count": 89
             },
             {
               "type": "240 – Restaurant",
@@ -1764,7 +1764,7 @@
             },
             {
               "type": "100 – Liquor Store",
-              "count": 27
+              "count": 26
             },
             {
               "type": "267 – Food & Beverage Business",
@@ -1825,9 +1825,9 @@
         }
       },
       "newLast7": 22,
-      "newLast30": 289,
+      "newLast30": 266,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T22:24:06.917448+00:00"
+      "lastGoodAt": "2026-12-24T03:18:43.527281+00:00"
     },
     "VA": {
       "code": "VA",
@@ -1836,7 +1836,7 @@
       "feedKind": "pending",
       "count": 1701,
       "freshestDate": "",
-      "fetchedAt": "2026-12-23T22:24:45.004594+00:00",
+      "fetchedAt": "2026-12-24T03:19:05.822194+00:00",
       "sourceMeta": {
         "rawRows": 68445,
         "applicationRows": 1705,
@@ -2277,18 +2277,18 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T22:24:45.004594+00:00"
+      "lastGoodAt": "2026-12-24T03:19:05.822194+00:00"
     },
     "PA": {
       "code": "PA",
       "slug": "pennsylvania",
       "name": "Pennsylvania",
       "feedKind": "pending",
-      "count": 753,
+      "count": 755,
       "freshestDate": "",
-      "fetchedAt": "2026-12-23T22:25:00.515927+00:00",
+      "fetchedAt": "2026-12-24T03:19:17.481744+00:00",
       "sourceMeta": {
-        "rawRows": 61516
+        "rawRows": 61518
       },
       "areaCount": 60,
       "topAreas": [
@@ -2298,7 +2298,7 @@
         },
         {
           "name": "Allegheny",
-          "count": 90
+          "count": 91
         },
         {
           "name": "York",
@@ -2404,27 +2404,35 @@
         }
       ],
       "statuses": {
-        "Pending": 753
+        "Pending": 755
       },
       "venueCategories": {
         "Restaurant": 415,
         "Producer (brewery/winery/distillery)": 184,
         "Hotel": 57,
-        "Other / unclassified": 35,
+        "Other / unclassified": 36,
         "Distributor / wholesale": 27,
         "Shipper / carrier (non-venue)": 26,
         "Private club": 4,
-        "Caterer / event venue": 3,
-        "Bar / on-premise": 2
+        "Bar / on-premise": 3,
+        "Caterer / event venue": 3
       },
       "statusStages": {
-        "in_review": 753
+        "in_review": 755
       },
       "eventTypes": {
-        "new_application": 753
+        "new_application": 755
       },
-      "queueOpen": 753,
+      "queueOpen": 755,
       "samples": [
+        {
+          "date": "",
+          "name": "Not listed",
+          "permitType": "Alcohol Non-Beverage",
+          "city": "Ohara",
+          "area": "Allegheny",
+          "status": "Pending"
+        },
         {
           "date": "",
           "name": "S•• ••• L••",
@@ -2455,14 +2463,6 @@
           "permitType": "Restaurant (Liquor)",
           "city": "Marple",
           "area": "Delaware",
-          "status": "Pending"
-        },
-        {
-          "date": "",
-          "name": "GA•••• RE•••• & B•• L••",
-          "permitType": "Restaurant (Liquor)",
-          "city": "Bensalem",
-          "area": "Bucks",
           "status": "Pending"
         }
       ],
@@ -2554,7 +2554,7 @@
           "slug": "pittsburgh",
           "name": "Pittsburgh",
           "label": "Pittsburgh (Allegheny County)",
-          "count": 90,
+          "count": 91,
           "permitTypes": [
             {
               "type": "Restaurant (Liquor)",
@@ -2592,6 +2592,14 @@
           "samples": [
             {
               "date": "",
+              "name": "Not listed",
+              "permitType": "Alcohol Non-Beverage",
+              "city": "Ohara",
+              "area": "Allegheny",
+              "status": "Pending"
+            },
+            {
+              "date": "",
               "name": "S•• ••• L••",
               "permitType": "Restaurant (Liquor)",
               "city": "Pennsbury Village",
@@ -2621,14 +2629,6 @@
               "city": "Pittsburgh",
               "area": "Allegheny",
               "status": "Pending"
-            },
-            {
-              "date": "",
-              "name": "WI••• O•• AM••••",
-              "permitType": "Limited Winery",
-              "city": "McKeesport",
-              "area": "Allegheny",
-              "status": "Pending"
             }
           ],
           "freshestDate": ""
@@ -2637,7 +2637,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T22:25:00.515927+00:00"
+      "lastGoodAt": "2026-12-24T03:19:17.481744+00:00"
     },
     "CT": {
       "code": "CT",
@@ -2646,7 +2646,7 @@
       "feedKind": "pending",
       "count": 362,
       "freshestDate": "",
-      "fetchedAt": "2026-12-23T22:25:03.991494+00:00",
+      "fetchedAt": "2026-12-24T03:19:18.304810+00:00",
       "sourceMeta": {
         "rawRows": 362
       },
@@ -2987,7 +2987,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T22:25:03.991494+00:00"
+      "lastGoodAt": "2026-12-24T03:19:18.304810+00:00"
     },
     "IN": {
       "code": "IN",
@@ -2996,7 +2996,7 @@
       "feedKind": "pending",
       "count": 227,
       "freshestDate": "2026-12-18",
-      "fetchedAt": "2026-12-23T22:25:17.469515+00:00",
+      "fetchedAt": "2026-12-24T03:19:30.174228+00:00",
       "sourceMeta": {
         "rawRows": 17082
       },
@@ -3341,10 +3341,10 @@
           "freshestDate": "2026-12-18"
         }
       },
-      "newLast7": 7,
-      "newLast30": 53,
+      "newLast7": 2,
+      "newLast30": 49,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T22:25:17.469515+00:00"
+      "lastGoodAt": "2026-12-24T03:19:30.174228+00:00"
     },
     "WA": {
       "code": "WA",
@@ -3353,7 +3353,7 @@
       "feedKind": "pending",
       "count": 145,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-23T22:25:23.924133+00:00",
+      "fetchedAt": "2026-12-24T03:19:31.265939+00:00",
       "sourceMeta": {
         "sectionRecords": 2082,
         "cannabisExcluded": 20,
@@ -3707,10 +3707,10 @@
           "freshestDate": "2026-12-23"
         }
       },
-      "newLast7": 35,
+      "newLast7": 28,
       "newLast30": 145,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T22:25:23.924133+00:00"
+      "lastGoodAt": "2026-12-24T03:19:31.265939+00:00"
     },
     "CO": {
       "code": "CO",
@@ -3719,7 +3719,7 @@
       "feedKind": "newly-issued",
       "count": 430,
       "freshestDate": "2026-11-30",
-      "fetchedAt": "2026-12-23T22:25:25.672647+00:00",
+      "fetchedAt": "2026-12-24T03:19:32.114076+00:00",
       "sourceMeta": {
         "rawRows": 527,
         "tobaccoOrEventExcluded": 97
@@ -4068,9 +4068,9 @@
         }
       },
       "newLast7": 0,
-      "newLast30": 31,
+      "newLast30": 23,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T22:25:25.672647+00:00"
+      "lastGoodAt": "2026-12-24T03:19:32.114076+00:00"
     },
     "MO": {
       "code": "MO",
@@ -4079,7 +4079,7 @@
       "feedKind": "newly-issued",
       "count": 225,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-23T22:25:27.539421+00:00",
+      "fetchedAt": "2026-12-24T03:19:33.468018+00:00",
       "sourceMeta": {
         "rawRows": 312,
         "closedOrInactiveExcluded": 87
@@ -4426,28 +4426,28 @@
           "freshestDate": "2026-12-22"
         }
       },
-      "newLast7": 89,
+      "newLast7": 76,
       "newLast30": 225,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T22:25:27.539421+00:00"
+      "lastGoodAt": "2026-12-24T03:19:33.468018+00:00"
     },
     "FL": {
       "code": "FL",
       "slug": "florida",
       "name": "Florida",
       "feedKind": "newly-issued",
-      "count": 1165,
+      "count": 1148,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-23T22:25:31.115194+00:00",
+      "fetchedAt": "2026-12-24T03:19:34.543309+00:00",
       "sourceMeta": {
         "rawRows": 52572,
         "windowDays": 90,
-        "cutoff": "2026-09-24",
+        "cutoff": "2026-09-25",
         "excluded": {
           "noOriginalDate": 3919,
-          "outsideWindow": 47303,
-          "notCurrentOrTemp": 41,
-          "notActiveSecondary": 144
+          "outsideWindow": 47322,
+          "notCurrentOrTemp": 40,
+          "notActiveSecondary": 143
         },
         "lastModified": "",
         "cadence": "DBPR extract refreshed weekly"
@@ -4456,7 +4456,7 @@
       "topAreas": [
         {
           "name": "Miami-Dade",
-          "count": 137
+          "count": 135
         },
         {
           "name": "Broward",
@@ -4464,15 +4464,15 @@
         },
         {
           "name": "Orange",
-          "count": 82
+          "count": 81
         },
         {
           "name": "Pinellas",
-          "count": 68
+          "count": 65
         },
         {
           "name": "Palm Beach",
-          "count": 63
+          "count": 62
         },
         {
           "name": "Hillsborough",
@@ -4480,7 +4480,7 @@
         },
         {
           "name": "Duval",
-          "count": 51
+          "count": 48
         },
         {
           "name": "Lee",
@@ -4488,7 +4488,7 @@
         },
         {
           "name": "Polk",
-          "count": 42
+          "count": 40
         },
         {
           "name": "Sarasota",
@@ -4506,27 +4506,27 @@
       "permitTypes": [
         {
           "type": "2COP",
-          "count": 412
+          "count": 408
         },
         {
           "type": "2APS",
-          "count": 324
+          "count": 322
         },
         {
           "type": "4COP SFS",
-          "count": 240
+          "count": 235
         },
         {
           "type": "13CT",
-          "count": 45
+          "count": 43
         },
         {
           "type": "4COP",
-          "count": 29
+          "count": 28
         },
         {
           "type": "4COP S",
-          "count": 22
+          "count": 21
         },
         {
           "type": "1APS",
@@ -4534,7 +4534,7 @@
         },
         {
           "type": "3PS",
-          "count": 17
+          "count": 16
         },
         {
           "type": "11C",
@@ -4554,7 +4554,7 @@
         },
         {
           "type": "1COP",
-          "count": 5
+          "count": 4
         },
         {
           "type": "4COP SH",
@@ -4566,23 +4566,23 @@
         }
       ],
       "statuses": {
-        "Recently issued": 1050,
-        "Recently issued (temporary)": 115
+        "Recently issued": 1034,
+        "Recently issued (temporary)": 114
       },
       "venueCategories": {
-        "Restaurant": 729,
-        "Grocery": 343,
-        "Caterer / event venue": 45,
-        "Liquor / package store": 17,
+        "Restaurant": 717,
+        "Grocery": 341,
+        "Caterer / event venue": 43,
+        "Liquor / package store": 16,
         "Hotel": 14,
         "Private club": 14,
         "Other / unclassified": 3
       },
       "statusStages": {
-        "issued": 1165
+        "issued": 1148
       },
       "eventTypes": {
-        "newly_issued": 1165
+        "newly_issued": 1148
       },
       "queueOpen": 0,
       "samples": [
@@ -4632,11 +4632,11 @@
           "slug": "miami",
           "name": "Miami",
           "label": "Miami-Dade & Broward Counties",
-          "count": 235,
+          "count": 233,
           "permitTypes": [
             {
               "type": "2COP",
-              "count": 89
+              "count": 88
             },
             {
               "type": "2APS",
@@ -4644,7 +4644,7 @@
             },
             {
               "type": "4COP SFS",
-              "count": 42
+              "count": 41
             },
             {
               "type": "13CT",
@@ -4715,7 +4715,7 @@
           "slug": "orlando",
           "name": "Orlando",
           "label": "Orlando (Orange County)",
-          "count": 82,
+          "count": 81,
           "permitTypes": [
             {
               "type": "2COP",
@@ -4734,16 +4734,16 @@
               "count": 7
             },
             {
-              "type": "13CT",
-              "count": 2
-            },
-            {
               "type": "3PS",
               "count": 2
             },
             {
               "type": "4COP S",
               "count": 2
+            },
+            {
+              "type": "13CT",
+              "count": 1
             },
             {
               "type": "4COP",
@@ -4798,15 +4798,15 @@
           "slug": "tampa",
           "name": "Tampa",
           "label": "Tampa Bay (Hillsborough & Pinellas Counties)",
-          "count": 126,
+          "count": 123,
           "permitTypes": [
             {
               "type": "2COP",
-              "count": 48
+              "count": 47
             },
             {
               "type": "2APS",
-              "count": 35
+              "count": 34
             },
             {
               "type": "4COP SFS",
@@ -4814,7 +4814,7 @@
             },
             {
               "type": "4COP",
-              "count": 7
+              "count": 6
             },
             {
               "type": "1APS",
@@ -4881,11 +4881,11 @@
           "slug": "jacksonville",
           "name": "Jacksonville",
           "label": "Jacksonville (Duval County)",
-          "count": 51,
+          "count": 48,
           "permitTypes": [
             {
               "type": "2COP",
-              "count": 26
+              "count": 25
             },
             {
               "type": "2APS",
@@ -4893,7 +4893,7 @@
             },
             {
               "type": "4COP SFS",
-              "count": 9
+              "count": 8
             },
             {
               "type": "13CT",
@@ -4901,10 +4901,6 @@
             },
             {
               "type": "11C",
-              "count": 1
-            },
-            {
-              "type": "1COP",
               "count": 1
             }
           ],
@@ -4956,7 +4952,7 @@
           "slug": "palm-beach",
           "name": "Palm Beach",
           "label": "Palm Beach County",
-          "count": 63,
+          "count": 62,
           "permitTypes": [
             {
               "type": "2COP",
@@ -4979,11 +4975,11 @@
               "count": 2
             },
             {
-              "type": "4COP S",
-              "count": 2
+              "type": "3PS",
+              "count": 1
             },
             {
-              "type": "3PS",
+              "type": "4COP S",
               "count": 1
             },
             {
@@ -5036,33 +5032,32 @@
           "freshestDate": "2026-12-18"
         }
       },
-      "newLast7": 84,
-      "newLast30": 294,
+      "newLast7": 72,
+      "newLast30": 281,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T22:25:31.115194+00:00"
+      "lastGoodAt": "2026-12-24T03:19:34.543309+00:00"
     },
     "OH": {
       "code": "OH",
       "slug": "ohio",
       "name": "Ohio",
       "feedKind": "pending",
-      "count": 1605,
+      "count": 1604,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-23T22:54:07.361103+00:00",
+      "fetchedAt": "2026-12-24T03:20:44.863297+00:00",
       "sourceMeta": {
         "modelName": "DOLC Public Data Model",
         "lastRefreshTime": "2026-12-23T13:07:29.87",
         "nextRefreshTime": "2026-12-24T08:00:00",
         "resourceKeyDiscoveredLive": true,
         "modelId": 1603692,
-        "resumedFromCheckpointRows": 2541,
         "sinceDays": 540,
-        "pages": 8,
-        "rawPermitClassRows": 3853,
+        "pages": 22,
+        "rawPermitClassRows": 3852,
         "truncated": false,
         "excluded": {
           "group:Solicitors": 32,
-          "group:Supplier": 105,
+          "group:Supplier": 106,
           "group:Shipping": 38,
           "group:Transportation/Warehouse": 5,
           "group:Wholesale Distributor": 10,
@@ -5184,7 +5179,7 @@
         }
       ],
       "statuses": {
-        "Pending — new application (In Process / Under Review)": 509,
+        "Pending — new application (In Process / Under Review)": 508,
         "Pending — transfer of owner (In Process / Under Review)": 423,
         "Pending — new application (Waiting on Applicant)": 236,
         "Pending — transfer of owner (Waiting on Applicant)": 195,
@@ -5202,20 +5197,20 @@
       "venueCategories": {
         "Bar / on-premise": 928,
         "Retail (off-premise)": 566,
-        "Producer (brewery/winery/distillery)": 50,
+        "Producer (brewery/winery/distillery)": 49,
         "Restaurant": 29,
         "Hotel": 25,
         "Other / unclassified": 7
       },
       "statusStages": {
         "transfer": 816,
-        "intake": 789
+        "intake": 788
       },
       "eventTypes": {
         "transfer": 816,
-        "new_application": 789
+        "new_application": 788
       },
-      "queueOpen": 1605,
+      "queueOpen": 1604,
       "samples": [
         {
           "date": "2026-12-22",
@@ -5758,10 +5753,10 @@
           "freshestDate": "2026-12-18"
         }
       },
-      "newLast7": 50,
-      "newLast30": 184,
+      "newLast7": 42,
+      "newLast30": 178,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-23T22:54:07.361103+00:00"
+      "lastGoodAt": "2026-12-24T03:20:44.863297+00:00"
     }
   }
 }

@@ -7,14 +7,14 @@
     "page": "https://data.texas.gov/dataset/Pending-Original-New-Primary-and-Subordinate-Licen/mxm5-tdpj",
     "sourceUpdatedAt": "2026-12-23T12:55:04.000Z"
   },
-  "generatedAt": "2026-12-23T22:54:15.173Z",
+  "generatedAt": "2026-12-24T03:20:46.419Z",
   "statewide": {
     "total": 775,
     "primaryApplications": 530,
     "subordinateApplications": 245,
     "retailVenueApplications": 496,
-    "filedLast30Days": 590,
-    "filedLast90Days": 694,
+    "filedLast30Days": 569,
+    "filedLast90Days": 693,
     "statuses": {
       "Pending – In Review": 700,
       "Received": 75
@@ -1350,31 +1350,31 @@
       "county": "Dallas",
       "total": 75,
       "primaryApplications": 40,
-      "filedLast30Days": 61
+      "filedLast30Days": 60
     },
     {
       "county": "Travis",
       "total": 47,
       "primaryApplications": 29,
-      "filedLast30Days": 37
+      "filedLast30Days": 36
     },
     {
       "county": "Tarrant",
       "total": 43,
       "primaryApplications": 31,
-      "filedLast30Days": 32
+      "filedLast30Days": 30
     },
     {
       "county": "Bexar",
       "total": 37,
       "primaryApplications": 24,
-      "filedLast30Days": 29
+      "filedLast30Days": 25
     },
     {
       "county": "El Paso",
       "total": 29,
       "primaryApplications": 15,
-      "filedLast30Days": 20
+      "filedLast30Days": 19
     },
     {
       "county": "Collin",
@@ -1476,7 +1476,7 @@
       "county": "Parker",
       "total": 6,
       "primaryApplications": 3,
-      "filedLast30Days": 5
+      "filedLast30Days": 3
     },
     {
       "county": "Webb",
@@ -1506,7 +1506,7 @@
       "county": "Jones",
       "total": 5,
       "primaryApplications": 3,
-      "filedLast30Days": 5
+      "filedLast30Days": 3
     },
     {
       "county": "Chambers",
@@ -1524,7 +1524,7 @@
       "county": "Ellis",
       "total": 4,
       "primaryApplications": 4,
-      "filedLast30Days": 3
+      "filedLast30Days": 1
     },
     {
       "county": "Jefferson",
@@ -1602,7 +1602,7 @@
       "county": "Jasper",
       "total": 3,
       "primaryApplications": 3,
-      "filedLast30Days": 2
+      "filedLast30Days": 0
     },
     {
       "county": "Johnson",
@@ -1674,7 +1674,7 @@
       "county": "Henderson",
       "total": 2,
       "primaryApplications": 2,
-      "filedLast30Days": 2
+      "filedLast30Days": 1
     },
     {
       "county": "Hill",
@@ -1782,7 +1782,7 @@
       "county": "Winkler",
       "total": 2,
       "primaryApplications": 1,
-      "filedLast30Days": 2
+      "filedLast30Days": 0
     },
     {
       "county": "Andrews",
@@ -1860,7 +1860,7 @@
       "county": "Coleman",
       "total": 1,
       "primaryApplications": 1,
-      "filedLast30Days": 1
+      "filedLast30Days": 0
     },
     {
       "county": "Colorado",
@@ -2299,7 +2299,7 @@
       "primaryApplications": 40,
       "subordinateApplications": 35,
       "retailVenueApplications": 38,
-      "filedLast30Days": 61,
+      "filedLast30Days": 60,
       "filedLast90Days": 69,
       "statuses": {
         "Pending – In Review": 62,
@@ -2527,7 +2527,7 @@
       "primaryApplications": 29,
       "subordinateApplications": 18,
       "retailVenueApplications": 28,
-      "filedLast30Days": 37,
+      "filedLast30Days": 36,
       "filedLast90Days": 45,
       "statuses": {
         "Pending – In Review": 42,
@@ -2737,7 +2737,7 @@
       "primaryApplications": 24,
       "subordinateApplications": 13,
       "retailVenueApplications": 23,
-      "filedLast30Days": 29,
+      "filedLast30Days": 25,
       "filedLast90Days": 35,
       "statuses": {
         "Pending – In Review": 35,
@@ -2937,7 +2937,7 @@
       "primaryApplications": 31,
       "subordinateApplications": 12,
       "retailVenueApplications": 26,
-      "filedLast30Days": 32,
+      "filedLast30Days": 30,
       "filedLast90Days": 35,
       "statuses": {
         "Pending – In Review": 42,
