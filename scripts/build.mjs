@@ -236,7 +236,7 @@ function productSchema(p) {
     "@context": "https://schema.org", "@type": "Product",
     name: BRAND + " – Liquor License Application Leads",
     description: "CSV subscription listing pending liquor license applications (and newly issued licenses in issued-feed states) across " + NATIONAL_COVERAGE_LINE + ", with business name, street address, city, county, permit type, status, and date where available. Delivered by email daily.",
-    brand: { "@type": "Brand", name: BRAND }, url: SITE + p, image: SITE + "/og-image.svg", category: "B2B sales leads / business data",
+    brand: { "@type": "Brand", name: BRAND }, url: SITE + p, image: SITE + "/og-image.svg", category: "B2B sales leads / business data", audience: { "@type": "BusinessAudience", audienceType: "Construction and build-out trades (general contractors, HVAC, plumbing, electrical, remodeling, design and architecture, landscaping, signage, kitchen equipment) and hospitality operations vendors (POS and payments, food and beverage distributors, commercial insurance, payroll, linen, pest control, music services) selling to new restaurants, bars, hotels, grocery and liquor stores, and event venues" },
     offers: [
       { "@type": "AggregateOffer", name: "Single State – annual (full library included)", description: "Limited-time launch pricing. " + STATE_RANGE + " depending on the state (priced by records tracked: " + STATE_PRICE_EXAMPLES + "). Any one of the " + STATE_COUNT + " covered states (" + COVERED_CODES.join(", ") + "). Full library queue included on day one (the state queue outside the last 30-day batch) plus daily new adds. Pricing could change at any time and will increase after launch.", priceCurrency: "USD", lowPrice: (PRICE_STATE_MIN * 12).toFixed(2), highPrice: (PRICE_STATE_MAX * 12).toFixed(2), offerCount: Object.keys(STATE_PRODUCTS).length, availability: "https://schema.org/InStock", url: SITE + "/pricing/" },
       { "@type": "AggregateOffer", name: "Single State – monthly", description: "Limited-time launch pricing. $" + PRICE_STATE_MONTHLY_MIN + "\u2013$" + PRICE_STATE_MONTHLY_MAX + "/mo depending on the state. New adds + trailing 30 days for any one covered state; full library available as a one-time $" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " add-on by state. Pricing could change at any time and will increase after launch.", priceCurrency: "USD", lowPrice: PRICE_STATE_MONTHLY_MIN.toFixed(2), highPrice: PRICE_STATE_MONTHLY_MAX.toFixed(2), offerCount: Object.keys(STATE_PRODUCTS).length, availability: "https://schema.org/InStock", url: SITE + "/pricing/" },
@@ -505,7 +505,7 @@ function homePage() {
     ["Why are some states labeled newly issued, and what are the mixed states?", "Colorado, Missouri, Florida, Tennessee, and New Jersey are newly-issued feeds; they list recently approved or newly issued licenses (New Jersey also surfaces new-operator transfers), labeled newly issued everywhere. Arizona, Illinois (Chicago), and Michigan combine a pending subset (interim permits, Chicago applications, conditional licenses) with newly issued venue licenses, each labeled by status."],
     ["What do you do to the data before delivery?", "We normalize permit codes into plain English, filter out renewals, add-on certificates, and one-time event permits, deduplicate records, label every row by status (pending, newly issued, transfer), and deliver one clean daily CSV with a what\u2019s-new view across all " + STATE_COUNT + " states."],
     SOURCE_FAQ,
-    ["Who buys liquor permit leads?", "POS and payments reps, beverage distributors, commercial insurance brokers, hood and kitchen equipment dealers, signage companies, merchant services providers, and other vendors who want to reach bars, restaurants, and stores before or just after they open."],
+    ["Who buys liquor permit leads?", "First, the build-out trades: general contractors, HVAC, plumbing, electrical, remodeling, design and architecture firms, landscaping, signage, and kitchen equipment dealers — the vendors hired while a venue is being built. Then operations vendors: POS and payments reps, food and beverage distributors, commercial insurance brokers, payroll, linen, pest control, and music services. Sell in one state? Take the Single State plan. Sell across state lines? National covers all " + STATE_COUNT + " states in one daily file."],
     ["How much does it cost?", "Two plans at limited-time launch pricing. Annual billing (paid upfront, full library included): Single State " + STATE_RANGE + " by state (priced by records tracked) for any one of the " + STATE_COUNT + " live states; National $" + PRICE_NATIONAL + "/mo billed $" + fmt(PRICE_NATIONAL_ANNUAL) + "/yr for all " + STATE_COUNT + ". Monthly billing (new adds + trailing 30 days): $" + PRICE_STATE_MONTHLY_MIN + "\u2013$" + PRICE_STATE_MONTHLY_MAX + "/mo by state, $" + PRICE_NATIONAL_MONTHLY + "/mo national, with the full library as a one-time add-on. Pricing could change at any time and will increase after launch."],
     LAUNCH_FAQ,
     STATE_PRICE_FAQ,
@@ -518,6 +518,7 @@ function homePage() {
     "<h1>Find new venues while they still have budget to spend.</h1>\n" +
     '<p class="lead">Daily lists of pending liquor license applications — hotels, restaurants, bars, grocery and liquor stores, and event venues that have committed to a location but not yet to their vendors. Licensing is the longest-lead permit in an opening, so these operators surface months before doors open (6–9+ months in slower markets like NY, CA, and PA), while build-out budgets are still being allocated and long-lead contracts can still be won on best terms. <strong>' + fmt(TOTAL_RECORDS) + ' records tracked right now</strong> across ' + STATE_COUNT + ' states \u2014 <strong>' + fmt(NEW30) + ' new in the last 30 days (' + NEW30_PCT + '% current month)</strong> plus a <strong>' + fmt(LIBRARY_RECORDS) + '-record full library queue (' + LIBRARY_PCT + '%)</strong> of open applications and newly issued licenses.</p>\n' +
     '<p class="coverage-line"><strong>' + COVERAGE_LINE + '</strong> \u2014 ' + STATE_LIST + '. Most of the US market where new venues open, in one daily file.</p>\n' +
+    '<p class="muted">We aggregate, clean, and label filings across ' + STATE_COUNT + ' states every day, so your team doesn\u2019t spend weeks assembling it state by state. At launch pricing, it\u2019s an easy yes.</p>\n' +
     '<div class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get a free sample for your territory</a><a class="btn btn-outline" href="/pricing/">Single State from $' + PRICE_STATE_MIN + '/mo · National $' + PRICE_NATIONAL + '/mo billed annually</a></div>\n<p class="muted">Free sample by state, metro, and vendor category. No credit card. Paid files arrive by email every morning; annual plans include the full library, monthly plans cover new adds + trailing 30 days. Cancel anytime. <strong>Limited-time launch pricing \u2014 could change at any time; after launch, pricing will increase.</strong></p>\n</div>\n' +
     '<aside class="stat-card" aria-label="Live national counts"><div class="big">' + fmt(TOTAL_RECORDS) + '</div><div class="lbl">total records tracked across ' + N.statesCovered + ' states</div>\n<div class="mini-stats">\n' +
     "<div><b>" + fmt(NEW30) + "</b><span>new last 30 days (" + NEW30_PCT + "% current month)</span></div>\n<div><b>" + fmt(LIBRARY_RECORDS) + "</b><span>full library queue (" + LIBRARY_PCT + "%)</span></div>\n" +
@@ -525,11 +526,15 @@ function homePage() {
     '<p class="src">Synced ' + esc(genDate) + ".</p></aside>\n</div></section>\n\n" +
     '<section class="alt" id="states"><div class="wrap"><div class="section-head"><h2>Live counts by state</h2><p class="muted">Pending application states are labeled separately from newly issued license states. Pick a state to see top counties and metros, the permit-type decoder, and redacted samples.</p></div>\n' +
     stateCards(true) + '\n<p class="muted"><a href="/states/">Browse the full state directory →</a></p></div></section>\n\n' +
-    '<section><div class="wrap"><div class="section-head"><h2>Why vendors pay for cleaned daily feeds</h2></div><div class="grid-3">\n' +
+    '<section><div class="wrap"><div class="section-head"><h2>Who this is for</h2><p class="muted">A new bar or restaurant buys almost everything before it opens — standalone or in a shopping center. If you sell into the build-out or the operation, these filings are your earliest pipeline.</p></div><div class="grid-2">\n' +
+    '<div class="card"><h3>Build-out &amp; infrastructure trades</h3><p>General contractors &amp; construction services · HVAC · plumbing · electrical · remodeling · design &amp; architecture · landscaping · signage · kitchen &amp; hood equipment · refrigeration · flooring · security &amp; electronics</p><p class="muted">Hired first, while budgets are being allocated. <a href="/for-construction-trades/">Leads for construction &amp; trades →</a></p></div>\n' +
+    '<div class="card"><h3>Operations vendors</h3><p>POS &amp; payments · food &amp; beverage distributors · liquor-liability &amp; commercial insurance · payroll · linen · pest control · music &amp; entertainment · merchant services</p><p class="muted">Chosen before opening day, rarely switched after.</p></div>\n' +
+    '</div><p class="muted"><strong>Sell in one state?</strong> Single State plan, priced for your territory. <strong>Sell across state lines?</strong> National — all ' + STATE_COUNT + ' states in one daily file, best value per lead.</p></div></section>\n\n' +
+    '<section class="alt"><div class="wrap"><div class="section-head"><h2>Why vendors pay for cleaned daily feeds</h2></div><div class="grid-3">\n' +
     '<div class="card"><h3>One clean format</h3><p>Permit codes and formats differ state to state. We normalize names, permit types, cities, and counties into one consistent CSV.</p></div>\n' +
     '<div class="card"><h3>Filtered to real openings</h3><p>Renewals, cannabis, tobacco, special-event, and auction records are filtered out where they are mixed in, and add-on certificates are flagged.</p></div>\n' +
     '<div class="card"><h3>Early enough to pre-commit</h3><p>A fresh file lands every morning. Because licensing runs months ahead of opening, you get in while the operator is ahead of budget and still allocating it — the window where long-lead vendors win best-terms, first-position commitments instead of competing at the soft open.</p></div>\n' +
-    '</div></div></section>\n\n<section class="alt" id="pricing"><div class="wrap"><div class="section-head"><h2>Simple pricing</h2><p class="muted">Annual includes the full library. Monthly covers new adds + trailing 30 days.</p></div>\n' + pricingCards() + '</div></section>\n\n' +
+    '</div></div></section>\n\n<section id="pricing"><div class="wrap"><div class="section-head"><h2>Simple pricing</h2><p class="muted">Annual includes the full library. Monthly covers new adds + trailing 30 days.</p></div>\n' + pricingCards() + '</div></section>\n\n' +
     '<section><div class="wrap">' + leadForm({ id: "home-sample", heading: "Get Free Sample List", sub: "Pick your state, metro, and business type. We'll email a clean, deduplicated sample list of upcoming local openings, with plain-English license types included." }) + "</div></section>\n\n" +
     '<section><div class="wrap"><div class="section-head"><h2>Guides: reach new venues before they open</h2><p class="muted">How hospitality sales teams use pending liquor license filings, and the one-click lookup links in every row, to find new restaurants and bars months before opening — while budgets and vendor decisions are still open.</p></div><div class="grid-2">' + GUIDE_PAGES.map((g) => '<div class="card"><h3><a href="' + g.path + '">' + g.label + "</a></h3></div>").join("") + '</div><p class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">See pricing</a></p></div></section>\n\n' +
     '<section class="alt"><div class="wrap"><div class="section-head"><h2>Frequently asked questions</h2></div>\n' + faqHtml(faqs) + "</div></section>";
@@ -730,6 +735,7 @@ function legacyRedirect(from, to, label) {
 // ---------------- Buyer guides / high-intent landing pages (SEO + AI search) ----------------
 const GUIDE_PAGES = [
   { path: "/how-to-find-new-restaurants-before-they-open/", label: "How to find new restaurants before they open", short: "Find new restaurants before they open" },
+  { path: "/for-construction-trades/", label: "Pre-opening leads for construction, HVAC, plumbing &amp; build-out trades", short: "For construction &amp; trades" },
   { path: "/for-pos-sales/", label: "Liquor license leads for POS &amp; merchant services reps", short: "For POS &amp; merchant services" },
   { path: "/for-commercial-insurance/", label: "Pre-opening leads for commercial &amp; liquor liability insurance", short: "For commercial insurance brokers" },
   { path: "/for-liquor-distributors/", label: "New account leads for liquor distributors &amp; foodservice vendors", short: "For liquor distributors &amp; vendors" },
@@ -815,6 +821,7 @@ function howToFindPage() {
     "</ol></div></section>\n\n" +
     guideLookupSection() +
     '<section class="alt"><div class="wrap"><h2>Who uses pre-opening restaurant leads</h2><div class="grid-3">' +
+    '<div class="card"><h3><a href="/for-construction-trades/">Construction &amp; build-out trades</a></h3><p>GCs, HVAC, plumbing, electrical, remodeling, design, and landscaping are hired while the venue is being built — get specified before the bid set.</p></div>' +
     '<div class="card"><h3><a href="/for-pos-sales/">POS &amp; merchant services</a></h3><p>New venues choose a POS and payment processor before opening day. Reach them while they are comparing options.</p></div>' +
     '<div class="card"><h3><a href="/for-commercial-insurance/">Commercial insurance brokers</a></h3><p>Liquor liability, general liability, property, and workers\' comp are usually bound before opening, and many landlords require proof of coverage.</p></div>' +
     '<div class="card"><h3><a href="/for-liquor-distributors/">Distributors &amp; foodservice vendors</a></h3><p>New on-premise accounts set up suppliers early. Be the first rep to introduce your portfolio.</p></div>' +
@@ -836,7 +843,7 @@ function audiencePage(cfg) {
     '<div class="eyebrow"><span class="dot"></span> ' + esc(cfg.eyebrow) + " · live data synced " + esc(genDate) + "</div>\n<h1>" + cfg.h1 + "</h1>\n" +
     '<p class="lead">' + cfg.lead() + "</p>\n" +
     '<div class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">See pricing</a></div>\n' +
-    '<div class="kpis"><div class="kpi"><b>' + fmt(N.pendingTotal) + "</b><span>pending or new applications (' + PENDING_STATE_COUNT + ' states)</span></div><div class=\"kpi\"><b>" + fmt(N.newlyIssuedTotal) + "</b><span>newly issued licenses (CO, MO &amp; FL)</span></div><div class=\"kpi\"><b>10</b><span>states covered</span></div><div class=\"kpi\"><b>3</b><span>one-click lookup links per row</span></div></div></div></section>\n\n" +
+    '<div class="kpis"><div class="kpi"><b>' + fmt(N.pendingTotal) + "</b><span>pending or new applications (' + PENDING_STATE_COUNT + ' states)</span></div><div class=\"kpi\"><b>" + fmt(N.newlyIssuedTotal) + "</b><span>newly issued licenses (issued &amp; mixed states)</span></div><div class=\"kpi\"><b>' + STATE_COUNT + '</b><span>states covered</span></div><div class=\"kpi\"><b>3</b><span>one-click lookup links per row</span></div></div></div></section>\n\n" +
     '<section><div class="wrap prose">' + cfg.body() + "</div></section>\n\n" +
     '<section class="alt"><div class="wrap"><h2>Current filings by state</h2>' + guideStateTable() + "</div></section>\n\n" +
     guideLookupSection() +
@@ -942,6 +949,37 @@ function distributorPage() {
   });
 }
 
+function constructionPage() {
+  return audiencePage({
+    path: "/for-construction-trades/", crumb: "For construction & build-out trades", eyebrow: "For GCs, HVAC, plumbing, electrical, remodeling, design & landscaping",
+    title: "Pre-Opening Restaurant Leads for Construction, HVAC, Plumbing & Build-Out Trades | " + BRAND,
+    description: () => "New restaurant, bar, hotel, and store build-out leads for general contractors, HVAC, plumbing, electrical, remodeling, design, architecture, and landscaping firms, from pending liquor license applications in " + STATE_COUNT + " states: " + fmt(N.allTotal) + " records tracked daily.",
+    h1: "Pre-opening build-out leads for construction &amp; infrastructure trades",
+    lead: () => "Before a new restaurant or bar opens, somebody builds it: general contractor, HVAC, plumbing, electrical, remodeling, design and architecture, landscaping, signage, kitchen equipment, electronics. Pending liquor license applications flag those projects early — commonly months before opening, while build-out budgets are still being allocated and trades are still being hired. " + esc(BRAND) + " tracks <strong>" + fmt(N.allTotal) + " records</strong> across " + STATE_COUNT + " states, delivered as one clean daily CSV.",
+    body: () => "<h2>Why permit filings beat bid boards and drive-bys</h2>" +
+      "<p>By the time construction is visible from the street, the GC is usually hired and the major trades are spoken for. A liquor license application is filed earlier in the sequence — the operator has a location and funding, but the build-out team is often still being assembled. That is the window where a contractor, HVAC or plumbing firm, remodeler, designer, or landscaper can get specified instead of competing on a finished bid set.</p>" +
+      "<p>Venues come in every format: standalone buildings, shopping-center bays, hotel restaurants, grocery and liquor stores, event spaces. Each one needs the full stack of build-out work, and each filing is a project with an address, a concept, and a timeline.</p>" +
+      "<h2>Regional crews, national sellers</h2>" +
+      "<p>Most trades are regional — you serve a metro or a state, not the country. That is what the Single State plan is for: priced by the records tracked in your state, full library included on annual. If you sell equipment, design, or services across state lines, National puts all " + STATE_COUNT + " states in one daily file at the best per-lead price we offer.</p>" +
+      "<h2>A daily workflow for build-out trades</h2><ol>" +
+      "<li><strong>Start with the morning file.</strong> Filter by city or county to your service radius and by permit type to restaurants, bars, hotels, or retail.</li>" +
+      "<li><strong>Spot the newest filings.</strong> Sort by date or compare with yesterday\u2019s file — the newest applications are the projects furthest from hiring.</li>" +
+      "<li><strong>Identify the operator.</strong> Click <code>entity_lookup_url</code> for the legal entity and its principals; use <code>google_maps_url</code> to see the site, center, and neighboring tenants.</li>" +
+      "<li><strong>Get in before the bid set.</strong> Mail a capabilities sheet to the site address, drop in, or call the owner while scope and budget are still forming.</li>" +
+      "<li><strong>Track to opening.</strong> Follow status changes in the daily file so follow-ups land as the project moves toward construction and opening.</li></ol>" +
+      "<h2>Aggregated for you, every day</h2>" +
+      "<p>Assembling this yourself means tracking filings state by state, in different formats and permit codes, and cleaning out renewals and unrelated records — weeks of staff time, repeated forever. We aggregate, clean, deduplicate, and label all " + STATE_COUNT + " states daily into one format. At limited-time launch pricing, it costs less than a single hour of that work.</p>",
+    ctaNote: "Download a free redacted sample for your state, or subscribe and see new build-out projects in your territory every morning.",
+    faqs: () => [
+      ["How do contractors find new restaurant build-outs before construction starts?", "Pending liquor license applications are filed early in an opening — commonly months ahead, 6–9+ months in slower/quota markets — when the operator has a location but build-out trades are often still being hired. " + BRAND + " delivers those filings daily across " + STATE_COUNT + " states."],
+      ["Which trades use these leads?", "General contractors and construction services, HVAC, plumbing, electrical, remodeling, design and architecture firms, landscaping, signage, kitchen and hood equipment, refrigeration, flooring, and security/electronics installers — plus operations vendors like POS, distributors, and insurance brokers."],
+      ["I only work in one state. Is there a regional plan?", "Yes. Single State covers any one of the " + STATE_COUNT + " live states, priced by records tracked in that state, with the full library included on annual billing. Sell across state lines? National covers all " + STATE_COUNT + " states in one file."],
+      ["How do I find the owner or operator?", "Each row includes business/legal name and premises address, plus one-click Google Search, Google Maps, and State LLC / Entity Lookup links to identify the principals. Optional Contact Enrichment adds best-known decision-maker name, role, phone and/or email."],
+      ["What does it cost?", "Single State is " + STATE_RANGE + " by state (priced by records tracked, full library included) or $" + PRICE_STATE_MONTHLY_MIN + "\u2013$" + PRICE_STATE_MONTHLY_MAX + "/mo monthly. National is $" + PRICE_NATIONAL + "/mo billed annually ($" + fmt(PRICE_NATIONAL_ANNUAL) + "/yr) or $" + PRICE_NATIONAL_MONTHLY + "/mo monthly for all " + STATE_COUNT + " states. Limited-time launch pricing; pricing could change at any time and will increase after launch."],
+    ],
+  });
+}
+
 async function write(rel, content) {
   const f = path.join(dist, rel);
   await mkdir(path.dirname(f), { recursive: true });
@@ -967,6 +1005,7 @@ await write("pricing/index.html", pricingPage());
 await write("account/index.html", accountPage());
 await write("methodology/index.html", methodologyPage());
 await write("how-to-find-new-restaurants-before-they-open/index.html", howToFindPage());
+await write("for-construction-trades/index.html", constructionPage());
 await write("for-pos-sales/index.html", posPage());
 await write("for-commercial-insurance/index.html", insurancePage());
 await write("for-liquor-distributors/index.html", distributorPage());
@@ -1024,12 +1063,12 @@ const factsBlock = "## Key facts\n\n" +
   "- " + NEW_LEADS_FOOTNOTE + "\n" +
   "- Free sample: " + SITE + "/free-sample/ (redacted sample list by email, plus redacted sample CSV downloads).\n" +
   "- Timing: pending liquor license applications are commonly filed months before a venue opens, and 6-9+ months ahead in slower/quota markets (NY, CA, PA), while build-out budgets and vendor commitments are still open. Faster states (e.g. Texas) can clear in 30-45 days.\n" +
-  "- Buyers: POS and merchant services reps, commercial and liquor liability insurance brokers, alcohol distributors, breweries, wineries, foodservice and kitchen equipment vendors, signage companies.\n";
+  "- Buyers: build-out and infrastructure trades first (general contractors, HVAC, plumbing, electrical, remodeling, design/architecture, landscaping, signage, kitchen equipment), then operations vendors (POS and merchant services, food and beverage distributors, commercial and liquor liability insurance brokers, payroll, linen, pest control, music services). Regional sellers use Single State; cross-state sellers use National.\n";
 const stateLines = STATE_CODES_ORDERED.map((st) => { const d = stateData(st); return "- [" + st.name + " (" + st.code + ")](" + SITE + statePath(st) + "): " + feedLabelFor(st).toLowerCase() + "; " + fmt(d.count) + " records"; }).join("\n");
 const keyPages = "## Key pages\n\n- [Home](" + SITE + "/)\n- [State directory](" + SITE + "/states/)\n- [Get Free Sample List](" + SITE + "/free-sample/)\n- [Pricing](" + SITE + "/pricing/)\n- [Data & methodology](" + SITE + "/methodology/)\n" +
   GUIDE_PAGES.map((g) => "- [" + g.label.replace(/&amp;/g, "&") + "](" + SITE + g.path + ")").join("\n") +
   '\n- [Full facts file](' + SITE + '/llms-full.txt)\n- [Sitemap](' + SITE + '/sitemap.xml)\n';
-const llms = "# " + BRAND + " (" + TARGET_DOMAIN + ")\n\n> " + BRAND + " tracks pending liquor license and permit applications across " + STATE_COUNT + " states and delivers clean daily lead lists in " + STATE_COUNT + " states (TX, CA, NY, IL, PA, OH, NC, MI, NJ, VA, WA, AZ, TN, IN, CO, MO, FL, CT), for POS, merchant services, insurance, distributor, and other hospitality vendors. Canonical site: " + SITE + "/\n\n" +
+const llms = "# " + BRAND + " (" + TARGET_DOMAIN + ")\n\n> " + BRAND + " tracks pending liquor license and permit applications across " + STATE_COUNT + " states and delivers clean daily lead lists in " + STATE_COUNT + " states (TX, CA, NY, IL, PA, OH, NC, MI, NJ, VA, WA, AZ, TN, IN, CO, MO, FL, CT), for construction and build-out trades (GCs, HVAC, plumbing, electrical, remodeling, design, landscaping), POS, merchant services, insurance, distributors, and other hospitality vendors. Canonical site: " + SITE + "/\n\n" +
   factsBlock + "\n## States covered\n\n" + stateLines +
   "\n\n## CSV columns (paid daily files)\n\n" + CSV_COLS_TEXT.map(([c, d]) => "- " + c + ": " + d).join("\n") +
   "\n\n" + keyPages +
