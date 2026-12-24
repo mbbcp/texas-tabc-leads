@@ -198,7 +198,7 @@ function layout({ path: p, title, description, body, schemas = [], nav = p, noin
 schemas.map(jsonLd).join("\n") + '\n</head>\n<body>\n<a class="skip" href="#main">Skip to content</a>\n' +
 '<header class="site"><div class="wrap nav">\n<a class="brand" href="/"><span class="mark">LP</span><span>' + esc(BRAND) + "<small>Pre-opening liquor license leads</small></span></a>\n" +
 '<nav class="main" aria-label="Main">\n' + navItems.map(([h, t]) => '<a href="' + h + '"' + (nav === h ? ' aria-current="page"' : "") + ">" + t + "</a>").join("\n") +
-'\n<a class="btn btn-primary" href="/pricing/">Subscribe</a>\n</nav>\n</div></header>\n<main id="main">\n' + body + "\n</main>\n" +
+'\n<a class="btn btn-outline" href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">Manage subscription</a>\n<a class="btn btn-primary" href="/pricing/">Subscribe</a>\n</nav>\n</div></header>\n<main id="main">\n' + body + "\n</main>\n" +
 '<footer class="site"><div class="wrap">\n<div class="foot-grid">\n' +
 "<div><h4>" + esc(BRAND) + "</h4><p>Daily lists of pending liquor license and permit applications for hospitality vendors: POS, distributors, insurance, commercial kitchen equipment, merchant services, signage, and more.</p></div>\n" +
 '<div><h4>States</h4><ul>\n' + STATES.map((st) => '<li><a href="' + statePath(st) + '">' + st.name + (isIssued(st) ? " (newly issued)" : isMixed(st) ? " (interim + newly issued)" : "") + "</a></li>").join("\n") +
