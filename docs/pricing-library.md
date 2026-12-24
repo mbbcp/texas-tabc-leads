@@ -13,6 +13,22 @@ increase after launch; no end date promised).
 
 - **Monthly** = alerts product: daily CSV of new adds + trailing 30 days
   (by first-seen date, `data/seen-ids.json`). No historical library.
+  **Never-empty first file** (Michael, 2026-12-24): the first monthly file
+  always covers the most recent month. Undated feeds (CA/VA/PA/CT/MI) can
+  make the trailing-30 window ~0 (backfill counts as library), so when a
+  first file's window is empty or implausibly small (<10% of a typical
+  month, or <25 records and <50% of typical), it is seeded with the most
+  recent records up to a typical month's volume — `newLast30` where
+  observed, else total/12 capped at 1,000, minimum 50 (CA: 5,599/12 = 467
+  records). Seeded rows keep their real status/date; undated records sort
+  by source date, then first-seen, then record ID as a recency proxy.
+  Subsequent daily files use the plain trailing-30 window. Annual/library
+  files are the full queue and never windowed (WA/MO included, where the
+  library-outside-window count is 0 but the queue itself is 145/225).
+  Logic: `selectWindowedRows()` in `scripts/lib/subscriber-csv.mjs`, wired
+  via `seedFirstFile` for welcome files in `scripts/deliver-subscribers.mjs`
+  (and the TX immediate welcome in `functions/api/stripe-webhook.ts`).
+  Tests: `node scripts/test-never-empty.mjs`.
 - **Annual** = full library included: entire active queue + newly issued
   licenses in every daily file, plus new adds as they file.
 - **One-time full-library add-on** (monthly checkout optional item):

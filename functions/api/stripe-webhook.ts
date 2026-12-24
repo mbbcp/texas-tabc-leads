@@ -166,7 +166,11 @@ async function handleCheckout(env: Env, session: any) {
       let rows = await fetchPendingApplications();
       if (!libraryAccess) {
         const cutoff = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-        rows = rows.filter((r) => String(r.submission_date || r.application_submission_date || "").slice(0, 10) >= cutoff);
+        const filed = (r: any) => String(r.submission_date || r.application_submission_date || "").slice(0, 10);
+        const windowed = rows.filter((r) => filed(r) >= cutoff);
+        // Never-empty first file: seed with the most recent month's worth.
+        rows = windowed.length >= 25 ? windowed
+          : [...rows].sort((a, b) => filed(b).localeCompare(filed(a))).slice(0, Math.max(50, windowed.length));
       }
       const { csv, count } = toPaidCsv(rows, metro);
       const resendId = await sendCsvEmail(env, { to: email, metro, csv, count, kind: "welcome" });

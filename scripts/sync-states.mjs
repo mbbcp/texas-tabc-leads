@@ -20,6 +20,7 @@ import { STATES } from "./lib/states-meta.mjs";
 import { venueCategory, statusStage, eventType, OPEN_STAGES } from "./lib/harmonize.mjs";
 import { createHash } from "node:crypto";
 import { fetchPendingApplications, fetchSourceUpdatedAt, buildPublicSummary } from "./lib/tabc.mjs";
+import { loadRemoteFirstSeen, mergeRemote, upsertFirstSeen, upsertDailyCounts, supabaseEnv } from "./lib/first-seen-store.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const priv = path.join(root, "private", "states");
@@ -42,6 +43,19 @@ const previous = existsSync(outFile) ? await readJson(outFile).catch(() => null)
 // Committed by the daily workflow; hashes only, no PII.
 const seenFile = path.join(root, "data", "seen-ids.json");
 const seen = existsSync(seenFile) ? await readJson(seenFile).catch(() => ({})) : {};
+// Durable store: seen-ids.json is not committed by CI, so merge the
+// Supabase copy (lead_first_seen) when env is present and upsert
+// changes back after the sync. File-only fallback for local dev.
+const seenState = {};
+const changedHashes = new Set();
+const trackingStarted = Object.keys(seen).length > 0;
+if (supabaseEnv()) {
+  try {
+    const remote = await loadRemoteFirstSeen();
+    for (const h of mergeRemote(seen, seenState, remote)) changedHashes.add(h);
+    console.log(`First-seen: loaded ${remote.length} rows from Supabase, merged map has ${Object.keys(seen).length}`);
+  } catch (e) { console.error("First-seen Supabase load failed (file fallback): " + e.message); }
+}
 const todayStr = now.toISOString().slice(0, 10);
 const seenKey = (code, id) => createHash("sha256").update(code + ":" + id).digest("hex").slice(0, 24);
 function trackSeen(state, rows) {
@@ -50,8 +64,12 @@ function trackSeen(state, rows) {
   const d30 = new Date(now - 30 * 864e5).toISOString().slice(0, 10);
   for (const r of rows) {
     const k = seenKey(state.code, r.id || (r.name + "|" + r.address));
-    if (!seen[k]) seen[k] = r.date ? [r.date, "date"] : [todayStr, "backfill"];
-    else if (seen[k][1] === "backfill" && r.date) seen[k] = [r.date, "date"];
+    if (!seenState[k]) { seenState[k] = state.code; }
+    if (!seen[k]) {
+      // Undated record appearing after tracking started = observed new.
+      seen[k] = r.date ? [r.date, "date"] : [todayStr, trackingStarted ? "observed" : "backfill"];
+      changedHashes.add(k);
+    } else if (seen[k][1] === "backfill" && r.date) { seen[k] = [r.date, "date"]; changedHashes.add(k); }
     const [first, src] = seen[k];
     if (src !== "backfill") { if (first >= d30) new30++; if (first >= d7) new7++; }
     r.firstSeen = first;
@@ -224,6 +242,17 @@ for (const f of FORBIDDEN) if (json.includes(f)) throw new Error("Public states 
 await mkdir(path.dirname(outFile), { recursive: true });
 await writeFile(outFile, json + "\n");
 await writeFile(seenFile, JSON.stringify(seen) + "\n");
+if (supabaseEnv()) {
+  try {
+    const n = await upsertFirstSeen(process.env, seen, seenState, [...changedHashes]);
+    const counts = have.filter((x) => x.refreshStatus === "fresh").map((x) => ({
+      date: todayStr, state: x.code, pending: x.pendingCount || 0,
+      issued: x.issuedCount || 0, new_last30: x.newLast30 || 0, total: x.count || 0,
+    }));
+    const c = await upsertDailyCounts(process.env, counts);
+    console.log(`First-seen: upserted ${n} hashes, ${c} daily-count rows to Supabase`);
+  } catch (e) { console.error("First-seen Supabase upsert failed: " + e.message); }
+}
 
 console.log("\nMulti-state sync summary:");
 for (const l of log) console.log("  " + l.state + ": " + l.status + " - " + l.count + (l.error ? " - " + l.error : ""));

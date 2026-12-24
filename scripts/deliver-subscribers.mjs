@@ -10,12 +10,17 @@
 //   annual (paid upfront)                 -> full library every day
 //   monthly + one-time library purchase   -> full library in the first
 //                                            (welcome) file, then trailing 30d
-//   monthly                               -> new adds + trailing 30 days
+//   monthly                               -> new adds + trailing 30 days;
+//                                            first file seeded with the most
+//                                            recent month if the window is
+//                                            empty/implausibly small (undated
+//                                            feeds) — never an empty first file
 // Legacy rows: 'statewide' -> Texas statewide; 'metro' -> Texas metro (legacy filter).
 //
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, DELIVERY_FROM_EMAIL
 import { fetchPendingApplications, toPaidCsv, METROS } from "./lib/tabc.mjs";
 import { buildSubscriberCsv, coverageLabel, isLiveState } from "./lib/subscriber-csv.mjs";
+import { persistFirstSeenFromDisk } from "./persist-first-seen.mjs";
 
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY } = process.env;
 const FROM = process.env.DELIVERY_FROM_EMAIL || "Liquor Permit Leads <leads@example.com>";
@@ -61,6 +66,11 @@ async function readSubscribers() {
   return res.json();
 }
 
+// Accumulate first-seen history in Supabase (this step has the env;
+// the CI sync step does not yet). Non-fatal, runs even with 0 subs.
+try { console.log("First-seen persist:", JSON.stringify(await persistFirstSeenFromDisk())); }
+catch (e) { console.error("First-seen persist failed: " + e.message); }
+
 const subs = await readSubscribers();
 console.log(`Active subscribers: ${subs.length}`);
 if (!subs.length) process.exit(0);
@@ -73,14 +83,14 @@ export function fullLibraryFor(s) {
 }
 
 const cache = new Map();
-async function csvFor(cov, enriched = false, fullLibrary = true) {
-  const key = cov.kind + ":" + cov.coverage + (enriched ? ":enriched" : "") + (fullLibrary ? ":full" : ":30d");
+async function csvFor(cov, enriched = false, fullLibrary = true, seedFirstFile = false) {
+  const key = cov.kind + ":" + cov.coverage + (enriched ? ":enriched" : "") + (fullLibrary ? ":full" : ":30d") + (seedFirstFile && !fullLibrary ? ":seed" : "");
   if (!cache.has(key)) {
     if (cov.kind === "legacy-metro") {
       const rows = await fetchPendingApplications();
       cache.set(key, toPaidCsv(rows, { county: cov.coverage }));
     } else {
-      cache.set(key, await buildSubscriberCsv(cov.coverage, { enriched, windowDays: fullLibrary ? null : 30 }));
+      cache.set(key, await buildSubscriberCsv(cov.coverage, { enriched, windowDays: fullLibrary ? null : 30, seedFirstFile }));
     }
   }
   return cache.get(key);
@@ -99,7 +109,7 @@ for (const s of subs) {
   const fileTag = cov.kind === "legacy-metro" ? "tx-" + cov.coverage : cov.coverage === "ALL" ? "national" : cov.coverage.toLowerCase();
   let csv, count;
   try {
-    ({ csv, count } = await csvFor(cov, !!s.enriched, fullLibrary));
+    ({ csv, count } = await csvFor(cov, !!s.enriched, fullLibrary, !s.welcome_sent_at));
   } catch (e) {
     failed++;
     console.error(`Skipping subscriber ${s.id}: ${e.message}`);
@@ -111,7 +121,7 @@ for (const s of subs) {
   let log = { subscriber_id: s.id, email: s.email, kind: welcome ? "welcome" : "daily", metro: fileTag, row_count: count };
   const windowNote = fullLibrary
     ? "This is the full library: the entire active queue plus newly issued licenses."
-    : "Your monthly plan covers new permits as they file, plus the trailing 30 days. The full historical library is included with annual billing, or as a one-time add-on.";
+    : "Your monthly plan covers new permits as they file, plus the trailing 30 days" + (welcome ? " — your first file covers the most recent month" : "") + ". The full library is included with annual billing, or as a one-time add-on.";
   const scope = cov.coverage === "ALL" && cov.kind === "multi"
     ? "pending liquor license applications (and newly issued licenses where states publish those instead) across all 18 live states"
     : "liquor license records for " + esc(label);

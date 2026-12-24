@@ -111,6 +111,54 @@ function enrichmentFields(cache, r) {
   };
 }
 
+
+// Never-empty first file (Michael, 2026-12-24): nobody's first monthly file
+// may be empty. Undated feeds (CA/VA/PA/CT/MI publish no filing dates, so
+// backfill counts as library) can make the trailing-30 window ~0 even though
+// the queue is large. When a first file's window is empty or implausibly
+// small vs a typical month, seed it with the most recent records up to a
+// typical month's volume. Seeded rows keep their real status/date columns;
+// nothing is relabeled as new. Subsequent daily files use the plain window.
+export function expectedMonthlyVolume(totalCount, newLast30) {
+  if (newLast30 > 0) return Math.round(newLast30);
+  // No dated turnover observed yet: a queue turning over roughly yearly.
+  return Math.min(1000, Math.max(50, Math.round(totalCount / 12)));
+}
+
+const recencyKey = (r) => String(r.date || "").slice(0, 10) || String(r.firstSeen || "").slice(0, 10);
+const numericId = (r) => { const n = Number(String(r.id || "").replace(/\D/g, "")); return Number.isFinite(n) ? n : 0; };
+
+/**
+ * Pure windowing selection (unit-tested in scripts/test-never-empty.mjs).
+ * rows must carry firstSeen. Returns { rows, seeded, expectedMonthly, windowCount }.
+ */
+export function selectWindowedRows(rows, { windowDays = 30, seedFirstFile = false, expectedMonthly = null, now = Date.now() } = {}) {
+  if (windowDays == null) return { rows, seeded: false, expectedMonthly: null, windowCount: rows.length };
+  const cutoff = new Date(now - windowDays * 864e5).toISOString().slice(0, 10);
+  const windowed = rows.filter((r) => r.firstSeen && r.firstSeen >= cutoff);
+  const expected = expectedMonthly > 0 ? Math.round(expectedMonthly) : expectedMonthlyVolume(rows.length, 0);
+  const implausiblySmall = windowed.length === 0 || windowed.length < expected * 0.1 || (windowed.length < 25 && windowed.length < expected * 0.5);
+  if (!seedFirstFile || !implausiblySmall || !rows.length)
+    return { rows: windowed, seeded: false, expectedMonthly: expected, windowCount: windowed.length };
+  const target = Math.min(rows.length, Math.max(50, expected));
+  const seeded = [...rows]
+    .sort((a, b) => recencyKey(b).localeCompare(recencyKey(a)) || numericId(b) - numericId(a) || String(a.name || "").localeCompare(String(b.name || "")))
+    .slice(0, target);
+  return { rows: seeded, seeded: true, expectedMonthly: expected, windowCount: windowed.length };
+}
+
+async function loadExpectedMonthly(coverage) {
+  for (const f of [path.join(root, "site", "data", "states-summary.json"), path.join(root, "data", "public-summary.json")]) {
+    if (!existsSync(f)) continue;
+    try {
+      const d = JSON.parse(await readFile(f, "utf8"));
+      const n = coverage === "ALL" ? d.national?.newLast30 : d.states?.[coverage]?.newLast30;
+      if (n > 0) return n;
+    } catch { /* fall through to total/12 estimate */ }
+  }
+  return 0;
+}
+
 const COLUMNS = [
   ["state", "State"],
   ["id", "Record ID"],
@@ -146,6 +194,9 @@ function permitName(code, type) {
  * @param {object} opts enriched: add contact columns. windowDays: when set
  *   (monthly plan without library), keep only records first seen within the
  *   trailing window; omit/null for the full library (annual / library buyers).
+ *   seedFirstFile: on a subscriber's first monthly file, seed an empty or
+ *   implausibly small window with the most recent month's worth of records
+ *   (never-empty first file). expectedMonthly overrides the volume estimate.
  */
 export async function buildSubscriberCsv(coverage, opts = {}) {
   const enriched = !!opts.enriched;
@@ -162,11 +213,12 @@ export async function buildSubscriberCsv(coverage, opts = {}) {
   if (!rows.length) throw new Error("No records available for coverage " + cov);
   const totalCount = rows.length;
   for (const r of rows) r.firstSeen = firstSeenOf(seen, r);
-  let windowed = rows;
-  if (windowDays != null) {
-    const cutoff = new Date(Date.now() - windowDays * 864e5).toISOString().slice(0, 10);
-    windowed = rows.filter((r) => r.firstSeen && r.firstSeen >= cutoff);
-  }
+  const expectedMonthly = windowDays != null && opts.seedFirstFile
+    ? (opts.expectedMonthly > 0 ? opts.expectedMonthly : expectedMonthlyVolume(totalCount, await loadExpectedMonthly(cov)))
+    : null;
+  const sel = selectWindowedRows(rows, { windowDays, seedFirstFile: !!opts.seedFirstFile, expectedMonthly });
+  let windowed = sel.rows;
+  if (sel.seeded) console.log(`Never-empty seed: ${cov} first file window=${sel.windowCount}, seeded ${windowed.length} most-recent records (expected ~${sel.expectedMonthly}/mo).`);
   windowed.sort((a, b) =>
     String(b.date || "").localeCompare(String(a.date || "")) ||
     String(a.state).localeCompare(String(b.state)) ||
@@ -191,5 +243,5 @@ export async function buildSubscriberCsv(coverage, opts = {}) {
     if (enriched) Object.assign(rec, enrichmentFields(cache, r));
     lines.push(columns.map(([k]) => cell(rec[k])).join(","));
   }
-  return { csv: lines.join("\r\n") + "\r\n", count: windowed.length, totalCount, windowDays, coverage: cov, missing };
+  return { csv: lines.join("\r\n") + "\r\n", count: windowed.length, totalCount, windowDays, coverage: cov, missing, seeded: sel.seeded, expectedMonthly: sel.expectedMonthly, windowCount: sel.windowCount };
 }
