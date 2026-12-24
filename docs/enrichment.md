@@ -144,3 +144,14 @@ Token ROI rules:
   not get re-researched on a schedule.
 - Reoon spend only on named + strict-domain rows, max 3 checks/person,
   stop at first safe.
+
+## Email efficiency policy (Michael, 2026-12-24)
+
+No domain hunting in the primary pass. Validate only if a domain or published
+email surfaces during normal contact research. Before any Reoon power spend,
+run a quick DNS/MX gate (domain resolves + MX present); no MX = no Reoon
+check. No domain = move on — the row goes to the secondary 30/60/90 pass,
+which gets ONE domain search per pass (website/social/Google listing), then
+top-3 Reoon power validation if a strict domain surfaces. This caps both
+search tokens and Reoon spend; email is a bonus on top of name+phone, not a
+reason to slow the primary pass.
