@@ -729,13 +729,13 @@ function thankYouPage() {
   const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Thank you", "/thank-you/"]]) +
     "<h1>You\u2019re subscribed \u2014 welcome aboard.</h1><p class=\"lead\">Your first lead file is on its way by email. Here\u2019s what happens next.</p></div></section>\n" +
     '<section><div class="wrap"><div class="card"><h2>What happens next</h2><ol>' +
-    "<li><strong>Check your inbox.</strong> A confirmation email from <strong>alerts@liquorpermitleads.com</strong> is sent right after checkout, and your first CSV lead file follows by email. If you don\u2019t see it within a few minutes, check spam/promotions and mark the sender as safe so daily files land in your inbox.</li>" +
+    "<li><strong>Check your inbox.</strong> A confirmation email from <strong><!--email_off-->alerts@liquorpermitleads.com<!--/email_off--></strong> is sent right after checkout, and your first CSV lead file follows by email. If you don\u2019t see it within a few minutes, check spam/promotions and mark the sender as safe so daily files land in your inbox.</li>" +
     "<li><strong>Daily delivery.</strong> A fresh CSV arrives by email every morning (about 8:15 a.m. Eastern) with the newest venues filing in your territory \u2014 no dashboard to log into, it drops straight into any CRM or spreadsheet.</li>" +
     "<li><strong>Your window.</strong> Monthly plans cover last month + current month; annual plans include last year + next year. Every file covers the most recent period for your plan \u2014 never an empty file.</li>" +
     "</ol>" +
     '<p><a class="btn btn-primary" href="/account/">Your account</a> <a class="btn" href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">Manage subscription</a></p>' +
     '<p class="muted small">Use <a href="/account/">your account page</a> to add or remove Contact Enrichment (changes apply to your next daily file), and <a href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">Manage subscription</a> (Stripe secure portal, same email) for plan changes, payment method, invoices, or cancellation.</p>' +
-    '<p class="muted small">Questions or didn\u2019t get your file? Email <a href="mailto:hello@liquorpermitleads.com">hello@liquorpermitleads.com</a> and we\u2019ll sort it out.</p>' +
+    '<p class="muted small">Questions or didn\u2019t get your file? Email <!--email_off--><a href="mailto:hello@liquorpermitleads.com">hello@liquorpermitleads.com</a><!--/email_off--> and we\u2019ll sort it out.</p>' +
     "</div></div></section>";
   return layout({ path: "/thank-you/", title: "Thank you \u2014 you\u2019re subscribed | " + BRAND, description: "Thanks for subscribing to " + BRAND + ". Your first lead file arrives by email, then a fresh CSV every morning.", body, noindex: true });
 }
