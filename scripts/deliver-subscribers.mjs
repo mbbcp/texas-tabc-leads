@@ -21,6 +21,7 @@
 import { fetchPendingApplications, toPaidCsv, METROS } from "./lib/tabc.mjs";
 import { buildSubscriberCsv, coverageLabel, isLiveState } from "./lib/subscriber-csv.mjs";
 import { persistFirstSeenFromDisk } from "./persist-first-seen.mjs";
+import { persistLeadLibraryFromDisk } from "./persist-lead-library.mjs";
 
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY } = process.env;
 const FROM = process.env.DELIVERY_FROM_EMAIL || "Liquor Permit Leads <leads@example.com>";
@@ -70,6 +71,9 @@ async function readSubscribers() {
 // the CI sync step does not yet). Non-fatal, runs even with 0 subs.
 try { console.log("First-seen persist:", JSON.stringify(await persistFirstSeenFromDisk())); }
 catch (e) { console.error("First-seen persist failed: " + e.message); }
+// Accumulate historical library + enrichment cache (never delete).
+try { console.log("Lead library persist:", JSON.stringify(await persistLeadLibraryFromDisk())); }
+catch (e) { console.error("Lead library persist failed: " + e.message); }
 
 const subs = await readSubscribers();
 console.log(`Active subscribers: ${subs.length}`);

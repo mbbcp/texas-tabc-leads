@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { STATES } from "./lib/states-meta.mjs";
 import { venueCategory } from "./lib/harmonize.mjs";
 import { LIVE_STATES, recordHash } from "./lib/subscriber-csv.mjs";
+import { loadEnrichmentCacheRemote, upsertEnrichmentCache } from "./lib/lead-library-store.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name, dflt) => {
@@ -31,7 +32,16 @@ const readJson = async (f, dflt) => {
   try { return JSON.parse(await readFile(f, "utf8")); } catch { return dflt; }
 };
 const seen = await readJson(path.join(root, "data", "seen-ids.json"), {});
-const cache = await readJson(path.join(root, "private", "enrichment-cache.json"), {});
+const localCache = await readJson(path.join(root, "private", "enrichment-cache.json"), {});
+let cache = localCache;
+try {
+  const remote = await loadEnrichmentCacheRemote();
+  if (remote) {
+    const missing = Object.fromEntries(Object.entries(localCache).filter(([h]) => !remote[h]));
+    if (Object.keys(missing).length) await upsertEnrichmentCache(process.env, missing);
+    cache = { ...localCache, ...remote };
+  }
+} catch (e) { console.error("Enrichment cache remote merge failed: " + e.message); }
 const DECODERS = Object.fromEntries(STATES.map((s) => [s.code, new Map((s.decoder || []).map(([c, n]) => [String(c).toLowerCase(), n]))]));
 
 // Buyer-value order: venues with build-out budgets and vendor decisions first.

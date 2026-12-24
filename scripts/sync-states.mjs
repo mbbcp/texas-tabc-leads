@@ -21,6 +21,7 @@ import { venueCategory, statusStage, eventType, OPEN_STAGES } from "./lib/harmon
 import { createHash } from "node:crypto";
 import { fetchPendingApplications, fetchSourceUpdatedAt, buildPublicSummary } from "./lib/tabc.mjs";
 import { loadRemoteFirstSeen, mergeRemote, upsertFirstSeen, upsertDailyCounts, supabaseEnv } from "./lib/first-seen-store.mjs";
+import { persistLeadLibraryFromDisk } from "./persist-lead-library.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const priv = path.join(root, "private", "states");
@@ -252,6 +253,8 @@ if (supabaseEnv()) {
     const c = await upsertDailyCounts(process.env, counts);
     console.log(`First-seen: upserted ${n} hashes, ${c} daily-count rows to Supabase`);
   } catch (e) { console.error("First-seen Supabase upsert failed: " + e.message); }
+  try { console.log("Lead library persist:", JSON.stringify(await persistLeadLibraryFromDisk())); }
+  catch (e) { console.error("Lead library persist failed: " + e.message); }
 }
 
 console.log("\nMulti-state sync summary:");

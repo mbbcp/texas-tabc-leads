@@ -11,6 +11,7 @@ import { STATES } from "./states-meta.mjs";
 import { fetchPendingApplications } from "./tabc.mjs";
 import { LOOKUP_COLUMNS, lookupUrls } from "./lookup-urls.mjs";
 import { venueCategory, statusStage, eventType } from "./harmonize.mjs";
+import { loadEnrichmentCacheRemote } from "./lead-library-store.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const priv = path.join(root, "private", "states");
@@ -86,8 +87,11 @@ export function firstSeenOf(seen, r) {
 
 async function loadEnrichmentCache() {
   const f = path.join(root, "private", "enrichment-cache.json");
-  if (!existsSync(f)) return {};
-  try { return JSON.parse(await readFile(f, "utf8")) || {}; } catch { return {}; }
+  let local = {};
+  if (existsSync(f)) { try { local = JSON.parse(await readFile(f, "utf8")) || {}; } catch { local = {}; } }
+  // Durable Supabase cache merges over local (accumulates permanently).
+  try { const remote = await loadEnrichmentCacheRemote(); if (remote) return { ...local, ...remote }; } catch { /* local fallback */ }
+  return local;
 }
 
 function enrichmentFields(cache, r) {
