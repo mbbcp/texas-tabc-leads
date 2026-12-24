@@ -155,3 +155,18 @@ which gets ONE domain search per pass (website/social/Google listing), then
 top-3 Reoon power validation if a strict domain surfaces. This caps both
 search tokens and Reoon spend; email is a bonus on top of name+phone, not a
 reason to slow the primary pass.
+
+## Phone-first pitch + secondary domain scope (2026-12-24)
+
+Phone audit of the 4,963-row window cache: named 2,620 (53%), phone
+2,359 (48%), email 428 (9%), Reoon-verified 148 (3%); named+phone 32%,
+phone-only 16%. Phones are published business/venue numbers (venue/store
+listings, official sites; ~140 HQ/corporate where no premises line exists)
+— never personal cells or private direct lines, and copy must say so.
+Pitch: named decision-maker on about half of venues, a callable business
+phone on 40%+ (currently 48%), email as a bonus where a domain exists.
+
+Secondary domain hunting is restricted to independent, high-value venues
+(hotel/restaurant/bar/grocery/liquor/event, non-chain): chains/franchises
+use the franchisor/HQ contact already cached and do not get domain
+research or Reoon spend on secondary passes.
