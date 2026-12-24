@@ -33,7 +33,17 @@ format examples only; real enriched files carry researched contacts.
 Apply `supabase/migrations/20261223_enrichment.sql` before selling the add-on
 (webhook/delivery degrade gracefully until then: flag is dropped, standard CSV).
 
-## Operating model: on-demand, no pre-spend
+## Operating model: pre-enrich trailing window (Michael, 2026-12-24)
+
+Enrich the deduped last+current-month window BEFORE sending — not real-time
+blank-fill. `node scripts/enrichment-window-queue.mjs` builds per-state
+worklists (`private/enrichment-window/<ST>.json`) mirroring the exact monthly
+file (60d, seeded 2mo undated). Daily new adds are enriched before next
+delivery; cache accumulates permanently into the historical library. A state
+is test-ready at >=90% of window attempted. No paid email verifier yet;
+public sources only, honest misses recorded with empty contacts.
+
+## Superseded: on-demand, no pre-spend
 
 Enrichment is filled **on-demand when the first enriched order lands** — not
 pre-built or pre-paid before there is a paying enriched subscriber. The
