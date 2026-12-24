@@ -134,7 +134,7 @@ const STATE_PRICE_FAQ = ["Why do Single State prices differ by state?",
   "Single State is priced by the number of records tracked in that state, so you pay in proportion to the size of the file: " + STATE_RANGE + " (" + STATE_PRICE_EXAMPLES + "). California tracks the most records, so it sits at the top; smaller states sit at the $" + PRICE_STATE_MIN + " floor, which covers keeping that state\u2019s feed maintained daily. The one-time library add-on scales the same way ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + "). National is $" + PRICE_NATIONAL + "/mo billed annually for all " + STATE_COUNT + " states \u2014 for the largest states, National costs the same as the single state."];
 const LIBRARY_FAQS = [
   ["What is the full library?",
-   "The entire current queue outside the most recent 30-day batch \u2014 right now " + fmt(LIBRARY_RECORDS) + " records nationally (" + LIBRARY_PCT + "% of the " + fmt(TOTAL_RECORDS) + " tracked; the other " + fmt(NEW30) + ", " + NEW30_PCT + "%, arrived in the last 30 days). Annual billing includes it on day one, so your first file is the whole queue, plus every new add after that. On monthly billing it is a one-time add-on at checkout ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " by state / $" + PRICE_LIBRARY_NATIONAL + " National); monthly alone covers new adds + the trailing 30 days, and your first file always covers the most recent month. Counting the day-one library, National annual works out to " + NAT_FIRST_YEAR_PER_LEAD + "/lead in year one ($" + fmt(PRICE_NATIONAL_ANNUAL) + " \u00f7 (" + fmt(LIBRARY_RECORDS) + " day one + ~" + fmt(NEW30) + " new/mo* \u00d7 12 \u2248 " + approxLeads(NAT_FIRST_YEAR_LEADS).slice(1) + " leads)), vs " + NAT_MONTHLY_PER_LEAD + "/lead on the monthly plan\u2019s new adds alone."],
+   "The entire current queue outside the most recent 30-day batch \u2014 right now " + fmt(LIBRARY_RECORDS) + " records nationally (" + LIBRARY_PCT + "% of the " + fmt(TOTAL_RECORDS) + " tracked; the other " + fmt(NEW30) + ", " + NEW30_PCT + "%, arrived in the last 30 days). Annual billing includes it on day one, so your first file is the whole queue, plus every new add after that. On monthly billing it is a one-time add-on at checkout ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " by state / $" + PRICE_LIBRARY_NATIONAL + " National); monthly alone covers new adds + the trailing 30 days, and every monthly file covers at least the most recent month \u2014 never empty, even where filings aren't dated. Counting the day-one library, National annual works out to " + NAT_FIRST_YEAR_PER_LEAD + "/lead in year one ($" + fmt(PRICE_NATIONAL_ANNUAL) + " \u00f7 (" + fmt(LIBRARY_RECORDS) + " day one + ~" + fmt(NEW30) + " new/mo* \u00d7 12 \u2248 " + approxLeads(NAT_FIRST_YEAR_LEADS).slice(1) + " leads)), vs " + NAT_MONTHLY_PER_LEAD + "/lead on the monthly plan\u2019s new adds alone."],
   ["Why does the subscription cover new permits, with the library separate?",
    "Plainly: so nobody scrapes the whole database once and disappears. The subscription is the alerts product \u2014 every new permit as it files, plus the trailing 30 days, refreshed daily. The existing queue (" + fmt(LIBRARY_RECORDS) + " records outside the last 30-day batch, " + LIBRARY_PCT + "% of everything we track) is the full library: it is included free when you pay annually, or available to monthly subscribers as a one-time add-on ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " by state / $" + PRICE_LIBRARY_NATIONAL + " National, about 2\u00a2 per lead nationally). Either way you also get the ~" + fmt(NEW30) + " new leads a month* (" + NEW30_PCT + "% of the total) that keep the file current."],
   ["What does annual billing include?",
@@ -555,11 +555,30 @@ function statesIndexPage() {
     schemas: [breadcrumb([["Home", "/"], ["States", "/states/"]]), datasetSchema(BRAND + " state directory", "State-by-state counts of pending liquor license applications and newly issued licenses.", "/states/", N.allTotal, "United States"), faqSchema(faqs), productSchema("/states/")], scripts: ["/states.js"] });
 }
 
+// Cadence honesty (Michael, 2026-12-24): delivery email is daily, but some
+// feeds only gain new records weekly/monthly, and undated feeds effectively
+// report the most recent month. Say so on those state/metro pages; never
+// claim daily new leads where the feed isn't daily.
+const CADENCE_NOTE = {
+  FL: "New Florida records arrive weekly, so your daily file gains new leads about once a week.",
+  NJ: "New Jersey records arrive monthly, so your daily file gains new leads about once a month.",
+  CO: "New Colorado records arrive monthly, so your daily file gains new leads about once a month.",
+  MI: "Michigan records arrive weekly and aren't dated, so monthly files cover the most recent month rather than day-by-day adds.",
+  CA: "California filings aren't dated, so monthly files cover the most recent month rather than day-by-day adds \u2014 never an empty file.",
+  VA: "Virginia filings aren't dated, so monthly files cover the most recent month rather than day-by-day adds \u2014 never an empty file.",
+  PA: "Pennsylvania filings aren't dated, so monthly files cover the most recent month rather than day-by-day adds \u2014 never an empty file.",
+  CT: "Connecticut filings aren't dated, so monthly files cover the most recent month rather than day-by-day adds \u2014 never an empty file.",
+};
+const cadenceNote = (st) => CADENCE_NOTE[st.code] || "";
+const refreshedLine = (st) => cadenceNote(st)
+  ? "We check for updates daily (about 8:15 a.m. Eastern) and email your file daily. " + cadenceNote(st)
+  : "Refreshed daily (about 8:15 a.m. Eastern). " + st.cadence + ".";
+
 // ---------------- State hub ----------------
 function stateFaqs(st, d) {
   const issued = isIssued(st);
   return [
-    ["How current is the " + st.name + " feed?", "Refreshed daily (about 8:15 a.m. Eastern). " + st.cadence + ". Every record is labeled by status — pending, new, interim, or newly issued — so you always know what stage a venue is at."],
+    ["How current is the " + st.name + " feed?", refreshedLine(st) + " Every record is labeled by status — pending, new, interim, or newly issued — so you always know what stage a venue is at."],
     [issued ? "Are these " + st.name + " licenses pending applications?" : "How many " + st.name + " liquor license applications are pending right now?",
       issued ? "No. The " + st.name + " feed lists " + st.feedLabel + ", not pending applications. The latest refresh lists " + fmt(d.count) + " " + nounFor(st) + ". We always label them newly issued."
         : "The latest refresh lists " + fmt(d.count) + " " + st.feedLabel + " (" + freshness(st, d) + "). Counts change daily as applications are filed and approved."],
@@ -578,7 +597,7 @@ function statePage(st) {
   const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["States", "/states/"], [st.name, statePath(st)]]) +
     '<div class="eyebrow"><span class="dot"></span> ' + esc(st.acronym) + " · " + esc(freshness(st, d)) + " " + kindBadge(st) + "</div>\n" +
     "<h1>" + esc(issued ? st.name + " Newly Issued Liquor Licenses" : st.query.replace(" Leads", " Leads")) + "</h1>\n" +
-    '<p class="lead">' + (issued ? "Recently approved " : isMixed(st) ? "Pending-subset and newly issued " : "Pending ") + esc(st.name) + " liquor licenses, cleaned and updated daily for hospitality vendors. <strong>" + fmt(d.count) + "</strong> " + esc(nounFor(st)) + " in the latest refresh." + (issued ? " <strong>These are newly issued licenses, not pending applications.</strong>" : isMixed(st) ? " <strong>Mixed feed: pending subset plus newly issued licenses, each labeled by status — see methodology notes below.</strong>" : "") + "</p>\n" +
+    '<p class="lead">' + (issued ? "Recently approved " : isMixed(st) ? "Pending-subset and newly issued " : "Pending ") + esc(st.name) + " liquor licenses, cleaned and delivered daily by email for hospitality vendors. <strong>" + fmt(d.count) + "</strong> " + esc(nounFor(st)) + " in the latest refresh." + (issued ? " <strong>These are newly issued licenses, not pending applications.</strong>" : isMixed(st) ? " <strong>Mixed feed: pending subset plus newly issued licenses, each labeled by status — see methodology notes below.</strong>" : "") + "</p>\n" +
     '<div class="cta-row"><a class="btn btn-primary" href="#state-sample">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">Subscribe: ' + esc(st.name) + " $" + pricingForState(st.code).annual + "/mo billed annually</a></div>\n" +
     '<div class="kpis"><div class="kpi"><b>' + fmt(d.count) + "</b><span>" + esc(nounFor(st)) + '</span></div><div class="kpi"><b>' + fmt(d.areaCount) + "</b><span>" + esc(st.areaLabel.toLowerCase()) + 's represented</span></div><div class="kpi"><b>' + (d.permitTypes || []).length + (d.permitTypes && d.permitTypes.length >= 15 ? "+" : "") + '</b><span>permit types in feed</span></div><div class="kpi"><b>' + st.metros.length + "</b><span>metro pages</span></div></div>\n" +
     (d.refreshStatus === "stale" ? '<div class="callout">The ' + esc(st.name) + " feed could not be refreshed today; showing the last-known-good counts.</div>" : "") +
@@ -588,7 +607,7 @@ function statePage(st) {
     '<section class="alt"><div class="wrap"><h2>' + esc(st.name) + ' metro pages</h2>' + metroCards(st) + "</div></section>\n\n" +
     '<section><div class="wrap"><h2>' + esc(st.name) + " permit-type decoder</h2>" + decoderTable(st) + "</div></section>\n\n" +
     samplePreviewSection("Sample " + st.name + " file (enriched format)", previewEntries(st, statePreviewRows(st)), st.code, st.code) +
-    '<section><div class="wrap"><h2>About this ' + esc(st.name) + ' feed</h2><div class="prose"><p>' + esc(st.quirks) + '</p><p>Records are normalized into one format, deduplicated, labeled by status, and refreshed daily.</p></div></div></section>\n\n' +
+    '<section><div class="wrap"><h2>About this ' + esc(st.name) + ' feed</h2><div class="prose"><p>' + esc(st.quirks) + '</p><p>Records are normalized into one format, deduplicated, and labeled by status.' + (cadenceNote(st) ? " " + esc(cadenceNote(st)) : " Refreshed daily.") + '</p></div></div></section>\n\n' +
     '<section class="alt"><div class="wrap">' + leadForm({ st, id: "state-sample" }) + "</div></section>\n\n" +
     '<section><div class="wrap"><h2>' + esc(st.name) + " FAQ</h2>" + faqHtml(faqs) + '</div></section>\n' +
     '<section class="alt"><div class="wrap"><h2>' + esc(st.name) + " pricing</h2>" + pricingCards(st.code) + '<p class="muted">Explore other states: ' + STATES.filter((x) => x.code !== st.code).map((x) => '<a href="' + statePath(x) + '">' + esc(x.name) + "</a>").join(" · ") + ' · <a href="/free-sample/">Get Free Sample List</a></p></div></section>';
@@ -612,7 +631,7 @@ function metroPage(st, m) {
   const word = issued ? "newly issued liquor licenses" : isMixed(st) ? "pending-subset and newly issued liquor licenses" : st.code === "WA" ? "new liquor license applications" : "pending liquor license applications";
   const faqs = [
     ["How many " + word + " are there in " + m.label + "?", "The latest refresh lists " + fmt(d.count) + " " + word + " in " + m.label + ", out of " + fmt(sd.count) + " " + nounFor(st) + " statewide in " + st.name + "."],
-    ["How current is the " + m.name + " feed?", "Refreshed daily (about 8:15 a.m. Eastern). " + st.cadence + ". Every record is labeled by status, so pending and newly issued venues are never mixed up."],
+    ["How current is the " + m.name + " feed?", refreshedLine(st) + " Every record is labeled by status, so pending and newly issued venues are never mixed up."],
     ["What does a " + m.name + " lead include?", "Subscribers get business name, street address, city, " + st.areaLabel.toLowerCase() + ", permit type, status, and date where available, delivered daily by email."],
     ["Can I get a free " + m.name + " sample list?", "Yes. Use the Sample Local List form on this page to receive a clean, deduplicated sample list of upcoming " + m.name + " openings by email, with plain-English license types included."],
   ];
