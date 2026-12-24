@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Multi-state daily sync for Liquor Permit Leads.
-// 1. Runs scripts/fetch_states.py, which pulls live data for TX, NY, CA, VA, PA, CT,
-//    IN, WA, OH, NC (pending / new applications), CO, MO, FL (newly issued), and
-//    AZ (mixed: pending interim permits + newly issued) into
+// 1. Runs scripts/fetch_states.py, which pulls live data for 18 states:
+//    TX, NY, CA, VA, PA, CT, IN, WA, OH, NC (pending), CO, MO, FL, TN, NJ
+//    (newly issued), AZ, IL/Chicago, MI (mixed) into
 //    private/states/<ST>.json (git-ignored, full records).
 // 2. Builds the REDACTED public summary site/data/states-summary.json: aggregate
 //    counts, freshest dates, agency metadata, top areas, permit-type breakdowns and

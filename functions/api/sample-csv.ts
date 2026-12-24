@@ -15,10 +15,10 @@ interface Env extends BaseEnv {
   ASSETS?: { fetch: (req: Request) => Promise<Response> };
 }
 
-const STATE_ORDER = ["CA", "NY", "VA", "TX", "PA", "CT", "IN", "WA", "CO", "MO", "FL", "OH", "NC", "AZ"];
+const STATE_ORDER = ["CA", "NY", "VA", "TX", "PA", "CT", "IN", "WA", "CO", "MO", "FL", "OH", "NC", "AZ", "IL", "MI", "TN", "NJ"];
 const STATE_NAMES: Record<string, string> = {
   TX: "Texas", CA: "California", NY: "New York", VA: "Virginia", PA: "Pennsylvania",
-  CT: "Connecticut", IN: "Indiana", WA: "Washington", CO: "Colorado", MO: "Missouri", FL: "Florida", OH: "Ohio", NC: "North Carolina", AZ: "Arizona",
+  CT: "Connecticut", IN: "Indiana", WA: "Washington", CO: "Colorado", MO: "Missouri", FL: "Florida", OH: "Ohio", NC: "North Carolina", AZ: "Arizona", IL: "Illinois", MI: "Michigan", TN: "Tennessee", NJ: "New Jersey",
 };
 
 

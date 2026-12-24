@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch + normalize live liquor-license feeds for 14 states (stdlib only).
+"""Fetch + normalize live liquor-license feeds for 18 states (stdlib only).
 
 PRIVATE OUTPUT ONLY: writes full normalized rows (names, street addresses, phones)
 to private/states/<ST>.json, which is git-ignored and never copied into dist/.
@@ -930,9 +930,402 @@ def fetch_az(today, issued_days=90, inp_days=120):
                  "cadence": "DLLC guest search live database; no pending feed published"}
 
 
+
+# ---------------- Illinois (Chicago: BACP pending if reachable + Socrata newly issued) ----------------
+IL_CORE = {"1470", "1473", "1474", "1475"}
+IL_BACP_TYPES = {
+    "Consumption On Premises": "1475", "Tavern": "1470",
+    "Package Goods": "1474", "Not-For-Profit Club": "1473",
+}
+
+def _il_bacp(today):
+    """Chicago BACP liquor applications received in past six weeks.
+    Akamai 403s datacenter egress (verified 2026-12-24); caller falls back
+    to Socrata-only and records the block in meta. No bypass attempted."""
+    b, _ = get("https://webapps1.chicago.gov/bacplicenseapplications/liquor", tries=1, timeout=45)
+    text = b.decode("utf-8", "ignore")
+    rows = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", text, re.S | re.I):
+        cells = [clean(html.unescape(re.sub(r"<[^>]+>", " ", c)))
+                 for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S | re.I)]
+        if len(cells) < 5:
+            continue
+        legal, dba, addr, applied, paid = cells[:5]
+        code = next((c for k, c in IL_BACP_TYPES.items() if applied.startswith(k)), "")
+        if not code:
+            continue  # patio/caterer add-ons and non-core classes
+        addr = re.sub(r",?\s*Floor:.*$", "", addr).strip()
+        rows.append(rec(f"bacp:{legal}|{addr}|{code}", title(legal), dba if not dba.isupper() else title(dba),
+                        title(addr), "Chicago", "Cook", "Chicago", code,
+                        "Pending application (Chicago BACP)", iso_date(paid), "", ""))
+    if not rows:
+        raise RuntimeError("IL BACP page returned no parseable pending rows")
+    return rows
+
+def fetch_il(today, issued_days=90):
+    """Illinois has no statewide bulk feed (ILCC portal is login/reCAPTCHA;
+    bulk is FOIA-only). Chicago is dual-licensed locally first, so the feed
+    is Chicago: BACP pending applications (past 6 weeks, when reachable)
+    + Socrata Business Licenses core liquor classes with
+    application_type=ISSUE issued in the last 90 days (renewals excluded).
+    Labeled mixed; state page discloses Chicago-only coverage."""
+    today_d = date.fromisoformat(today)
+    cutoff = (today_d - timedelta(days=issued_days)).isoformat()
+    where = urllib.parse.quote(
+        "license_code in (1470,1473,1474,1475) AND application_type='ISSUE' "
+        f"AND date_issued>='{cutoff}'")
+    b, _ = get(f"https://data.cityofchicago.org/resource/r5kz-chrr.json?$where={where}"
+               "&$order=" + urllib.parse.quote("date_issued DESC,id") + "&$limit=50000")
+    rows = json.loads(b)
+    out, seen_addr = [], set()
+    for r in rows:
+        if clean(r.get("license_code")) not in IL_CORE:
+            continue
+        key = (clean(r.get("account_number")), clean(r.get("address")).upper())
+        # one lead per account+premises; keep first (newest) core class
+        if key in seen_addr:
+            continue
+        seen_addr.add(key)
+        dba = clean(r.get("doing_business_as_name"))
+        out.append(rec(r.get("license_id") or r.get("id"), title(r.get("legal_name")),
+                       dba if not dba.isupper() else title(dba), title(r.get("address")),
+                       "Chicago", "Cook", "Chicago", clean(r.get("license_code")),
+                       "Recently issued", iso_date(r.get("date_issued")), "",
+                       clean(r.get("zip_code"))[:5]))
+    meta = {"issuedRawRows": len(rows), "issuedWindowDays": issued_days, "cutoff": cutoff,
+            "cadence": "Chicago Socrata updated daily; BACP pending list rolling 6 weeks"}
+    try:
+        pending = _il_bacp(today)
+        issued_keys = {(r["name"].lower(), r["address"].lower()) for r in out}
+        pending = [r for r in pending if (r["name"].lower(), r["address"].lower()) not in issued_keys]
+        out = pending + out
+        meta["bacpPendingRows"] = len(pending)
+    except Exception as e:
+        meta["bacpPendingRows"] = 0
+        meta["bacpBlocked"] = re.sub(r"https?://\S+", "[url]", str(e))[:160]
+    out.sort(key=lambda x: x["date"], reverse=True)
+    return out, meta
+
+# ---------------- Michigan (MLCC weekly XLSX: conditional + snapshot-diff) ----------------
+MI_VENUE = {"Class C", "Tavern", "B-Hotel", "A-Hotel", "Club", "Brew Pub",
+            "Class G-1", "SDM", "SDD", "SDD Resort", "Watercraft",
+            "Continuing Care Retirement Center"}
+MI_PRIORITY = ["Class C", "Tavern", "B-Hotel", "A-Hotel", "Club", "Brew Pub",
+               "Class G-1", "SDD", "SDD Resort", "SDM", "Watercraft",
+               "Continuing Care Retirement Center"]
+MI_SNAPSHOT = os.path.join(OUT, "mi-snapshot.json")
+
+def fetch_mi(today, window_days=90):
+    """MLCC publishes a weekly Excel roster with NO date fields, so newly
+    issued cannot be isolated from one file. Mixed feed: (1) Conditional
+    licenses = ownership transfers / new SDM awaiting final approval
+    (pending subset, age unknown, <=1 year by rule); (2) Active venue
+    businesses first appearing in the roster vs our prior snapshot within
+    90 days (snapshot-diff; cold start = baseline, no backfill). Renewals
+    never appear. Snapshot lives in private/ (gitignored); if it does not
+    persist between runs (CI), the feed is Conditional-only, still honest."""
+    today_d = date.fromisoformat(today)
+    b, h = get("https://www.michigan.gov/lara/-/media/Project/Websites/lara/lcc/"
+               "License-Lists/Master-License-List.xlsx", timeout=180)
+    rows = list(xlsx_rows(b))
+    hdr = None
+    for n, d in rows[:5]:
+        vals = {clean(v) for v in d.values()}
+        if "LARA Business ID" in vals and "Status" in vals:
+            hdr = {k: clean(v) for k, v in d.items()}
+            break
+    if not hdr:
+        raise RuntimeError("MI MLCC XLSX: header row not found")
+    title_date = ""
+    for n, d in rows[:3]:
+        m = re.search(r"Updated\s+(.+)", " ".join(d.values()))
+        if m:
+            title_date = iso_date(m.group(1).replace(" ", " ", 1)) or clean(m.group(1))
+    by_biz = {}
+    raw = 0
+    for n, d in rows:
+        r = {hdr.get(k, str(k)): clean(v) for k, v in d.items()}
+        bid = clean(r.get("LARA Business ID")).lstrip("0")
+        typ = clean(r.get("Type (Deprecated)")) or clean(r.get("Type"))
+        typ = {"Specially Designated Merchant": "SDM",
+               "Specially Designated Distributor": "SDD",
+               "Specially Designated Distributor Resort": "SDD Resort"}.get(typ, typ)
+        status = clean(r.get("Status"))
+        if not bid or typ not in MI_VENUE or status not in ("Active", "Conditional"):
+            continue
+        if clean(r.get("County: County")).upper() == "OUTSTATE":
+            continue
+        raw += 1
+        e = by_biz.setdefault(bid, {"row": r, "types": [], "statuses": set()})
+        if typ not in e["types"]:
+            e["types"].append(typ)
+        e["statuses"].add(status)
+        if status == "Conditional":
+            e["row"] = r
+    snap = {}
+    if os.path.exists(MI_SNAPSHOT):
+        try: snap = json.load(open(MI_SNAPSHOT))
+        except Exception: snap = {}
+    baseline = not snap
+    cutoff = (today_d - timedelta(days=window_days)).isoformat()
+    out, new_snap = [], {}
+    for bid, e in by_biz.items():
+        first = snap.get(bid) or (today if not baseline else "baseline")
+        new_snap[bid] = first
+        r = e["row"]
+        types = sorted(e["types"], key=lambda t: MI_PRIORITY.index(t) if t in MI_PRIORITY else 99)
+        addr_raw = clean(r.get("Address"))
+        city = zipc = ""
+        m = re.search(r",\s*([^,]+),\s*MI\s+(\d{5})", addr_raw)
+        if m:
+            city, zipc = title(m.group(1)), m.group(2)
+        street = addr_raw.split(",")[0] if addr_raw else ""
+        county = title(r.get("County: County"))
+        phone = re.sub(r"\D", "", clean(r.get("Phone")))
+        phone = f"({phone[:3]}) {phone[3:6]}-{phone[6:]}" if len(phone) == 10 else clean(r.get("Phone"))
+        dba = clean(r.get("DBA"))
+        base = rec(bid, title(r.get("Account Name")), dba if not dba.isupper() else title(dba),
+                   title(street), city, county, county or city, types[0], "", "",
+                   phone, zipc)
+        if "Conditional" in e["statuses"]:
+            base["status"] = "Pending — conditional license"
+            out.append(base)
+        elif first != "baseline" and first >= cutoff:
+            base["status"] = "Recently issued (first seen in MLCC roster)"
+            base["date"] = first
+            out.append(base)
+    os.makedirs(OUT, exist_ok=True)
+    with open(MI_SNAPSHOT, "w") as f:
+        json.dump(new_snap, f)
+    out.sort(key=lambda x: (x["date"], x["id"]), reverse=True)
+    return out, {"rawVenueRows": raw, "venueBusinesses": len(by_biz),
+                 "conditionalBusinesses": sum(1 for e in by_biz.values() if "Conditional" in e["statuses"]),
+                 "snapshotBaseline": baseline, "rosterUpdated": title_date,
+                 "lastModified": h.get("Last-Modified", ""),
+                 "cadence": "MLCC roster updated weekly; no issue dates published"}
+
+# ---------------- Tennessee (TABC license search JSON, newly issued) ----------------
+TN_VENUE = {
+    ("Liquor by the Drink", "Restaurant"): "LBD Restaurant",
+    ("Liquor by the Drink", "Limited Service"): "LBD Limited Service",
+    ("Liquor by the Drink", "Wine Only"): "LBD Wine Only",
+    ("Liquor by the Drink", "Hotel-Motel"): "LBD Hotel-Motel",
+    ("Liquor by the Drink", "Club"): "LBD Club",
+    ("Liquor by the Drink", "Caterer"): "LBD Caterer",
+    ("Liquor by the Drink", "Special Legislation"): "LBD Special Legislation",
+    ("Retail", "Retail Package Store"): "Retail Package Store",
+    ("Retail", "Wine in Grocery Store"): "Retail Wine in Grocery Store",
+}
+
+def _tn_pull(opener, token, lic_type_id):
+    """POST the search form (server echoes criteria into obj1..obj11 in the
+    returned page), then call LoadTable with those AdditionalValues."""
+    form = {"RLPS": "", "DBA": "", "License": str(lic_type_id), "LicenseSubType": "",
+            "Business_Name": "", "strtNum": "", "Address": "", "City": "",
+            "County": "", "State": "", "Status": "", "search": "search",
+            "__RequestVerificationToken": token}
+    req = urllib.request.Request(
+        "https://rlpsmobile.abc.tn.gov/LicenseSearch/LicenseSearchIndex",
+        data=urllib.parse.urlencode(form).encode(),
+        headers={"User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded",
+                 "Referer": "https://rlpsmobile.abc.tn.gov/LicenseSearch/LicenseSearchIndex"})
+    with opener.open(req, timeout=90) as r:
+        page = r.read().decode("utf-8", "ignore")
+    objs = re.findall(r"var obj\d+ = '([^']*)';", page)
+    if len(objs) < 11:
+        raise RuntimeError(f"TN: expected obj1..obj11 in search response, got {len(objs)}")
+    token2_m = re.search(r'name="__RequestVerificationToken"[^>]*value="([^"]+)"', page)
+    cols = [("licenseNumber", "co"), ("licenseType", "eq"), ("licenseSubType", "eq"),
+            ("dba", "co"), ("businessName", "co"), ("address", "co"), ("county", "eq"),
+            ("state", "eq"), ("city", "co"), ("exipirationDate", "gte"),
+            ("licenseStatus", "eq")]
+    payload = {
+        "draw": 1, "start": 0, "length": -1,
+        "columns": [{"data": c, "name": n, "searchable": True, "orderable": True,
+                     "search": {"value": "", "regex": False}} for c, n in cols],
+        "order": [], "search": {"value": "", "regex": False},
+        "AdditionalValues": ["Additional Parameters 1", "Additional Parameters 2"] + objs[:11],
+    }
+    req = urllib.request.Request(
+        "https://rlpsmobile.abc.tn.gov/LicenseSearch/LoadTable/",
+        data=json.dumps(payload).encode(),
+        headers={"User-Agent": UA, "Content-Type": "application/json",
+                 "XSRF-TOKEN": token2_m.group(1) if token2_m else token,
+                 "Referer": "https://rlpsmobile.abc.tn.gov/LicenseSearch/LicenseSearchIndex"})
+    with opener.open(req, timeout=180) as r:
+        data = json.loads(r.read())
+    return data.get("data") or []
+
+def fetch_tn(today, issued_days=90):
+    """TABC public license search JSON (updated nightly). issueDate is
+    preserved across renewals, so newly issued = issueDate in last 90 days.
+    Transfers get a new license number + fresh issueDate and are not
+    separable. Beer-only permits are local and not in this feed.
+    No ZIP/phone published. ~5 duplicate join rows per license: dedupe by
+    licenseNumber, first non-null dba is the true DBA."""
+    today_d = date.fromisoformat(today)
+    cutoff = (today_d - timedelta(days=issued_days)).isoformat()
+    opener = urllib.request.build_opener(
+        urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    req = urllib.request.Request("https://rlpsmobile.abc.tn.gov/LicenseSearch/LicenseSearchIndex",
+                                 headers={"User-Agent": UA})
+    with opener.open(req, timeout=90) as r:
+        page = r.read().decode("utf-8", "ignore")
+    m = re.search(r'name="__RequestVerificationToken"[^>]*value="([^"]+)"', page)
+    if not m:
+        raise RuntimeError("TN: antiforgery token not found on search page")
+    token = m.group(1)
+    raw_total, by_num = 0, {}
+    for lic_type in (1, 2):  # LBD, Retail
+        rows = _tn_pull(opener, token, lic_type)
+        raw_total += len(rows)
+        for r in rows:
+            num = clean(r.get("licenseNumber"))
+            if not num:
+                continue
+            e = by_num.get(num)
+            if e is None:
+                by_num[num] = dict(r)
+            elif not clean(e.get("dba")) and clean(r.get("dba")):
+                e["dba"] = r.get("dba")
+    out, seen_pair, excluded = [], set(), {}
+    for num, r in by_num.items():
+        ptype = TN_VENUE.get((clean(r.get("licenseType")), clean(r.get("licenseSubType"))))
+        if not ptype:
+            excluded["nonvenue"] = excluded.get("nonvenue", 0) + 1; continue
+        if clean(r.get("licenseStatus")) not in ("Active", "About To Expire"):
+            excluded["not_active"] = excluded.get("not_active", 0) + 1; continue
+        issued = iso_date(r.get("issueDate"))
+        if not issued or issued < cutoff or issued > today:
+            excluded["outside_window"] = excluded.get("outside_window", 0) + 1; continue
+        pair = (clean(r.get("businessName")).lower(), clean(r.get("address")).lower(), ptype)
+        if pair in seen_pair:
+            excluded["duplicate_business_address"] = excluded.get("duplicate_business_address", 0) + 1; continue
+        seen_pair.add(pair)
+        county = title(r.get("county"))
+        addr = re.sub(r"^(\d+)\s+\1\s+", r"\1 ", clean(r.get("address")))
+        dba = clean(r.get("dba"))
+        out.append(rec(num, title(r.get("businessName")), dba if not dba.isupper() else title(dba),
+                       title(addr), title(r.get("city")), county, county or title(r.get("city")),
+                       ptype, "Recently issued", issued, "", ""))
+    out.sort(key=lambda x: x["date"], reverse=True)
+    return out, {"rawRows": raw_total, "uniqueLicenses": len(by_num),
+                 "issuedWindowDays": issued_days, "cutoff": cutoff, "excluded": excluded,
+                 "cadence": "TABC license search updated nightly"}
+
+# ---------------- New Jersey (ABC monthly retail roster diff) ----------------
+NJ_COUNTIES = ["Atlantic", "Bergen", "Burlington", "Camden", "Cape May", "Cumberland",
+               "Essex", "Gloucester", "Hudson", "Hunterdon", "Mercer", "Middlesex",
+               "Monmouth", "Morris", "Ocean", "Passaic", "Salem", "Somerset",
+               "Sussex", "Union", "Warren"]
+NJ_VENUE = {"31", "32", "33", "34", "35", "36", "37", "43", "44"}
+NJ_PLACEHOLDER_DBA = {"ABC POCKET", "NONE", "NOT AVAILABLE", "N/A", ""}
+
+def _nj_parse(data):
+    rows = {}
+    snap_date = ""
+    for n, d in xlsx_rows(data):
+        cells = [clean(d.get(k, "")) for k in sorted(d)]
+        joined = " ".join(cells)
+        if not snap_date:
+            m = re.search(r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4}", joined)
+            if m:
+                snap_date = iso_date(m.group(0))
+        lic_idx = next((i for i, c in enumerate(cells)
+                        if re.fullmatch(r"\d{4}-\d{2}-\d{3}-\d{3}", c)), None)
+        if lic_idx is None:
+            continue
+        def at(off):
+            j = lic_idx + off
+            return cells[j] if 0 <= j < len(cells) else ""
+        lic = cells[lic_idx]
+        rows[lic[:11]] = {  # base = county-town-type-sequence
+            "license": lic, "suffix": lic[12:], "type": lic[5:7],
+            "establishment": at(2), "licensee": at(3), "inactive": at(4),
+            "city": at(5), "address": at(6),
+        }
+    return rows, snap_date
+
+def fetch_nj(today, window_days=90):
+    """NJ ABC publishes a monthly retail roster XLSX with no issue dates.
+    License suffix increments on transfer/amendment but not renewal, so
+    diffing consecutive monthly rosters isolates new licenses (new base,
+    ~1-3/mo, quota state) and new operators (suffix increment + licensee
+    change, ~26-33/mo) plus rebrands. Archive backfill via WordPress media
+    search gives ~90 days immediately. Pocket/inactive excluded.
+    No phone published; county derived from license number."""
+    today_d = date.fromisoformat(today)
+    cutoff = (today_d - timedelta(days=window_days)).isoformat()
+    b, _ = get("https://www.njoag.gov/wp-json/wp/v2/media?search=RETAIL-LICENSE-REPORT"
+               "&per_page=50&_fields=date,source_url", tries=3, timeout=90)
+    media = [m for m in json.loads(b) if m.get("source_url", "").endswith(".xlsx")]
+    media.sort(key=lambda m: m["date"])
+    # keep snapshots whose media date is within window + one prior baseline
+    keep = [m for m in media if m["date"][:10] >= cutoff]
+    prior = [m for m in media if m["date"][:10] < cutoff]
+    if prior:
+        keep = [prior[-1]] + keep
+    if len(keep) < 2:
+        raise RuntimeError("NJ: fewer than 2 monthly rosters available for diff")
+    snaps = []
+    for m in keep[-5:]:
+        data, _ = get(m["source_url"], timeout=180)
+        rows, snap_date = _nj_parse(data)
+        if len(rows) < 5000:
+            raise RuntimeError(f"NJ roster {m['source_url']} parsed only {len(rows)} rows")
+        snaps.append((snap_date or m["date"][:10], rows, m["source_url"]))
+    leads = {}
+    diffs = []
+    for (d0, prev, _), (d1, cur, _) in zip(snaps, snaps[1:]):
+        if d1 < cutoff:
+            continue
+        n_new = n_transfer = n_rebrand = 0
+        for base, r in cur.items():
+            if r["type"] not in NJ_VENUE or r["inactive"]:
+                continue
+            if clean(r["establishment"]).upper() in NJ_PLACEHOLDER_DBA and not r["city"]:
+                continue
+            p = prev.get(base)
+            if p is None:
+                if r["suffix"] != "001":
+                    continue  # reappearing old pocket license, not new
+                status, n_new = "Recently issued (new license)", n_new + 1
+            elif r["suffix"] != p["suffix"]:
+                if clean(r["licensee"]).upper() != clean(p["licensee"]).upper():
+                    status, n_transfer = "Recently issued — new operator", n_transfer + 1
+                elif (clean(r["establishment"]).upper() != clean(p["establishment"]).upper()
+                      or clean(r["address"]).upper() != clean(p["address"]).upper()):
+                    status, n_rebrand = "Recently issued — rebrand/relocation", n_rebrand + 1
+                else:
+                    continue  # corporate-structure amendment only
+            else:
+                continue
+            county = NJ_COUNTIES[int(base[:2]) - 1] if base[:2].isdigit() and 1 <= int(base[:2]) <= 21 else ""
+            street = clean(r["address"])
+            if r["city"]:
+                street = re.sub(r"\s+" + re.escape(clean(r["city"])) + r",\s*NJ\s+\d{5}.*$",
+                                "", street, flags=re.I)
+            street = re.sub(r",\s*NJ\s+\d{5}.*$", "", street, flags=re.I)
+            zipm = re.search(r"NJ\s+(\d{5})", r["address"])
+            dba = clean(r["establishment"])
+            if dba.upper() in NJ_PLACEHOLDER_DBA:
+                dba = ""
+            leads[base] = rec(r["license"], dba if not dba.isupper() else title(dba),
+                              title(r["licensee"]), title(street), title(r["city"]),
+                              county, county or title(r["city"]), r["type"], status, d1,
+                              "", zipm.group(1) if zipm else "")
+        diffs.append({"from": d0, "to": d1, "new": n_new, "newOperator": n_transfer,
+                      "rebrand": n_rebrand})
+    out = sorted(leads.values(), key=lambda x: (x["date"], x["id"]), reverse=True)
+    return out, {"snapshots": [s[0] for s in snaps], "diffs": diffs,
+                 "windowDays": window_days, "cutoff": cutoff,
+                 "cadence": "NJ ABC retail roster published monthly; leads dated by roster month"}
+
+
 FETCHERS = {"TX": fetch_tx, "NY": fetch_ny, "CA": fetch_ca, "VA": fetch_va, "PA": fetch_pa,
             "CT": fetch_ct, "IN": fetch_in, "WA": fetch_wa, "CO": fetch_co, "MO": fetch_mo,
-            "FL": fetch_fl, "OH": fetch_oh, "NC": fetch_nc, "AZ": fetch_az}
+            "FL": fetch_fl, "OH": fetch_oh, "NC": fetch_nc, "AZ": fetch_az,
+            "IL": fetch_il, "MI": fetch_mi, "TN": fetch_tn, "NJ": fetch_nj}
 
 
 def main():

@@ -36,10 +36,18 @@ const CATEGORY_RULES = [
   [/private club|club/i, "Private club"],
   [/restaurant|eating place|cafe|food|snack bar|rest lounge|takeout/i, "Restaurant"],
   [/bar|tavern|nightclub|public premises|mixed beverage|on-premise|on-sale|retail by drink|fermented malt|beer & wine \(city\)|late hours/i, "Bar / on-premise"],
+  [/specially designated distributor/i, "Liquor / package store"],
+  [/wine only|special legislation/i, "Bar / on-premise"],
   [/distributor|wholesale/i, "Distributor / wholesale"],
   [/tobacco/i, "Tobacco (non-venue)"],
   [/shipper|carrier|transport|import personal|direct shipment|importer/i, "Shipper / carrier (non-venue)"],
   [/specialty establishment/i, "Retail (off-premise)"],
+  [/plenary retail consumption|consumption on premises|liquor by the drink.*(restaurant|limited service)|class c\b/i, "Restaurant"],
+  [/plenary retail distribution|package goods|retail package store|\bsdd\b/i, "Liquor / package store"],
+  [/wine in grocery|\bsdm\b|limited retail distribution/i, "Grocery"],
+  [/hotel\/motel license|b-hotel|a-hotel/i, "Hotel"],
+  [/club license|not-for-profit club/i, "Private club"],
+  [/theater license/i, "Event venue"],
 ];
 export function venueCategory(permitName, permitType) {
   const s = `${permitName || ""} ${permitType || ""}`;
@@ -49,6 +57,7 @@ export function venueCategory(permitName, permitType) {
 export function statusStage(status, feedKind) {
   const s = String(status || "").toLowerCase();
   if (/out of business|closed|expired|cancel|denied|withdrawn|revoked/.test(s)) return "closed";
+  if (feedKind === "newly-issued") return "issued"; // e.g. NJ new-operator transfers are issued licenses
   if (/transfer|assumption/.test(s)) return "transfer";
   if (/conditionally approved|approved for provisional|provisional/.test(s)) return "conditionally_approved";
   if (/final inspection/.test(s)) return "final_inspection";

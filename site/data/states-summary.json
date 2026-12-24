@@ -1,16 +1,16 @@
 {
   "brand": "Liquor Permit Leads",
-  "generatedAt": "2026-12-24T04:08:01.371Z",
+  "generatedAt": "2026-12-24T05:16:32.094Z",
   "national": {
-    "statesCovered": 14,
-    "pendingStates": 11,
-    "newlyIssuedStates": 4,
-    "pendingTotal": 14572,
-    "newlyIssuedTotal": 1976,
-    "allTotal": 16548,
-    "queueOpen": 14572,
-    "newLast7": 441,
-    "newLast30": 2008,
+    "statesCovered": 18,
+    "pendingStates": 13,
+    "newlyIssuedStates": 8,
+    "pendingTotal": 14810,
+    "newlyIssuedTotal": 2351,
+    "allTotal": 17161,
+    "queueOpen": 14810,
+    "newLast7": 455,
+    "newLast30": 2115,
     "trackingNote": "newLast7/newLast30 count records first seen in that window (filing date where published, else first daily snapshot containing the record). Backfilled undated records are excluded until observed turnover accumulates."
   },
   "refreshLog": [
@@ -83,6 +83,26 @@
       "state": "AZ",
       "status": "fresh",
       "count": 293
+    },
+    {
+      "state": "IL",
+      "status": "fresh",
+      "count": 64
+    },
+    {
+      "state": "MI",
+      "status": "fresh",
+      "count": 238
+    },
+    {
+      "state": "TN",
+      "status": "fresh",
+      "count": 221
+    },
+    {
+      "state": "NJ",
+      "status": "fresh",
+      "count": 90
     }
   ],
   "states": {
@@ -6567,6 +6587,1445 @@
       "newLast30": 101,
       "refreshStatus": "fresh",
       "lastGoodAt": "2026-12-24T04:12:56.492543+00:00"
+    },
+    "IL": {
+      "code": "IL",
+      "slug": "illinois",
+      "name": "Illinois",
+      "feedKind": "mixed",
+      "count": 64,
+      "freshestDate": "2026-12-18",
+      "fetchedAt": "2026-12-24T05:16:31.988259+00:00",
+      "sourceMeta": {
+        "issuedRawRows": 67,
+        "issuedWindowDays": 90,
+        "cutoff": "2026-09-25",
+        "cadence": "Chicago Socrata updated daily; BACP pending list rolling 6 weeks",
+        "bacpPendingRows": 0,
+        "bacpBlocked": "fetch failed for [url] HTTP Error 403: Forbidden"
+      },
+      "areaCount": 1,
+      "topAreas": [
+        {
+          "name": "Chicago",
+          "count": 64
+        }
+      ],
+      "permitTypes": [
+        {
+          "type": "1475",
+          "count": 47
+        },
+        {
+          "type": "1474",
+          "count": 9
+        },
+        {
+          "type": "1470",
+          "count": 8
+        }
+      ],
+      "statuses": {
+        "Recently issued": 64
+      },
+      "venueCategories": {
+        "Restaurant": 47,
+        "Liquor / package store": 9,
+        "Bar / on-premise": 8
+      },
+      "pendingCount": 0,
+      "issuedCount": 64,
+      "statusStages": {
+        "issued": 64
+      },
+      "eventTypes": {
+        "newly_issued": 64
+      },
+      "queueOpen": 0,
+      "samples": [
+        {
+          "date": "2026-12-18",
+          "name": "As••• L••",
+          "permitType": "1475",
+          "city": "Chicago",
+          "area": "Chicago",
+          "status": "Recently issued"
+        },
+        {
+          "date": "2026-12-17",
+          "name": "Do•• ••• Wi•• L••",
+          "permitType": "1470",
+          "city": "Chicago",
+          "area": "Chicago",
+          "status": "Recently issued"
+        },
+        {
+          "date": "2026-12-17",
+          "name": "••• W•• Fu•••• Re•••• L••",
+          "permitType": "1475",
+          "city": "Chicago",
+          "area": "Chicago",
+          "status": "Recently issued"
+        },
+        {
+          "date": "2026-12-15",
+          "name": "••• W•• Ja•••• Ma•••• L••",
+          "permitType": "1475",
+          "city": "Chicago",
+          "area": "Chicago",
+          "status": "Recently issued"
+        },
+        {
+          "date": "2026-12-14",
+          "name": "Om•••• Su••• Fu•••• L••",
+          "permitType": "1475",
+          "city": "Chicago",
+          "area": "Chicago",
+          "status": "Recently issued"
+        }
+      ],
+      "metros": {
+        "chicago": {
+          "slug": "chicago",
+          "name": "Chicago",
+          "label": "Chicago (Cook County)",
+          "count": 64,
+          "permitTypes": [
+            {
+              "type": "1475",
+              "count": 47
+            },
+            {
+              "type": "1474",
+              "count": 9
+            },
+            {
+              "type": "1470",
+              "count": 8
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-18",
+              "name": "As••• L••",
+              "permitType": "1475",
+              "city": "Chicago",
+              "area": "Chicago",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "Do•• ••• Wi•• L••",
+              "permitType": "1470",
+              "city": "Chicago",
+              "area": "Chicago",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "••• W•• Fu•••• Re•••• L••",
+              "permitType": "1475",
+              "city": "Chicago",
+              "area": "Chicago",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-15",
+              "name": "••• W•• Ja•••• Ma•••• L••",
+              "permitType": "1475",
+              "city": "Chicago",
+              "area": "Chicago",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-14",
+              "name": "Om•••• Su••• Fu•••• L••",
+              "permitType": "1475",
+              "city": "Chicago",
+              "area": "Chicago",
+              "status": "Recently issued"
+            }
+          ],
+          "freshestDate": "2026-12-18"
+        }
+      },
+      "newLast7": 3,
+      "newLast30": 18,
+      "refreshStatus": "fresh",
+      "lastGoodAt": "2026-12-24T05:16:31.988259+00:00"
+    },
+    "MI": {
+      "code": "MI",
+      "slug": "michigan",
+      "name": "Michigan",
+      "feedKind": "mixed",
+      "count": 238,
+      "freshestDate": "",
+      "fetchedAt": "2026-12-24T05:14:00.609404+00:00",
+      "sourceMeta": {
+        "rawVenueRows": 28013,
+        "venueBusinesses": 17209,
+        "conditionalBusinesses": 238,
+        "snapshotBaseline": true,
+        "rosterUpdated": "2026-12-22",
+        "lastModified": "Tue, 22 Dec 2026 22:21:27 GMT",
+        "cadence": "MLCC roster updated weekly; no issue dates published"
+      },
+      "areaCount": 55,
+      "topAreas": [
+        {
+          "name": "Wayne",
+          "count": 49
+        },
+        {
+          "name": "Oakland",
+          "count": 28
+        },
+        {
+          "name": "Macomb",
+          "count": 26
+        },
+        {
+          "name": "Genesee",
+          "count": 11
+        },
+        {
+          "name": "Monroe",
+          "count": 10
+        },
+        {
+          "name": "Saginaw",
+          "count": 9
+        },
+        {
+          "name": "Berrien",
+          "count": 6
+        },
+        {
+          "name": "Jackson",
+          "count": 6
+        },
+        {
+          "name": "Calhoun",
+          "count": 5
+        },
+        {
+          "name": "Kalamazoo",
+          "count": 5
+        },
+        {
+          "name": "Kent",
+          "count": 5
+        },
+        {
+          "name": "Bay",
+          "count": 4
+        }
+      ],
+      "permitTypes": [
+        {
+          "type": "Class C",
+          "count": 130
+        },
+        {
+          "type": "SDD",
+          "count": 48
+        },
+        {
+          "type": "SDM",
+          "count": 45
+        },
+        {
+          "type": "B-Hotel",
+          "count": 8
+        },
+        {
+          "type": "SDD Resort",
+          "count": 4
+        },
+        {
+          "type": "Tavern",
+          "count": 3
+        }
+      ],
+      "statuses": {
+        "Pending — conditional license": 238
+      },
+      "venueCategories": {
+        "Restaurant": 130,
+        "Liquor / package store": 52,
+        "Grocery": 45,
+        "Hotel": 8,
+        "Bar / on-premise": 3
+      },
+      "pendingCount": 238,
+      "issuedCount": 0,
+      "statusStages": {
+        "in_review": 238
+      },
+      "eventTypes": {
+        "new_application": 238
+      },
+      "queueOpen": 238,
+      "samples": [
+        {
+          "date": "",
+          "name": "Ga•••• In•••• Pa••• St••• L••",
+          "permitType": "SDM",
+          "city": "Sterling Heights",
+          "area": "Macomb",
+          "status": "Pending — conditional license"
+        },
+        {
+          "date": "",
+          "name": "R•• Is•••• Ta••• L••",
+          "permitType": "Class C",
+          "city": "Birmingham",
+          "area": "Oakland",
+          "status": "Pending — conditional license"
+        },
+        {
+          "date": "",
+          "name": "T•• Gr•••• Ro••• L••",
+          "permitType": "Class C",
+          "city": "Grand Blanc",
+          "area": "Genesee",
+          "status": "Pending — conditional license"
+        },
+        {
+          "date": "",
+          "name": "Co•••• Fa••• Op•••• L••",
+          "permitType": "Class C",
+          "city": "Dexter",
+          "area": "Washtenaw",
+          "status": "Pending — conditional license"
+        },
+        {
+          "date": "",
+          "name": "Na•••• Mi•••• Re•••• L••",
+          "permitType": "Class C",
+          "city": "Utica",
+          "area": "Macomb",
+          "status": "Pending — conditional license"
+        }
+      ],
+      "metros": {
+        "detroit": {
+          "slug": "detroit",
+          "name": "Detroit",
+          "label": "Detroit metro (Wayne, Oakland & Macomb Counties)",
+          "count": 103,
+          "permitTypes": [
+            {
+              "type": "Class C",
+              "count": 49
+            },
+            {
+              "type": "SDM",
+              "count": 24
+            },
+            {
+              "type": "SDD",
+              "count": 22
+            },
+            {
+              "type": "B-Hotel",
+              "count": 5
+            },
+            {
+              "type": "SDD Resort",
+              "count": 2
+            },
+            {
+              "type": "Tavern",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "",
+              "name": "Ga•••• In•••• Pa••• St••• L••",
+              "permitType": "SDM",
+              "city": "Sterling Heights",
+              "area": "Macomb",
+              "status": "Pending — conditional license"
+            },
+            {
+              "date": "",
+              "name": "R•• Is•••• Ta••• L••",
+              "permitType": "Class C",
+              "city": "Birmingham",
+              "area": "Oakland",
+              "status": "Pending — conditional license"
+            },
+            {
+              "date": "",
+              "name": "Na•••• Mi•••• Re•••• L••",
+              "permitType": "Class C",
+              "city": "Utica",
+              "area": "Macomb",
+              "status": "Pending — conditional license"
+            },
+            {
+              "date": "",
+              "name": "Pe••• P•• L••",
+              "permitType": "Class C",
+              "city": "Rochester Hills",
+              "area": "Oakland",
+              "status": "Pending — conditional license"
+            },
+            {
+              "date": "",
+              "name": "G•• Pe•••• In••",
+              "permitType": "SDM",
+              "city": "Garden City",
+              "area": "Wayne",
+              "status": "Pending — conditional license"
+            }
+          ],
+          "freshestDate": ""
+        },
+        "grand-rapids": {
+          "slug": "grand-rapids",
+          "name": "Grand Rapids",
+          "label": "Grand Rapids (Kent County)",
+          "count": 5,
+          "permitTypes": [
+            {
+              "type": "Class C",
+              "count": 4
+            },
+            {
+              "type": "SDD",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "",
+              "name": "Ki•• P•• Ko•••• B•• & H•• P•• I•• L••",
+              "permitType": "Class C",
+              "city": "Kentwood",
+              "area": "Kent",
+              "status": "Pending — conditional license"
+            },
+            {
+              "date": "",
+              "name": "Yu•••• G•• In••",
+              "permitType": "Class C",
+              "city": "Kentwood",
+              "area": "Kent",
+              "status": "Pending — conditional license"
+            },
+            {
+              "date": "",
+              "name": "Fr•••• It•••• Re•••• Lo•••• L••",
+              "permitType": "Class C",
+              "city": "Lowell",
+              "area": "Kent",
+              "status": "Pending — conditional license"
+            },
+            {
+              "date": "",
+              "name": "Ha••• Ma•••• L••",
+              "permitType": "SDD",
+              "city": "Cedar Springs",
+              "area": "Kent",
+              "status": "Pending — conditional license"
+            },
+            {
+              "date": "",
+              "name": "Pa•••• Wi•• Ex•••• L••",
+              "permitType": "Class C",
+              "city": "Grand Rapids",
+              "area": "Kent",
+              "status": "Pending — conditional license"
+            }
+          ],
+          "freshestDate": ""
+        },
+        "ann-arbor": {
+          "slug": "ann-arbor",
+          "name": "Ann Arbor",
+          "label": "Ann Arbor (Washtenaw County)",
+          "count": 3,
+          "permitTypes": [
+            {
+              "type": "Class C",
+              "count": 2
+            },
+            {
+              "type": "Tavern",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "",
+              "name": "Co•••• Fa••• Op•••• L••",
+              "permitType": "Class C",
+              "city": "Dexter",
+              "area": "Washtenaw",
+              "status": "Pending — conditional license"
+            },
+            {
+              "date": "",
+              "name": "Qu•••• L••",
+              "permitType": "Tavern",
+              "city": "Ann Arbor",
+              "area": "Washtenaw",
+              "status": "Pending — conditional license"
+            },
+            {
+              "date": "",
+              "name": "Bo•••• So•••• L.••••",
+              "permitType": "Class C",
+              "city": "Ypsilanti",
+              "area": "Washtenaw",
+              "status": "Pending — conditional license"
+            }
+          ],
+          "freshestDate": ""
+        }
+      },
+      "newLast7": 0,
+      "newLast30": 0,
+      "refreshStatus": "fresh",
+      "lastGoodAt": "2026-12-24T05:14:00.609404+00:00"
+    },
+    "TN": {
+      "code": "TN",
+      "slug": "tennessee",
+      "name": "Tennessee",
+      "feedKind": "newly-issued",
+      "count": 221,
+      "freshestDate": "2026-12-22",
+      "fetchedAt": "2026-12-24T05:15:03.271563+00:00",
+      "sourceMeta": {
+        "rawRows": 66259,
+        "uniqueLicenses": 14228,
+        "issuedWindowDays": 90,
+        "cutoff": "2026-09-25",
+        "excluded": {
+          "not_active": 4619,
+          "outside_window": 6993,
+          "nonvenue": 2394,
+          "duplicate_business_address": 1
+        },
+        "cadence": "TABC license search updated nightly"
+      },
+      "areaCount": 44,
+      "topAreas": [
+        {
+          "name": "Davidson",
+          "count": 48
+        },
+        {
+          "name": "Shelby",
+          "count": 31
+        },
+        {
+          "name": "Knox",
+          "count": 20
+        },
+        {
+          "name": "Rutherford",
+          "count": 17
+        },
+        {
+          "name": "Hamilton",
+          "count": 15
+        },
+        {
+          "name": "Williamson",
+          "count": 9
+        },
+        {
+          "name": "Montgomery",
+          "count": 7
+        },
+        {
+          "name": "Sullivan",
+          "count": 5
+        },
+        {
+          "name": "Sumner",
+          "count": 5
+        },
+        {
+          "name": "Wilson",
+          "count": 5
+        },
+        {
+          "name": "Maury",
+          "count": 4
+        },
+        {
+          "name": "Sevier",
+          "count": 4
+        }
+      ],
+      "permitTypes": [
+        {
+          "type": "LBD Restaurant",
+          "count": 109
+        },
+        {
+          "type": "LBD Limited Service",
+          "count": 27
+        },
+        {
+          "type": "LBD Caterer",
+          "count": 25
+        },
+        {
+          "type": "Retail Wine in Grocery Store",
+          "count": 24
+        },
+        {
+          "type": "Retail Package Store",
+          "count": 15
+        },
+        {
+          "type": "LBD Special Legislation",
+          "count": 9
+        },
+        {
+          "type": "LBD Hotel-Motel",
+          "count": 6
+        },
+        {
+          "type": "LBD Wine Only",
+          "count": 5
+        },
+        {
+          "type": "LBD Club",
+          "count": 1
+        }
+      ],
+      "statuses": {
+        "Recently issued": 221
+      },
+      "venueCategories": {
+        "Restaurant": 136,
+        "Caterer / event venue": 25,
+        "Grocery": 24,
+        "Liquor / package store": 15,
+        "Bar / on-premise": 14,
+        "Hotel": 6,
+        "Private club": 1
+      },
+      "pendingCount": 0,
+      "issuedCount": 221,
+      "statusStages": {
+        "issued": 221
+      },
+      "eventTypes": {
+        "newly_issued": 221
+      },
+      "queueOpen": 0,
+      "samples": [
+        {
+          "date": "2026-12-22",
+          "name": "Ho•••• Pa•••• Co••••",
+          "permitType": "Retail Package Store",
+          "city": "New Tazewell",
+          "area": "Claiborne",
+          "status": "Recently issued"
+        },
+        {
+          "date": "2026-12-22",
+          "name": "Su•••• I••",
+          "permitType": "LBD Wine Only",
+          "city": "Kingsport",
+          "area": "Sullivan",
+          "status": "Recently issued"
+        },
+        {
+          "date": "2026-12-22",
+          "name": "Br••• Ov•• Pi••• O•• Oa•••• I••",
+          "permitType": "LBD Restaurant",
+          "city": "Oakland",
+          "area": "Fayette",
+          "status": "Recently issued"
+        },
+        {
+          "date": "2026-12-22",
+          "name": "J•• Ho•••• Gr••• L••",
+          "permitType": "LBD Limited Service",
+          "city": "Knoxville",
+          "area": "Knox",
+          "status": "Recently issued"
+        },
+        {
+          "date": "2026-12-22",
+          "name": "Wa••• In•• Wi•• Be•••• L••",
+          "permitType": "LBD Limited Service",
+          "city": "Powell",
+          "area": "Knox",
+          "status": "Recently issued"
+        }
+      ],
+      "metros": {
+        "nashville": {
+          "slug": "nashville",
+          "name": "Nashville",
+          "label": "Nashville (Davidson County)",
+          "count": 48,
+          "permitTypes": [
+            {
+              "type": "LBD Restaurant",
+              "count": 19
+            },
+            {
+              "type": "LBD Caterer",
+              "count": 12
+            },
+            {
+              "type": "LBD Limited Service",
+              "count": 7
+            },
+            {
+              "type": "LBD Special Legislation",
+              "count": 3
+            },
+            {
+              "type": "Retail Package Store",
+              "count": 3
+            },
+            {
+              "type": "LBD Hotel-Motel",
+              "count": 2
+            },
+            {
+              "type": "LBD Club",
+              "count": 1
+            },
+            {
+              "type": "Retail Wine in Grocery Store",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-18",
+              "name": "Na•• Ko•••• L••",
+              "permitType": "LBD Restaurant",
+              "city": "Madison",
+              "area": "Davidson",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-18",
+              "name": "An•••• Ja•••• Po•• N•• ••• Ve•••• O•• Fo•••• Wa•• O•• T•• Un•••• St••••",
+              "permitType": "LBD Club",
+              "city": "Nashville",
+              "area": "Davidson",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "We•••• Sp•••• Lo•••• L••",
+              "permitType": "LBD Restaurant",
+              "city": "Nashville",
+              "area": "Davidson",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-15",
+              "name": "S•• Pi•••• Li•••• He••• L••",
+              "permitType": "LBD Restaurant",
+              "city": "Nashville",
+              "area": "Davidson",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-15",
+              "name": "Bo•••• L••",
+              "permitType": "LBD Caterer",
+              "city": "Nashville",
+              "area": "Davidson",
+              "status": "Recently issued"
+            }
+          ],
+          "freshestDate": "2026-12-18"
+        },
+        "memphis": {
+          "slug": "memphis",
+          "name": "Memphis",
+          "label": "Memphis (Shelby County)",
+          "count": 31,
+          "permitTypes": [
+            {
+              "type": "LBD Restaurant",
+              "count": 16
+            },
+            {
+              "type": "LBD Caterer",
+              "count": 7
+            },
+            {
+              "type": "LBD Hotel-Motel",
+              "count": 3
+            },
+            {
+              "type": "LBD Limited Service",
+              "count": 2
+            },
+            {
+              "type": "LBD Special Legislation",
+              "count": 1
+            },
+            {
+              "type": "LBD Wine Only",
+              "count": 1
+            },
+            {
+              "type": "Retail Package Store",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-17",
+              "name": "Me•••• Br•••• Mu•••• O•• A•• In••",
+              "permitType": "LBD Special Legislation",
+              "city": "Memphis",
+              "area": "Shelby",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-08",
+              "name": "Ge•••• Ho••• Gr••• L••",
+              "permitType": "LBD Hotel-Motel",
+              "city": "Memphis",
+              "area": "Shelby",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-04",
+              "name": "Ba•••• B•• Me•••• L••",
+              "permitType": "LBD Limited Service",
+              "city": "Memphis",
+              "area": "Shelby",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-11-30",
+              "name": "S•• Tr••• L••",
+              "permitType": "LBD Restaurant",
+              "city": "Memphis",
+              "area": "Shelby",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-11-20",
+              "name": "Pa•••• Ca•••• & Co•••• L••",
+              "permitType": "LBD Caterer",
+              "city": "Memphis",
+              "area": "Shelby",
+              "status": "Recently issued"
+            }
+          ],
+          "freshestDate": "2026-12-17"
+        },
+        "knoxville": {
+          "slug": "knoxville",
+          "name": "Knoxville",
+          "label": "Knoxville (Knox County)",
+          "count": 20,
+          "permitTypes": [
+            {
+              "type": "LBD Limited Service",
+              "count": 9
+            },
+            {
+              "type": "LBD Restaurant",
+              "count": 8
+            },
+            {
+              "type": "Retail Wine in Grocery Store",
+              "count": 3
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-22",
+              "name": "J•• Ho•••• Gr••• L••",
+              "permitType": "LBD Limited Service",
+              "city": "Knoxville",
+              "area": "Knox",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-22",
+              "name": "Wa••• In•• Wi•• Be•••• L••",
+              "permitType": "LBD Limited Service",
+              "city": "Powell",
+              "area": "Knox",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-15",
+              "name": "B•• D•• L••",
+              "permitType": "LBD Restaurant",
+              "city": "Knoxville",
+              "area": "Knox",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-15",
+              "name": "Co•••• Ro•• Kn•••• L••",
+              "permitType": "LBD Limited Service",
+              "city": "Knoxville",
+              "area": "Knox",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-11",
+              "name": "L•• Br•••• Me•••• Ca•••• L••",
+              "permitType": "LBD Restaurant",
+              "city": "Powell",
+              "area": "Knox",
+              "status": "Recently issued"
+            }
+          ],
+          "freshestDate": "2026-12-22"
+        },
+        "chattanooga": {
+          "slug": "chattanooga",
+          "name": "Chattanooga",
+          "label": "Chattanooga (Hamilton County)",
+          "count": 15,
+          "permitTypes": [
+            {
+              "type": "LBD Restaurant",
+              "count": 6
+            },
+            {
+              "type": "LBD Caterer",
+              "count": 3
+            },
+            {
+              "type": "LBD Limited Service",
+              "count": 3
+            },
+            {
+              "type": "LBD Special Legislation",
+              "count": 1
+            },
+            {
+              "type": "LBD Wine Only",
+              "count": 1
+            },
+            {
+              "type": "Retail Package Store",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-11",
+              "name": "Ea•• Ha•••• Be••• I••",
+              "permitType": "LBD Restaurant",
+              "city": "Ooltewah",
+              "area": "Hamilton",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-09",
+              "name": "Dr••• Li•••• I••",
+              "permitType": "Retail Package Store",
+              "city": "Chattanooga",
+              "area": "Hamilton",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-03",
+              "name": "Ga••• Ca•••• L••",
+              "permitType": "LBD Caterer",
+              "city": "Chattanooga",
+              "area": "Hamilton",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-11-13",
+              "name": "O•• O•• Bo•••• L••",
+              "permitType": "LBD Wine Only",
+              "city": "Chattanooga",
+              "area": "Hamilton",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-11-09",
+              "name": "Ha•••• B•• O•• Ea•• T•• L••",
+              "permitType": "LBD Restaurant",
+              "city": "Chattanooga",
+              "area": "Hamilton",
+              "status": "Recently issued"
+            }
+          ],
+          "freshestDate": "2026-12-11"
+        }
+      },
+      "newLast7": 11,
+      "newLast30": 55,
+      "refreshStatus": "fresh",
+      "lastGoodAt": "2026-12-24T05:15:03.271563+00:00"
+    },
+    "NJ": {
+      "code": "NJ",
+      "slug": "new-jersey",
+      "name": "New Jersey",
+      "feedKind": "newly-issued",
+      "count": 90,
+      "freshestDate": "2026-12-01",
+      "fetchedAt": "2026-12-24T05:15:35.651694+00:00",
+      "sourceMeta": {
+        "snapshots": [
+          "2026-09-08",
+          "2026-10-01",
+          "2026-11-04",
+          "2026-12-01"
+        ],
+        "diffs": [
+          {
+            "from": "2026-09-08",
+            "to": "2026-10-01",
+            "new": 1,
+            "newOperator": 19,
+            "rebrand": 8
+          },
+          {
+            "from": "2026-10-01",
+            "to": "2026-11-04",
+            "new": 3,
+            "newOperator": 17,
+            "rebrand": 8
+          },
+          {
+            "from": "2026-11-04",
+            "to": "2026-12-01",
+            "new": 1,
+            "newOperator": 25,
+            "rebrand": 8
+          }
+        ],
+        "windowDays": 90,
+        "cutoff": "2026-09-25",
+        "cadence": "NJ ABC retail roster published monthly; leads dated by roster month"
+      },
+      "areaCount": 19,
+      "topAreas": [
+        {
+          "name": "Bergen",
+          "count": 12
+        },
+        {
+          "name": "Hudson",
+          "count": 12
+        },
+        {
+          "name": "Middlesex",
+          "count": 10
+        },
+        {
+          "name": "Essex",
+          "count": 6
+        },
+        {
+          "name": "Passaic",
+          "count": 6
+        },
+        {
+          "name": "Cape May",
+          "count": 5
+        },
+        {
+          "name": "Mercer",
+          "count": 5
+        },
+        {
+          "name": "Monmouth",
+          "count": 5
+        },
+        {
+          "name": "Morris",
+          "count": 5
+        },
+        {
+          "name": "Sussex",
+          "count": 5
+        },
+        {
+          "name": "Camden",
+          "count": 3
+        },
+        {
+          "name": "Somerset",
+          "count": 3
+        }
+      ],
+      "permitTypes": [
+        {
+          "type": "33",
+          "count": 54
+        },
+        {
+          "type": "44",
+          "count": 16
+        },
+        {
+          "type": "36",
+          "count": 10
+        },
+        {
+          "type": "32",
+          "count": 6
+        },
+        {
+          "type": "37",
+          "count": 2
+        },
+        {
+          "type": "31",
+          "count": 1
+        },
+        {
+          "type": "34",
+          "count": 1
+        }
+      ],
+      "statuses": {
+        "Recently issued — new operator": 61,
+        "Recently issued — rebrand/relocation": 24,
+        "Recently issued (new license)": 5
+      },
+      "venueCategories": {
+        "Restaurant": 60,
+        "Liquor / package store": 16,
+        "Hotel": 10,
+        "Event venue": 2,
+        "Other / unclassified": 1,
+        "Private club": 1
+      },
+      "pendingCount": 0,
+      "issuedCount": 90,
+      "statusStages": {
+        "issued": 90
+      },
+      "eventTypes": {
+        "newly_issued": 90
+      },
+      "queueOpen": 0,
+      "samples": [
+        {
+          "date": "2026-12-01",
+          "name": "Mi•••• Re•••• & S••",
+          "permitType": "36",
+          "city": "Vernon",
+          "area": "Sussex",
+          "status": "Recently issued — new operator"
+        },
+        {
+          "date": "2026-12-01",
+          "name": "Gr••• Ca•••• Lo•••",
+          "permitType": "36",
+          "city": "Hardyston Township",
+          "area": "Sussex",
+          "status": "Recently issued — new operator"
+        },
+        {
+          "date": "2026-12-01",
+          "name": "T•• Cr•••• Ta••••",
+          "permitType": "33",
+          "city": "Hardyston Twp",
+          "area": "Sussex",
+          "status": "Recently issued — new operator"
+        },
+        {
+          "date": "2026-12-01",
+          "name": "Ow••• P••",
+          "permitType": "33",
+          "city": "Haryston",
+          "area": "Sussex",
+          "status": "Recently issued — new operator"
+        },
+        {
+          "date": "2026-12-01",
+          "name": "Be•• D•• Gr••••",
+          "permitType": "33",
+          "city": "",
+          "area": "Sussex",
+          "status": "Recently issued — new operator"
+        }
+      ],
+      "metros": {
+        "newark": {
+          "slug": "newark",
+          "name": "Newark",
+          "label": "Newark (Essex County)",
+          "count": 6,
+          "permitTypes": [
+            {
+              "type": "33",
+              "count": 4
+            },
+            {
+              "type": "32",
+              "count": 1
+            },
+            {
+              "type": "44",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-01",
+              "name": "Ch•••• O•• Sp•••",
+              "permitType": "33",
+              "city": "Newark",
+              "area": "Essex",
+              "status": "Recently issued — new operator"
+            },
+            {
+              "date": "2026-12-01",
+              "name": "Dr••• B•• Fa•••• L••",
+              "permitType": "33",
+              "city": "Fairfield",
+              "area": "Essex",
+              "status": "Recently issued — new operator"
+            },
+            {
+              "date": "2026-11-04",
+              "name": "We•••• Th••••",
+              "permitType": "32",
+              "city": "Montclair",
+              "area": "Essex",
+              "status": "Recently issued — new operator"
+            },
+            {
+              "date": "2026-11-04",
+              "name": "Pi•••• Vi•••• B••",
+              "permitType": "33",
+              "city": "Maplewood",
+              "area": "Essex",
+              "status": "Recently issued — new operator"
+            },
+            {
+              "date": "2026-10-01",
+              "name": "T•• Wi•• Ra••",
+              "permitType": "44",
+              "city": "North Caldwell",
+              "area": "Essex",
+              "status": "Recently issued — rebrand/relocation"
+            }
+          ],
+          "freshestDate": "2026-12-01"
+        },
+        "jersey-city": {
+          "slug": "jersey-city",
+          "name": "Jersey City",
+          "label": "Jersey City (Hudson County)",
+          "count": 12,
+          "permitTypes": [
+            {
+              "type": "33",
+              "count": 7
+            },
+            {
+              "type": "44",
+              "count": 4
+            },
+            {
+              "type": "36",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-01",
+              "name": "Pl••• Ro•• I••",
+              "permitType": "33",
+              "city": "Secaucus",
+              "area": "Hudson",
+              "status": "Recently issued — new operator"
+            },
+            {
+              "date": "2026-12-01",
+              "name": "Ma•••• Li•••• & Wi••",
+              "permitType": "44",
+              "city": "Jersey City",
+              "area": "Hudson",
+              "status": "Recently issued — new operator"
+            },
+            {
+              "date": "2026-12-01",
+              "name": "Bu••• Wh••",
+              "permitType": "33",
+              "city": "Jersey City",
+              "area": "Hudson",
+              "status": "Recently issued — rebrand/relocation"
+            },
+            {
+              "date": "2026-12-01",
+              "name": "Ch•••• Lo••••",
+              "permitType": "33",
+              "city": "",
+              "area": "Hudson",
+              "status": "Recently issued — rebrand/relocation"
+            },
+            {
+              "date": "2026-12-01",
+              "name": "Ho•••• Vi••",
+              "permitType": "44",
+              "city": "Hoboken",
+              "area": "Hudson",
+              "status": "Recently issued — new operator"
+            }
+          ],
+          "freshestDate": "2026-12-01"
+        },
+        "new-brunswick": {
+          "slug": "new-brunswick",
+          "name": "New Brunswick",
+          "label": "New Brunswick (Middlesex County)",
+          "count": 10,
+          "permitTypes": [
+            {
+              "type": "33",
+              "count": 4
+            },
+            {
+              "type": "44",
+              "count": 3
+            },
+            {
+              "type": "36",
+              "count": 2
+            },
+            {
+              "type": "32",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-01",
+              "name": "T•• Fl•••• C••",
+              "permitType": "33",
+              "city": "Sayreville",
+              "area": "Middlesex",
+              "status": "Recently issued — rebrand/relocation"
+            },
+            {
+              "date": "2026-12-01",
+              "name": "Em•••• Su••••",
+              "permitType": "36",
+              "city": "Piscataway",
+              "area": "Middlesex",
+              "status": "Recently issued — new operator"
+            },
+            {
+              "date": "2026-12-01",
+              "name": "Ed•• Li•••• St•••",
+              "permitType": "44",
+              "city": "Monroe Twp",
+              "area": "Middlesex",
+              "status": "Recently issued — new operator"
+            },
+            {
+              "date": "2026-11-04",
+              "name": "T•• Ju••• Ma•••• Me•••• Re••••",
+              "permitType": "33",
+              "city": "Woodbridge",
+              "area": "Middlesex",
+              "status": "Recently issued — rebrand/relocation"
+            },
+            {
+              "date": "2026-11-04",
+              "name": "Hy••• Ho••• Mo••••",
+              "permitType": "36",
+              "city": "Monroe Township",
+              "area": "Middlesex",
+              "status": "Recently issued (new license)"
+            }
+          ],
+          "freshestDate": "2026-12-01"
+        },
+        "jersey-shore": {
+          "slug": "jersey-shore",
+          "name": "Jersey Shore",
+          "label": "Jersey Shore (Monmouth & Ocean Counties)",
+          "count": 7,
+          "permitTypes": [
+            {
+              "type": "33",
+              "count": 4
+            },
+            {
+              "type": "32",
+              "count": 1
+            },
+            {
+              "type": "34",
+              "count": 1
+            },
+            {
+              "type": "36",
+              "count": 1
+            }
+          ],
+          "samples": [
+            {
+              "date": "2026-12-01",
+              "name": "Be•• & B•• L••",
+              "permitType": "33",
+              "city": "Sea Girt",
+              "area": "Monmouth",
+              "status": "Recently issued — new operator"
+            },
+            {
+              "date": "2026-12-01",
+              "name": "Ra•••• Fr••••",
+              "permitType": "36",
+              "city": "Freehold",
+              "area": "Monmouth",
+              "status": "Recently issued — new operator"
+            },
+            {
+              "date": "2026-12-01",
+              "name": "T•• Co••••",
+              "permitType": "34",
+              "city": "Avon By Sea",
+              "area": "Monmouth",
+              "status": "Recently issued — rebrand/relocation"
+            },
+            {
+              "date": "2026-11-04",
+              "name": "Vi••••",
+              "permitType": "32",
+              "city": "Lakewood",
+              "area": "Ocean",
+              "status": "Recently issued — rebrand/relocation"
+            },
+            {
+              "date": "2026-11-04",
+              "name": "Gr••• Am•••• Ta••••",
+              "permitType": "33",
+              "city": "Aberdeen",
+              "area": "Monmouth",
+              "status": "Recently issued — rebrand/relocation"
+            }
+          ],
+          "freshestDate": "2026-12-01"
+        }
+      },
+      "newLast7": 0,
+      "newLast30": 34,
+      "refreshStatus": "fresh",
+      "lastGoodAt": "2026-12-24T05:15:35.651694+00:00"
     }
   }
 }

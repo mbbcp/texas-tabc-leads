@@ -15,7 +15,7 @@ import { venueCategory, statusStage, eventType } from "./harmonize.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const priv = path.join(root, "private", "states");
 
-export const LIVE_STATES = ["CA", "NY", "VA", "TX", "PA", "CT", "IN", "WA", "CO", "MO", "FL", "OH", "NC", "AZ"];
+export const LIVE_STATES = ["CA", "NY", "VA", "TX", "PA", "CT", "IN", "WA", "CO", "MO", "FL", "OH", "NC", "AZ", "IL", "MI", "TN", "NJ"];
 export const STATE_NAMES = Object.fromEntries(STATES.map((s) => [s.code, s.name]));
 const DECODERS = Object.fromEntries(STATES.map((s) => [s.code, new Map((s.decoder || []).map(([c, n]) => [String(c).toLowerCase(), n]))]));
 const FEED_KIND = Object.fromEntries(STATES.map((s) => [s.code, s.feedKind]));
@@ -150,7 +150,7 @@ export async function buildSubscriberCsv(coverage, opts = {}) {
       zip: r.zip ? String(r.zip) : "",
       permitName: permitName(r.state, r.permitType),
       feed: FEED_KIND[r.state] === "newly-issued" ? "Newly issued license"
-        : FEED_KIND[r.state] === "mixed" ? (/pending/i.test(r.status || "") ? "Pending application (interim permit)" : "Newly issued license")
+        : FEED_KIND[r.state] === "mixed" ? (/pending/i.test(r.status || "") ? "Pending application" : "Newly issued license")
         : r.state === "WA" ? "New application (last 30 days)" : "Pending application",
       date: r.date ? String(r.date).slice(0, 10) : "",
       venueCategory: venueCategory(permitName(r.state, r.permitType), r.permitType),
