@@ -167,7 +167,7 @@ try {
 } catch { errors.push("IndexNow key file missing"); }
 for (const f of ["llms.txt", "llms-full.txt"]) {
   const t = await readFile(path.join(dist, f), "utf8").catch(() => "");
-  for (const need of ["google_search_url", "google_maps_url", "entity_lookup_url", "$99", "$199", "$119", "$399", "TX", "MO"]) if (!t.includes(need)) errors.push(f + " missing " + need);
+  for (const need of ["google_search_url", "google_maps_url", "entity_lookup_url", "$9.99", "$99.50", "$19.99", "$199", "TX", "MO"]) if (!t.includes(need)) errors.push(f + " missing " + need);
 }
 
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }

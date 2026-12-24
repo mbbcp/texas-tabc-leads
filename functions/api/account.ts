@@ -18,9 +18,9 @@ import { BRAND, ENRICHMENT_PRICE_BY_PLAN_BILLING, isEnrichmentItem, sbUpdateBySu
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TOKEN_TTL_MS = 30 * 60 * 1000;
 // Enrichment price/amount depend on plan + billing interval:
-// monthly +$50 state / +$100 national; annual +$600/yr state / +$1,200/yr national.
+// monthly +$19.99 state / +$100 national; annual +$119.88/yr state / +$600/yr national.
 const ENRICH_AMOUNT: Record<string, number> = {
-  "state:monthly": 50, "national:monthly": 100, "state:annual": 600, "national:annual": 1200,
+  "state:monthly": 19.99, "national:monthly": 100, "state:annual": 119.88, "national:annual": 600,
 };
 const billingOf = (sub: any): "monthly" | "annual" => (sub.billing_interval === "annual" ? "annual" : "monthly");
 

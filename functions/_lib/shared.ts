@@ -384,27 +384,30 @@ export const PLAN_AMOUNTS: Record<number, { plan: PlanKind; billing: BillingInte
   23900: { plan: "state", billing: "monthly" }, 17900: { plan: "state", billing: "monthly" },
   14900: { plan: "state", billing: "monthly" }, 7900: { plan: "state", billing: "monthly" },
   4900: { plan: "state", billing: "monthly" },
+  19900: { plan: "national", billing: "monthly" }, 119400: { plan: "national", billing: "annual" },
+  3999: { plan: "state", billing: "monthly" }, 3499: { plan: "state", billing: "monthly" }, 2999: { plan: "state", billing: "monthly" }, 2499: { plan: "state", billing: "monthly" }, 1999: { plan: "state", billing: "monthly" },
   178800: { plan: "state", billing: "annual" }, 142800: { plan: "state", billing: "annual" },
   82800: { plan: "state", billing: "annual" }, 46800: { plan: "state", billing: "annual" },
 };
 
 // One-time full-library (last year) add-on: full queue in first file,
 // then back to last + current month.
-export const LIBRARY_PRICE_IDS: string[] = ["price_1Uq4mxELQRSdKeB6UEGdPiSb", "price_1Uq4myELQRSdKeB6cK0T1eKN", "price_1Uq5GlELQRSdKeB6smkKgggM", "price_1Uq5GpELQRSdKeB6ORRhcQfW", "price_1Uq5GuELQRSdKeB6FYXEdbWB", "price_1Uq5GyELQRSdKeB6oxDS74FX", "price_1Uq5H4ELQRSdKeB6bCoQdVny", "price_1Uq5H9ELQRSdKeB6GepVVBkg"]; // legacy state $149, national $297, then legacy state-band library $297/$249/$199/$149/$99/$79
-export const LIBRARY_AMOUNTS = [7900, 9900, 14900, 19900, 24900, 29700];
+export const LIBRARY_PRICE_IDS: string[] = ["price_1Uq4mxELQRSdKeB6UEGdPiSb", "price_1Uq4myELQRSdKeB6cK0T1eKN", "price_1Uq5GlELQRSdKeB6smkKgggM", "price_1Uq5GpELQRSdKeB6ORRhcQfW", "price_1Uq5GuELQRSdKeB6FYXEdbWB", "price_1Uq5GyELQRSdKeB6oxDS74FX", "price_1Uq5H4ELQRSdKeB6bCoQdVny", "price_1Uq5H9ELQRSdKeB6GepVVBkg", "price_1UqF1lELQRSdKeB6ZjXGXr8Q", "price_1UqF1mELQRSdKeB6uuWRIc5g", "price_1UqF1oELQRSdKeB6yFllUay2", "price_1UqF1oELQRSdKeB6SaNUKqQv", "price_1UqF1pELQRSdKeB6IE8JlBY8", "price_1UqF1qELQRSdKeB6Gp0MYsoX", "price_1UqF1rELQRSdKeB6VFCGfm2x"]; // + v2 $49-$149 // legacy state $149, national $297, then legacy state-band library $297/$249/$199/$149/$99/$79
+export const LIBRARY_AMOUNTS = [4900, 5900, 6900, 7900, 8900, 9900, 14900, 19900, 24900, 29700];
 
 // Contact Enrichment add-on: monthly +$50 state / +$100 national;
 // annual +$600/yr state / +$1,200/yr national (same per-month rate).
 export const ENRICHMENT_PRICE_IDS: string[] = [
+  "price_1UqF1kELQRSdKeB6xqNtkY8t", "price_1UqF1lELQRSdKeB6GCT6acRz", // v2 state monthly $19.99, annual $119.88
   "price_1Uq2mDELQRSdKeB6s4xvxZKn", "price_1Uq2mEELQRSdKeB6inhOb466", // monthly state, national
   "price_1Uq4nAELQRSdKeB6K9cOqUZp", "price_1Uq4nBELQRSdKeB6CDZNWUmM", // annual state, national
 ];
-export const ENRICHMENT_AMOUNTS = [5000, 10000, 60000, 120000];
+export const ENRICHMENT_AMOUNTS = [1999, 11988, 5000, 10000, 60000, 120000];
 export const ENRICHMENT_PRICE_BY_PLAN_BILLING: Record<string, string> = {
-  "state:monthly": ENRICHMENT_PRICE_IDS[0],
-  "national:monthly": ENRICHMENT_PRICE_IDS[1],
-  "state:annual": ENRICHMENT_PRICE_IDS[2],
-  "national:annual": ENRICHMENT_PRICE_IDS[3],
+  "state:monthly": ENRICHMENT_PRICE_IDS[0], // v2 $19.99
+  "national:monthly": ENRICHMENT_PRICE_IDS[3], // $100
+  "state:annual": ENRICHMENT_PRICE_IDS[1], // v2 $119.88
+  "national:annual": ENRICHMENT_PRICE_IDS[4], // $600 (half of monthly rate x12)
 };
 
 function itemMeta(item: any): Record<string, unknown> {

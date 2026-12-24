@@ -4,8 +4,8 @@
   var params=new URLSearchParams(location.search);
   var plan=params.get('plan');
   var note=document.getElementById('plan-note');
-  if(note&&plan==='national') note.innerHTML='Want all 18 states? <a href="/pricing/">Subscribe to National ($199/mo billed annually, last year + next year included)</a> and check out directly. Or request a free sample below by choosing "All 18 states".';
-  if(note&&plan==='state') note.innerHTML='Want one state? <a href="/pricing/">Subscribe to Single State (from $39/mo billed annually by state, last year + next year included)</a> and choose your state. Or request a free sample below.';
+  if(note&&plan==='national') note.innerHTML='Want all 18 states? <a href="/pricing/">Subscribe to National ($99.50/mo billed annually, last year + next year included)</a> and check out directly. Or request a free sample below by choosing "All 18 states".';
+  if(note&&plan==='state') note.innerHTML='Want one state? <a href="/pricing/">Subscribe to Single State (from $9.99/mo billed annually by state, last year + next year included)</a> and choose your state. Or request a free sample below.';
   forms.forEach(function(form){
     var stateSel=form.querySelector('select[name=state]');
     var metroSel=form.querySelector('select[name=metro]');
@@ -64,7 +64,7 @@
     var natCard=wrap.querySelector('[data-plan-card=national]');
     if(!stateCard||!natCard) return;
     var sel=stateCard.querySelector('.state-price-select');
-    function fmt(n){return Number(n).toLocaleString('en-US');}
+    function fmt(n){var v=Number(n);return v%1?v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):v.toLocaleString('en-US');}
     function billing(){
       var checked=wrap.querySelector('input[name=billing]:checked');
       return checked?checked.value:'annual';
@@ -107,7 +107,7 @@
       var b=billing(), annual=b==='annual';
       // National
       var nPrice=Number(natCard.getAttribute(annual?'data-annual':'data-monthly'));
-      setCard(natCard,'$'+nPrice,
+      setCard(natCard,'$'+fmt(nPrice),
         annual?'billed annually ($'+fmt(nPrice*12)+'/yr)':'billed monthly',
         annual?'Last year + next year included'
               :'Last + current month \u00b7 full library (last year) $'+natCard.getAttribute('data-library')+' one-time',
@@ -127,7 +127,7 @@
         setBadge(stateCard,'Save up to '+stateCard.getAttribute('data-save-max')+'%',annual);
       }else{
         var price=Number(src.getAttribute(annual?'data-annual':'data-monthly'));
-        setCard(stateCard,'$'+price,
+        setCard(stateCard,'$'+fmt(price),
           annual?'billed annually ($'+fmt(price*12)+'/yr)':'billed monthly',
           libraryLine(src,annual),
           addon,'Subscribe',src.getAttribute(annual?'data-link-annual':'data-link-monthly'),false);

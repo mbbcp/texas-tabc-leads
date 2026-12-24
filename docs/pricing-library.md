@@ -112,3 +112,13 @@ accumulates and the switch dates slip.
 
 ## Restructure 2026-12-24 (Michael)
 Monthly = last month + current month (~60d window, rolling never-empty seed = 2 months). Annual = last year + next year (full queue day one + 12mo adds; historical library accumulates). Same prices. Full library (last year) one-time tick-box retained on monthly. National CPL: annual year-one 2388/(17161+2115*12)=5.6c; monthly first file 399/4230=9.4c.
+
+Pricing v2 (2026-12-24): Monthly Single State $19.99-$39.99 by state
+(CA 39.99, NY 34.99, VA/OH/FL 29.99, TX/PA 24.99, rest 19.99), National
+$199/mo. Annual upfront half: State $9.99-$19.99/mo billed yearly, National
+$99.50/mo billed $1,194/yr (Save 50% badge honest). Enrichment +$19.99/mo
+state / +$100/mo national; annual +$119.88/yr / +$600/yr. Library one-time
+$49-$99 state / $149 national. CPL: National annual year one
+1194/(17161+2115*12)=2.8c; monthly first file 199/4230=4.7c; vs $70-150
+elsewhere = 1,500-5,000x. Copy: pre-vetted highly targeted, budget +
+willingness to spend, opening next 1-9 months; launch pricing will increase.
