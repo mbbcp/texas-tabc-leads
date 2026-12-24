@@ -253,3 +253,16 @@ ul.plan-features{gap:14px;margin:0 0 28px}
 .plan-note{margin-top:14px}
 @media (max-width:900px){.plan-spacer{display:none}}
 @media (max-width:560px){.price{padding:30px 24px}.price .amt{font-size:2.4rem}}
+
+/* Billing toggle refinement: clean segmented control, save pill, smooth swap */
+.billing-toggle{border:1px solid var(--line);box-shadow:inset 0 1px 2px rgba(20,33,61,.05)}
+.billing-toggle label{display:inline-flex;align-items:center;gap:8px;transition:background .25s ease,color .25s ease,box-shadow .25s ease}
+.billing-toggle label:hover{color:var(--ink)}
+.billing-toggle input:checked+label:hover{color:#fff}
+.billing-toggle .save-pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#e3f2e7;color:#1f7a4d;font-size:.72rem;font-weight:700;letter-spacing:.01em;white-space:nowrap;transition:background .25s ease,color .25s ease}
+.billing-toggle input:checked+label .save-pill{background:rgba(255,255,255,.18);color:#a7e8c0}
+.price .amt-value,.billed,.library-feature,.addon-line{will-change:opacity,transform}
+.billed{min-height:1.45em}
+.addon-line{min-height:1.5em}
+@media (prefers-reduced-motion:reduce){.billing-toggle label,.billing-toggle .save-pill{transition:none}}
+@media (max-width:560px){.billing-toggle label{padding:9px 16px;gap:6px}.billing-toggle .save-pill{font-size:.68rem;padding:2px 6px}}

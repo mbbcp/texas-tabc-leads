@@ -69,11 +69,19 @@
       var checked=wrap.querySelector('input[name=billing]:checked');
       return checked?checked.value:'annual';
     }
+    var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function setText(el,text){
+      if(el.textContent===text) return;
+      el.textContent=text;
+      if(!reduceMotion&&el.animate) el.animate(
+        [{opacity:0,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],
+        {duration:220,easing:'ease-out'});
+    }
     function setCard(card,price,billed,library,addon,ctaText,ctaHref,disabled){
-      card.querySelector('.amt-value').textContent=price;
-      card.querySelector('.billed').textContent=billed;
-      card.querySelector('.library-feature').textContent=library;
-      card.querySelector('.addon-line').textContent=addon;
+      setText(card.querySelector('.amt-value'),price);
+      setText(card.querySelector('.billed'),billed);
+      setText(card.querySelector('.library-feature'),library);
+      setText(card.querySelector('.addon-line'),addon);
       var cta=card.querySelector('.plan-cta');
       cta.textContent=ctaText;
       cta.href=ctaHref;

@@ -8,96 +8,186 @@
  "stripeNationalAnnualLink": "https://buy.stripe.com/bJe00jaYW7O02B9dg01kA0a",
  "stripeNationalMonthlyLink": "https://buy.stripe.com/7sY14n4Ay0lyejRcbW1kA09",
  "targetDomain": "liquorpermitleads.com",
- "stateBands": [
-  {
+ "stateProducts": {
+  "CA": {
+   "product": "prod_VrpDcmTlkETkcD",
    "annual": 199,
    "monthly": 239,
    "library": 297,
-   "states": [
-    "CA"
-   ],
-   "priceAnnual": "price_1Uq5GjELQRSdKeB6bSYUAYF0",
-   "priceMonthly": "price_1Uq5GkELQRSdKeB6pn2TswBD",
-   "priceLibrary": "price_1Uq5GlELQRSdKeB6smkKgggM",
-   "linkAnnual": "https://buy.stripe.com/8x27sL2sq4BOcbJ8ZK1kA0b",
-   "linkMonthly": "https://buy.stripe.com/6oU6oHaYW2tGfnVa3O1kA0c"
+   "priceAnnual": "price_1Uq5ZBELQRSdKeB65DnYs388",
+   "priceMonthly": "price_1Uq5ZCELQRSdKeB6wclGVJpC",
+   "linkAnnual": "https://buy.stripe.com/eVqeVdffceco6Rpdg01kA0o",
+   "linkMonthly": "https://buy.stripe.com/fZubJ1gjg5FSejRa3O1kA0p"
   },
-  {
+  "NY": {
+   "product": "prod_VrpDoFiFVjkSZt",
    "annual": 149,
    "monthly": 179,
    "library": 249,
-   "states": [
-    "NY"
-   ],
-   "priceAnnual": "price_1Uq5GnELQRSdKeB6igJLtg3B",
-   "priceMonthly": "price_1Uq5GoELQRSdKeB6oMl6qro3",
-   "priceLibrary": "price_1Uq5GpELQRSdKeB6ORRhcQfW",
-   "linkAnnual": "https://buy.stripe.com/28E14n9US3xK8Zx3Fq1kA0d",
-   "linkMonthly": "https://buy.stripe.com/aFa7sL0ki3xK5Nl3Fq1kA0e"
+   "priceAnnual": "price_1Uq5ZUELQRSdKeB6E6lSQdio",
+   "priceMonthly": "price_1Uq5ZVELQRSdKeB6hhVWjjy9",
+   "linkAnnual": "https://buy.stripe.com/4gM00jaYW9W81x5cbW1kA0q",
+   "linkMonthly": "https://buy.stripe.com/00w5kD8QOc4g4Jhfo81kA0r"
   },
-  {
+  "VA": {
+   "product": "prod_VrpEMAXj3eG5cd",
    "annual": 119,
    "monthly": 149,
    "library": 199,
-   "states": [
-    "VA",
-    "OH",
-    "FL"
-   ],
-   "priceAnnual": "price_1Uq5GsELQRSdKeB6M7d9enc6",
-   "priceMonthly": "price_1Uq5GsELQRSdKeB6svjxdbIv",
-   "priceLibrary": "price_1Uq5GuELQRSdKeB6FYXEdbWB",
-   "linkAnnual": "https://buy.stripe.com/7sYdR94Ay8S4a3Bdg01kA0f",
-   "linkMonthly": "https://buy.stripe.com/00w5kDeb8eco7Vt2Bm1kA0g"
+   "priceAnnual": "price_1Uq5ZbELQRSdKeB6uYc8Wuem",
+   "priceMonthly": "price_1Uq5ZcELQRSdKeB6xRwPkV4d",
+   "linkAnnual": "https://buy.stripe.com/14A3cv8QO6JW6Rpek41kA0s",
+   "linkMonthly": "https://buy.stripe.com/3cI3cvffcb0cgrZ3Fq1kA0t"
   },
-  {
+  "OH": {
+   "product": "prod_VrpEZoYQzJSP9y",
+   "annual": 119,
+   "monthly": 149,
+   "library": 199,
+   "priceAnnual": "price_1Uq5ZhELQRSdKeB6FUpTwMQI",
+   "priceMonthly": "price_1Uq5ZiELQRSdKeB642npjYF9",
+   "linkAnnual": "https://buy.stripe.com/5kQ6oH1omecodfN6RC1kA0u",
+   "linkMonthly": "https://buy.stripe.com/cNidR98QO1pCdfN1xi1kA0v"
+  },
+  "FL": {
+   "product": "prod_VrpE88lWMtUpVF",
+   "annual": 119,
+   "monthly": 149,
+   "library": 199,
+   "priceAnnual": "price_1Uq5ZnELQRSdKeB6yBz05koK",
+   "priceMonthly": "price_1Uq5ZpELQRSdKeB6wzHf78Zj",
+   "linkAnnual": "https://buy.stripe.com/8x214ngjg4BOb7F7VG1kA0w",
+   "linkMonthly": "https://buy.stripe.com/00w00jd744BOfnV5Ny1kA0x"
+  },
+  "TX": {
+   "product": "prod_VrpE1wILVcdlBn",
    "annual": 99,
    "monthly": 119,
    "library": 149,
-   "states": [
-    "TX",
-    "PA"
-   ],
-   "priceAnnual": "price_1Uq5GxELQRSdKeB6Jl69vh8n",
-   "priceMonthly": "price_1Uq5GxELQRSdKeB6V0vG6wzI",
-   "priceLibrary": "price_1Uq5GyELQRSdKeB6oxDS74FX",
-   "linkAnnual": "https://buy.stripe.com/8x23cv7MK4BO7Vta3O1kA0h",
-   "linkMonthly": "https://buy.stripe.com/8x2bJ10ki6JW6RpcbW1kA0i"
+   "priceAnnual": "price_1Uq5ZuELQRSdKeB62a4Q1W7I",
+   "priceMonthly": "price_1Uq5ZwELQRSdKeB6Y3rHSHxy",
+   "linkAnnual": "https://buy.stripe.com/3cIaEX3wugkwb7Fb7S1kA0y",
+   "linkMonthly": "https://buy.stripe.com/28E4gzffc3xKfnV5Ny1kA0z"
   },
-  {
+  "PA": {
+   "product": "prod_VrpE5cACTqxot3",
+   "annual": 99,
+   "monthly": 119,
+   "library": 149,
+   "priceAnnual": "price_1Uq5a1ELQRSdKeB67NDhyM6Y",
+   "priceMonthly": "price_1Uq5a3ELQRSdKeB6DR1z9SGu",
+   "linkAnnual": "https://buy.stripe.com/14AdR9eb86JW1x5a3O1kA0A",
+   "linkMonthly": "https://buy.stripe.com/5kQ6oHaYW2tGgrZgsc1kA0B"
+  },
+  "CO": {
+   "product": "prod_VrpEWrfcHsH9EF",
    "annual": 69,
    "monthly": 79,
    "library": 99,
-   "states": [
-    "CO",
-    "CT",
-    "NC",
-    "AZ",
-    "MI",
-    "IN",
-    "MO",
-    "TN"
-   ],
-   "priceAnnual": "price_1Uq5H2ELQRSdKeB6BQu4W0Go",
-   "priceMonthly": "price_1Uq5H3ELQRSdKeB6170kkHi2",
-   "priceLibrary": "price_1Uq5H4ELQRSdKeB6bCoQdVny",
-   "linkAnnual": "https://buy.stripe.com/8x29AT1om2tG3Fdgsc1kA0j",
-   "linkMonthly": "https://buy.stripe.com/bJe4gz9US0ly3Fd1xi1kA0k"
+   "priceAnnual": "price_1Uq5a8ELQRSdKeB6Mkm2bj7K",
+   "priceMonthly": "price_1Uq5a9ELQRSdKeB6jdwHKy2F",
+   "linkAnnual": "https://buy.stripe.com/3cIaEX7MK7O0ejR1xi1kA0C",
+   "linkMonthly": "https://buy.stripe.com/14A00j3wu6JWdfN6RC1kA0D"
   },
-  {
+  "CT": {
+   "product": "prod_VrpEEUUmjZ0tmU",
+   "annual": 69,
+   "monthly": 79,
+   "library": 99,
+   "priceAnnual": "price_1Uq5aEELQRSdKeB6RNW8bGOI",
+   "priceMonthly": "price_1Uq5aFELQRSdKeB6vQGSxwBd",
+   "linkAnnual": "https://buy.stripe.com/8x200j0ki5FS1x58ZK1kA0E",
+   "linkMonthly": "https://buy.stripe.com/00w28reb80lyfnVa3O1kA0F"
+  },
+  "NC": {
+   "product": "prod_VrpEFMXCAQdqBG",
+   "annual": 69,
+   "monthly": 79,
+   "library": 99,
+   "priceAnnual": "price_1Uq5aKELQRSdKeB6EwRvn9mD",
+   "priceMonthly": "price_1Uq5aLELQRSdKeB6cVWhD0eC",
+   "linkAnnual": "https://buy.stripe.com/14AbJ11omecoa3B6RC1kA0G",
+   "linkMonthly": "https://buy.stripe.com/8x28wPd745FS1x5gsc1kA0H"
+  },
+  "AZ": {
+   "product": "prod_VrpEH3DIGDkM4O",
+   "annual": 69,
+   "monthly": 79,
+   "library": 99,
+   "priceAnnual": "price_1Uq5aRELQRSdKeB6xlkrcIPy",
+   "priceMonthly": "price_1Uq5aSELQRSdKeB6Obkpl5D6",
+   "linkAnnual": "https://buy.stripe.com/00weVd6IGfgs4Jh4Ju1kA0I",
+   "linkMonthly": "https://buy.stripe.com/eVq14n0ki0lya3B5Ny1kA0J"
+  },
+  "MI": {
+   "product": "prod_VrpFhX6PI9su8n",
+   "annual": 69,
+   "monthly": 79,
+   "library": 99,
+   "priceAnnual": "price_1Uq5aXELQRSdKeB6WxOQzKz6",
+   "priceMonthly": "price_1Uq5aYELQRSdKeB6FaRJDuku",
+   "linkAnnual": "https://buy.stripe.com/00w9AT2sqb0ca3BcbW1kA0K",
+   "linkMonthly": "https://buy.stripe.com/14A9ATc303xKgrZa3O1kA0L"
+  },
+  "IN": {
+   "product": "prod_VrpFdymwUKP8VC",
+   "annual": 69,
+   "monthly": 79,
+   "library": 99,
+   "priceAnnual": "price_1Uq5adELQRSdKeB6k9qgWYQc",
+   "priceMonthly": "price_1Uq5aeELQRSdKeB6t9IxTLsn",
+   "linkAnnual": "https://buy.stripe.com/cNi00j0ki3xK6Rp4Ju1kA0M",
+   "linkMonthly": "https://buy.stripe.com/dRm6oH4Ay7O00t18ZK1kA0N"
+  },
+  "MO": {
+   "product": "prod_VrpF43FEYF0Xru",
+   "annual": 69,
+   "monthly": 79,
+   "library": 99,
+   "priceAnnual": "price_1Uq5ajELQRSdKeB6BVAoNcdi",
+   "priceMonthly": "price_1Uq5akELQRSdKeB6OcIL2L3G",
+   "linkAnnual": "https://buy.stripe.com/00w8wPeb8b0ccbJcbW1kA0O",
+   "linkMonthly": "https://buy.stripe.com/6oU6oH3wugkw4Jhdg01kA0P"
+  },
+  "TN": {
+   "product": "prod_VrpFnLeAmZ8dHz",
+   "annual": 69,
+   "monthly": 79,
+   "library": 99,
+   "priceAnnual": "price_1Uq5apELQRSdKeB6iZZACAUA",
+   "priceMonthly": "price_1Uq5aqELQRSdKeB6sleDq8EY",
+   "linkAnnual": "https://buy.stripe.com/aFa4gz9US1pC3Fd2Bm1kA0Q",
+   "linkMonthly": "https://buy.stripe.com/fZu14n1om0ly4Jhb7S1kA0R"
+  },
+  "WA": {
+   "product": "prod_VrpFyfO9TRFtXo",
    "annual": 39,
    "monthly": 49,
    "library": 79,
-   "states": [
-    "WA",
-    "NJ",
-    "IL"
-   ],
-   "priceAnnual": "price_1Uq5H7ELQRSdKeB6GomqlSnJ",
-   "priceMonthly": "price_1Uq5H8ELQRSdKeB65OjGbOjO",
-   "priceLibrary": "price_1Uq5H9ELQRSdKeB6GepVVBkg",
-   "linkAnnual": "https://buy.stripe.com/00w9AT2sq9W87Vtfo81kA0l",
-   "linkMonthly": "https://buy.stripe.com/7sYdR99US8S4cbJ7VG1kA0m"
+   "priceAnnual": "price_1Uq5avELQRSdKeB6IHiJYVcZ",
+   "priceMonthly": "price_1Uq5axELQRSdKeB61lUjhMnL",
+   "linkAnnual": "https://buy.stripe.com/3cI7sLc30b0c7Vtgsc1kA0S",
+   "linkMonthly": "https://buy.stripe.com/bJe4gz2sqb0c6Rpgsc1kA0T"
+  },
+  "NJ": {
+   "product": "prod_VrpFa5g1BF3WoX",
+   "annual": 39,
+   "monthly": 49,
+   "library": 79,
+   "priceAnnual": "price_1Uq5b2ELQRSdKeB6kvOSukwS",
+   "priceMonthly": "price_1Uq5b3ELQRSdKeB6VPybZBRR",
+   "linkAnnual": "https://buy.stripe.com/aFa00jd749W81x52Bm1kA0U",
+   "linkMonthly": "https://buy.stripe.com/9B6bJ1gjg6JW2B9ek41kA0V"
+  },
+  "IL": {
+   "product": "prod_VrpFaOJrWW3tNg",
+   "annual": 39,
+   "monthly": 49,
+   "library": 79,
+   "priceAnnual": "price_1Uq5b9ELQRSdKeB6xob3dGZh",
+   "priceMonthly": "price_1Uq5bAELQRSdKeB60etSyEtt",
+   "linkAnnual": "https://buy.stripe.com/28E6oHaYWfgsa3B0te1kA0W",
+   "linkMonthly": "https://buy.stripe.com/aFaaEXaYWd8k8Zx3Fq1kA0X"
   }
- ]
+ }
 }

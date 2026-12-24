@@ -47,6 +47,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
           enriched,
         };
         if (classified.billing) patch.billing_interval = classified.billing;
+        if (classified.plan) patch.plan = classified.plan;
+        if (classified.plan === "national") patch.state_code = "ALL";
+        else if (classified.state) patch.state_code = classified.state;
         // Annual includes the full library. Never clear library_access here:
         // a one-time library purchase must survive subscription updates.
         if (classified.billing === "annual") patch.library_access = true;
@@ -112,9 +115,10 @@ async function handleCheckout(env: Env, session: any) {
       chosenState = chosenState || normalizeStateCode(fieldValue(f));
     }
   }
-  chosenState = chosenState || normalizeStateCode(session.metadata?.state_code) || normalizeStateCode(session.metadata?.state) || normalizeStateCode(ref);
+  // Per-state product price is authoritative; dropdown/metadata/client_reference_id are fallbacks.
+  chosenState = classified.state || chosenState || normalizeStateCode(session.metadata?.state_code) || normalizeStateCode(session.metadata?.state) || normalizeStateCode(ref);
 
-  const hint = String(planHint || classified.plan || "").toLowerCase();
+  const hint = String(classified.plan || planHint || "").toLowerCase();
   let plan: "state" | "national";
   if (hint === "national" || ref.toLowerCase() === "national") plan = "national";
   else plan = "state"; // Single State, the legacy Texas statewide link, and legacy Single Metro checkouts

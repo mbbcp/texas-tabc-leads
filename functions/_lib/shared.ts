@@ -319,7 +319,7 @@ export type BillingInterval = "monthly" | "annual";
 /** Every live plan price: monthly = new adds + trailing 30 days;
  *  annual (paid upfront) = full library included. Legacy monthly prices
  *  are treated as monthly. */
-export const PLAN_PRICES: Record<string, { plan: PlanKind; billing: BillingInterval }> = {
+export const PLAN_PRICES: Record<string, { plan: PlanKind; billing: BillingInterval; state?: string }> = {
   price_1Uq4mrELQRSdKeB62UNpnhj8: { plan: "state", billing: "monthly" }, // $119/mo
   price_1Uq4muELQRSdKeB6IU9eVmGM: { plan: "state", billing: "annual" }, // $1,188/yr
   price_1Uq4msELQRSdKeB65t8X4XyX: { plan: "national", billing: "monthly" }, // $399/mo
@@ -336,6 +336,43 @@ export const PLAN_PRICES: Record<string, { plan: PlanKind; billing: BillingInter
   price_1Uq5H2ELQRSdKeB6BQu4W0Go: { plan: "state", billing: "annual" }, // CO/CT/NC/AZ/MI/IN/MO/TN $828/yr
   price_1Uq5H8ELQRSdKeB65OjGbOjO: { plan: "state", billing: "monthly" }, // WA/NJ/IL $49/mo
   price_1Uq5H7ELQRSdKeB6GomqlSnJ: { plan: "state", billing: "annual" }, // WA/NJ/IL $468/yr
+  // Per-state products (2026-12-24): each state its own product, 2 prices.
+  price_1Uq5ZBELQRSdKeB65DnYs388: { plan: "state", billing: "annual", state: "CA" }, // CA $2388/yr
+  price_1Uq5ZCELQRSdKeB6wclGVJpC: { plan: "state", billing: "monthly", state: "CA" }, // CA $239/mo
+  price_1Uq5ZUELQRSdKeB6E6lSQdio: { plan: "state", billing: "annual", state: "NY" }, // NY $1788/yr
+  price_1Uq5ZVELQRSdKeB6hhVWjjy9: { plan: "state", billing: "monthly", state: "NY" }, // NY $179/mo
+  price_1Uq5ZbELQRSdKeB6uYc8Wuem: { plan: "state", billing: "annual", state: "VA" }, // VA $1428/yr
+  price_1Uq5ZcELQRSdKeB6xRwPkV4d: { plan: "state", billing: "monthly", state: "VA" }, // VA $149/mo
+  price_1Uq5ZhELQRSdKeB6FUpTwMQI: { plan: "state", billing: "annual", state: "OH" }, // OH $1428/yr
+  price_1Uq5ZiELQRSdKeB642npjYF9: { plan: "state", billing: "monthly", state: "OH" }, // OH $149/mo
+  price_1Uq5ZnELQRSdKeB6yBz05koK: { plan: "state", billing: "annual", state: "FL" }, // FL $1428/yr
+  price_1Uq5ZpELQRSdKeB6wzHf78Zj: { plan: "state", billing: "monthly", state: "FL" }, // FL $149/mo
+  price_1Uq5ZuELQRSdKeB62a4Q1W7I: { plan: "state", billing: "annual", state: "TX" }, // TX $1188/yr
+  price_1Uq5ZwELQRSdKeB6Y3rHSHxy: { plan: "state", billing: "monthly", state: "TX" }, // TX $119/mo
+  price_1Uq5a1ELQRSdKeB67NDhyM6Y: { plan: "state", billing: "annual", state: "PA" }, // PA $1188/yr
+  price_1Uq5a3ELQRSdKeB6DR1z9SGu: { plan: "state", billing: "monthly", state: "PA" }, // PA $119/mo
+  price_1Uq5a8ELQRSdKeB6Mkm2bj7K: { plan: "state", billing: "annual", state: "CO" }, // CO $828/yr
+  price_1Uq5a9ELQRSdKeB6jdwHKy2F: { plan: "state", billing: "monthly", state: "CO" }, // CO $79/mo
+  price_1Uq5aEELQRSdKeB6RNW8bGOI: { plan: "state", billing: "annual", state: "CT" }, // CT $828/yr
+  price_1Uq5aFELQRSdKeB6vQGSxwBd: { plan: "state", billing: "monthly", state: "CT" }, // CT $79/mo
+  price_1Uq5aKELQRSdKeB6EwRvn9mD: { plan: "state", billing: "annual", state: "NC" }, // NC $828/yr
+  price_1Uq5aLELQRSdKeB6cVWhD0eC: { plan: "state", billing: "monthly", state: "NC" }, // NC $79/mo
+  price_1Uq5aRELQRSdKeB6xlkrcIPy: { plan: "state", billing: "annual", state: "AZ" }, // AZ $828/yr
+  price_1Uq5aSELQRSdKeB6Obkpl5D6: { plan: "state", billing: "monthly", state: "AZ" }, // AZ $79/mo
+  price_1Uq5aXELQRSdKeB6WxOQzKz6: { plan: "state", billing: "annual", state: "MI" }, // MI $828/yr
+  price_1Uq5aYELQRSdKeB6FaRJDuku: { plan: "state", billing: "monthly", state: "MI" }, // MI $79/mo
+  price_1Uq5adELQRSdKeB6k9qgWYQc: { plan: "state", billing: "annual", state: "IN" }, // IN $828/yr
+  price_1Uq5aeELQRSdKeB6t9IxTLsn: { plan: "state", billing: "monthly", state: "IN" }, // IN $79/mo
+  price_1Uq5ajELQRSdKeB6BVAoNcdi: { plan: "state", billing: "annual", state: "MO" }, // MO $828/yr
+  price_1Uq5akELQRSdKeB6OcIL2L3G: { plan: "state", billing: "monthly", state: "MO" }, // MO $79/mo
+  price_1Uq5apELQRSdKeB6iZZACAUA: { plan: "state", billing: "annual", state: "TN" }, // TN $828/yr
+  price_1Uq5aqELQRSdKeB6sleDq8EY: { plan: "state", billing: "monthly", state: "TN" }, // TN $79/mo
+  price_1Uq5avELQRSdKeB6IHiJYVcZ: { plan: "state", billing: "annual", state: "WA" }, // WA $468/yr
+  price_1Uq5axELQRSdKeB61lUjhMnL: { plan: "state", billing: "monthly", state: "WA" }, // WA $49/mo
+  price_1Uq5b2ELQRSdKeB6kvOSukwS: { plan: "state", billing: "annual", state: "NJ" }, // NJ $468/yr
+  price_1Uq5b3ELQRSdKeB6VPybZBRR: { plan: "state", billing: "monthly", state: "NJ" }, // NJ $49/mo
+  price_1Uq5b9ELQRSdKeB6xob3dGZh: { plan: "state", billing: "annual", state: "IL" }, // IL $468/yr
+  price_1Uq5bAELQRSdKeB60etSyEtt: { plan: "state", billing: "monthly", state: "IL" }, // IL $49/mo
   [STATE_PRICE_ID]: { plan: "state", billing: "monthly" },
   [NATIONAL_PRICE_ID]: { plan: "national", billing: "monthly" },
 };
@@ -353,7 +390,7 @@ export const PLAN_AMOUNTS: Record<number, { plan: PlanKind; billing: BillingInte
 
 // One-time full-library add-on (monthly subscribers): full active queue in
 // the first file, then back to the trailing-30-day window.
-export const LIBRARY_PRICE_IDS: string[] = ["price_1Uq4mxELQRSdKeB6UEGdPiSb", "price_1Uq4myELQRSdKeB6cK0T1eKN", "price_1Uq5GlELQRSdKeB6smkKgggM", "price_1Uq5GpELQRSdKeB6ORRhcQfW", "price_1Uq5GuELQRSdKeB6FYXEdbWB", "price_1Uq5GyELQRSdKeB6oxDS74FX", "price_1Uq5H4ELQRSdKeB6bCoQdVny", "price_1Uq5H9ELQRSdKeB6GepVVBkg"]; // legacy state $149, national $297, then state bands $297/$249/$199/$149/$99/$79
+export const LIBRARY_PRICE_IDS: string[] = ["price_1Uq4mxELQRSdKeB6UEGdPiSb", "price_1Uq4myELQRSdKeB6cK0T1eKN", "price_1Uq5GlELQRSdKeB6smkKgggM", "price_1Uq5GpELQRSdKeB6ORRhcQfW", "price_1Uq5GuELQRSdKeB6FYXEdbWB", "price_1Uq5GyELQRSdKeB6oxDS74FX", "price_1Uq5H4ELQRSdKeB6bCoQdVny", "price_1Uq5H9ELQRSdKeB6GepVVBkg"]; // legacy state $149, national $297, then legacy state-band library $297/$249/$199/$149/$99/$79
 export const LIBRARY_AMOUNTS = [7900, 9900, 14900, 19900, 24900, 29700];
 
 // Contact Enrichment add-on: monthly +$50 state / +$100 national;
@@ -407,6 +444,7 @@ export function detectLibrary(items: any[] | undefined | null): boolean {
 export interface ClassifiedItems {
   plan: PlanKind | null;
   billing: BillingInterval | null;
+  state: string | null;
   enriched: boolean;
   library: boolean;
   priceIds: string[];
@@ -416,7 +454,7 @@ export interface ClassifiedItems {
 /** Classify checkout line items / subscription items into plan + billing +
  *  add-ons. Price IDs are authoritative; metadata and amounts are fallbacks. */
 export function classifyItems(items: any[] | undefined | null): ClassifiedItems {
-  const out: ClassifiedItems = { plan: null, billing: null, enriched: false, library: false, priceIds: [], amounts: [] };
+  const out: ClassifiedItems = { plan: null, billing: null, state: null, enriched: false, library: false, priceIds: [], amounts: [] };
   for (const item of items || []) {
     const price = item?.price || {};
     if (price.id) out.priceIds.push(price.id);
@@ -437,6 +475,9 @@ export function classifyItems(items: any[] | undefined | null): ClassifiedItems 
       || byAmount?.billing;
     if (plan && !out.plan) out.plan = plan;
     if (billing && !out.billing) out.billing = billing;
+    // Per-state product: state from the price ID map, else price/product metadata.
+    const state = byId?.state || normalizeStateCode(meta.state_code) || normalizeStateCode(meta.state);
+    if (state && !out.state) out.state = state;
   }
   return out;
 }
