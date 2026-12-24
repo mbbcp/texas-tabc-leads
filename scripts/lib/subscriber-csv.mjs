@@ -69,7 +69,7 @@ export const recordHash = (state, id) =>
   createHash("sha256").update(state + ":" + id).digest("hex").slice(0, 24);
 
 // First-seen tracking (data/seen-ids.json, hashed IDs -> [firstSeenDate, source]).
-// Monthly subscribers get new adds + trailing 30 days by first-seen date;
+// Monthly subscribers get last month + current month (~60 days) by first-seen;
 // annual/library subscribers get the full active library. Records whose
 // first-seen source is "backfill" (present when tracking started, no filing
 // date) count as library, not current-month, unless their record date is recent.
@@ -119,16 +119,17 @@ function enrichmentFields(cache, r) {
 // Rolling never-empty monthly file (Michael, 2026-12-24): no monthly file
 // may be empty/implausibly thin — first file or any later file. Undated
 // feeds (CA/VA/PA/CT/MI publish no filing dates, so backfill counts as
-// library) can make the trailing-30 window ~0 even though the queue is
+// library) can make the 60-day window ~0 even though the queue is
 // large. When a monthly file's window is empty or implausibly small vs a
 // typical month, seed it with the most recent records up to a typical
-// month's volume (most-recent-month report). Seeded rows keep their real
+// two months' volume (last + current month). Seeded rows keep their real
 // status/date columns; nothing is relabeled as new. Healthy windows are
 // never seeded.
 export function expectedMonthlyVolume(totalCount, newLast30) {
-  if (newLast30 > 0) return Math.round(newLast30);
+  // Monthly = last month + current month: seed target is two months.
+  if (newLast30 > 0) return Math.round(newLast30 * 2);
   // No dated turnover observed yet: a queue turning over roughly yearly.
-  return Math.min(1000, Math.max(50, Math.round(totalCount / 12)));
+  return Math.min(2000, Math.max(100, Math.round(totalCount / 6)));
 }
 
 const recencyKey = (r) => String(r.date || "").slice(0, 10) || String(r.firstSeen || "").slice(0, 10);
@@ -202,7 +203,7 @@ function permitName(code, type) {
  *   (monthly plan without library), keep only records first seen within the
  *   trailing window; omit/null for the full library (annual / library buyers).
  *   seedWindow: on every monthly file, seed an empty or implausibly small
- *   window with the most recent month's worth of records (rolling
+ *   window with the last two months' worth of records (rolling
  *   never-empty). expectedMonthly overrides the volume estimate.
  */
 export async function buildSubscriberCsv(coverage, opts = {}) {

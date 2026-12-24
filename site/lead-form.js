@@ -4,8 +4,8 @@
   var params=new URLSearchParams(location.search);
   var plan=params.get('plan');
   var note=document.getElementById('plan-note');
-  if(note&&plan==='national') note.innerHTML='Want all 18 states? <a href="/pricing/">Subscribe to National ($199/mo billed annually, full library included)</a> and check out directly. Or request a free sample below by choosing "All 18 states".';
-  if(note&&plan==='state') note.innerHTML='Want one state? <a href="/pricing/">Subscribe to Single State (from $39/mo billed annually by state, full library included)</a> and choose your state. Or request a free sample below.';
+  if(note&&plan==='national') note.innerHTML='Want all 18 states? <a href="/pricing/">Subscribe to National ($199/mo billed annually, last year + next year included)</a> and check out directly. Or request a free sample below by choosing "All 18 states".';
+  if(note&&plan==='state') note.innerHTML='Want one state? <a href="/pricing/">Subscribe to Single State (from $39/mo billed annually by state, last year + next year included)</a> and choose your state. Or request a free sample below.';
   forms.forEach(function(form){
     var stateSel=form.querySelector('select[name=state]');
     var metroSel=form.querySelector('select[name=metro]');
@@ -81,9 +81,9 @@
     function libraryLine(src,annual){
       var records=Number(src.getAttribute('data-library-records')||0);
       var name=src.getAttribute('data-state-name')||(src.textContent||'').trim();
-      if(annual) return records>0?'Full library included \u2014 '+fmt(records)+' extra '+name+' records on day one':'Full library included on day one';
-      return records>0?'Full library ('+fmt(records)+' records) $'+src.getAttribute('data-library')+' one-time'
-                      :'Full library $'+src.getAttribute('data-library')+' one-time';
+      if(annual) return 'Last year + next year included';
+      return records>0?'Last + current month \u00b7 full library (last year) $'+src.getAttribute('data-library')+' one-time'
+                       :'Full library (last year) $'+src.getAttribute('data-library')+' one-time';
     }
     function setBadge(card,text,show){
       var badge=card.querySelector('.save-badge');
@@ -109,8 +109,8 @@
       var nPrice=Number(natCard.getAttribute(annual?'data-annual':'data-monthly'));
       setCard(natCard,'$'+nPrice,
         annual?'billed annually ($'+fmt(nPrice*12)+'/yr)':'billed monthly',
-        annual?'Full library included \u2014 '+fmt(natCard.getAttribute('data-library-records'))+' extra records on day one'
-              :'Full library ('+fmt(natCard.getAttribute('data-library-records'))+' records) $'+natCard.getAttribute('data-library')+' one-time',
+        annual?'Last year + next year included'
+              :'Last + current month \u00b7 full library (last year) $'+natCard.getAttribute('data-library')+' one-time',
         'Contact Enrichment: +$'+fmt(natCard.getAttribute(annual?'data-enrich-annual':'data-enrich-monthly'))+(annual?'/yr':'/mo')+' at checkout',
         'Subscribe',natCard.getAttribute(annual?'data-link-annual':'data-link-monthly'),false);
       setBadge(natCard,'Save '+savePct(Number(natCard.getAttribute('data-annual')),Number(natCard.getAttribute('data-monthly')))+'%',annual);
@@ -122,7 +122,7 @@
       if(!src){
         setCard(stateCard,'from $'+stateCard.getAttribute(annual?'data-min-annual':'data-min-monthly'),
           annual?'billed annually':'billed monthly',
-          annual?'Full library included on day one':'Full library available one-time',
+          annual?'Last year + next year included':'Last month + current month \u00b7 full library (last year) one-time',
           addon,'Select a state','/states/',true);
         setBadge(stateCard,'Save up to '+stateCard.getAttribute('data-save-max')+'%',annual);
       }else{

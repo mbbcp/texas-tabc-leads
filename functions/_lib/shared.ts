@@ -316,8 +316,8 @@ export const STATE_PRICE_ID = "price_1UpvGVELQRSdKeB6kgKeBvRx"; // legacy Single
 export type PlanKind = "state" | "national";
 export type BillingInterval = "monthly" | "annual";
 
-/** Every live plan price: monthly = new adds + trailing 30 days;
- *  annual (paid upfront) = full library included. Legacy monthly prices
+/** Every live plan price: monthly = last + current month;
+ *  annual (paid upfront) = last year + next year. Legacy monthly prices
  *  are treated as monthly. */
 export const PLAN_PRICES: Record<string, { plan: PlanKind; billing: BillingInterval; state?: string }> = {
   price_1Uq4mrELQRSdKeB62UNpnhj8: { plan: "state", billing: "monthly" }, // $119/mo
@@ -388,8 +388,8 @@ export const PLAN_AMOUNTS: Record<number, { plan: PlanKind; billing: BillingInte
   82800: { plan: "state", billing: "annual" }, 46800: { plan: "state", billing: "annual" },
 };
 
-// One-time full-library add-on (monthly subscribers): full active queue in
-// the first file, then back to the trailing-30-day window.
+// One-time full-library (last year) add-on: full queue in first file,
+// then back to last + current month.
 export const LIBRARY_PRICE_IDS: string[] = ["price_1Uq4mxELQRSdKeB6UEGdPiSb", "price_1Uq4myELQRSdKeB6cK0T1eKN", "price_1Uq5GlELQRSdKeB6smkKgggM", "price_1Uq5GpELQRSdKeB6ORRhcQfW", "price_1Uq5GuELQRSdKeB6FYXEdbWB", "price_1Uq5GyELQRSdKeB6oxDS74FX", "price_1Uq5H4ELQRSdKeB6bCoQdVny", "price_1Uq5H9ELQRSdKeB6GepVVBkg"]; // legacy state $149, national $297, then legacy state-band library $297/$249/$199/$149/$99/$79
 export const LIBRARY_AMOUNTS = [7900, 9900, 14900, 19900, 24900, 29700];
 
@@ -511,7 +511,7 @@ export async function sendWelcomeConfirmation(env: Env, to: string, plan: string
 <p>Thanks for subscribing to ${BRAND} ${planName}.</p>
 <p>Your coverage: <strong>${escapeHtml(label)}</strong>.</p>
 <p>Your first CSV will arrive by email with the next daily delivery (about 8:15 a.m. Eastern), and a refreshed file will follow every day while your subscription is active.</p>
-<p>${opts.billing === "annual" ? "Your annual plan includes the full library: the entire active queue plus newly issued licenses, refreshed daily." : opts.library ? "Your one-time full-library add-on means your first file contains the entire active queue; after that, your daily file covers new adds plus the trailing 30 days." : "Your monthly plan covers new permits as they file, plus the trailing 30 days, refreshed daily. The full historical library is included with annual billing, or available as a one-time add-on."}</p>
+<p>${opts.billing === "annual" ? "Your annual plan includes the last year of records plus the next year of new filings, refreshed daily." : opts.library ? "Your one-time full library (last year) add-on means your first file contains the entire queue; after that, your daily file covers last month plus the current month." : "Your monthly plan covers last month plus the current month, refreshed daily. Annual billing includes the last year plus the next year; the full library (last year) is also a one-time add-on."}</p>
 <p>To change your state or cancel, just reply to this email.</p>
 <p>— ${BRAND}</p></div>`;
   const from = env.DELIVERY_FROM_EMAIL || `${BRAND} <leads@example.com>`;

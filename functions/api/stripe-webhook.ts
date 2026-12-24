@@ -161,16 +161,16 @@ async function handleCheckout(env: Env, session: any) {
   try {
     if (coverage === "TX") {
       // Texas: the live TABC feed is fetched here and the CSV is emailed right
-      // away. Monthly without the library gets new adds + trailing 30 days
+      // away. Monthly without the library gets last + current month
       // (by filing date); annual/library gets the full queue.
       let rows = await fetchPendingApplications();
       if (!libraryAccess) {
-        const cutoff = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+        const cutoff = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
         const filed = (r: any) => String(r.submission_date || r.application_submission_date || "").slice(0, 10);
         const windowed = rows.filter((r) => filed(r) >= cutoff);
-        // Never-empty first file: seed with the most recent month's worth.
+        // Never-empty first file: seed with the most recent two months' worth.
         rows = windowed.length >= 25 ? windowed
-          : [...rows].sort((a, b) => filed(b).localeCompare(filed(a))).slice(0, Math.max(50, windowed.length));
+          : [...rows].sort((a, b) => filed(b).localeCompare(filed(a))).slice(0, Math.max(100, windowed.length));
       }
       const { csv, count } = toPaidCsv(rows, metro);
       const resendId = await sendCsvEmail(env, { to: email, metro, csv, count, kind: "welcome" });

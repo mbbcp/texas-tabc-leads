@@ -108,3 +108,7 @@ history reaches 90 days (~2027-03-23), then trailing 180 days
 (~2027-06-21), updating the footnote wording at each switch. Prerequisite:
 seen-ids/archive persistence in CI (above) — without it the history never
 accumulates and the switch dates slip.
+
+
+## Restructure 2026-12-24 (Michael)
+Monthly = last month + current month (~60d window, rolling never-empty seed = 2 months). Annual = last year + next year (full queue day one + 12mo adds; historical library accumulates). Same prices. Full library (last year) one-time tick-box retained on monthly. National CPL: annual year-one 2388/(17161+2115*12)=5.6c; monthly first file 399/4230=9.4c.

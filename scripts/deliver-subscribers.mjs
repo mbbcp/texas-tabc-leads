@@ -7,10 +7,10 @@
 //   plan 'national' (or state_code 'ALL')  -> one CSV with all 18 live states
 //   plan 'state'                          -> CSV for the subscriber's state_code
 // Billing/library model:
-//   annual (paid upfront)                 -> full library every day
+//   annual (paid upfront)                 -> last year + next year (full queue)
 //   monthly + one-time library purchase   -> full library in the first
-//                                            (welcome) file, then trailing 30d
-//   monthly                               -> new adds + trailing 30 days;
+//                                            (welcome) file, then last+current month
+//   monthly                               -> last month + current month (~60d);
 //                                            EVERY file seeded with the most
 //                                            recent month if the window is
 //                                            empty/implausibly small (undated
@@ -80,7 +80,7 @@ console.log(`Active subscribers: ${subs.length}`);
 if (!subs.length) process.exit(0);
 
 /** Full library for annual subscribers and for a library buyer's first
- *  (welcome) file; monthly subscribers otherwise get trailing 30 days. */
+ *  (welcome) file; monthly subscribers otherwise get last + current month. */
 export function fullLibraryFor(s) {
   if (String(s.billing_interval || "").toLowerCase() === "annual") return true;
   return !!s.library_access && !s.welcome_sent_at;
@@ -94,7 +94,7 @@ async function csvFor(cov, enriched = false, fullLibrary = true) {
       const rows = await fetchPendingApplications();
       cache.set(key, toPaidCsv(rows, { county: cov.coverage }));
     } else {
-      cache.set(key, await buildSubscriberCsv(cov.coverage, { enriched, windowDays: fullLibrary ? null : 30, seedWindow: !fullLibrary }));
+      cache.set(key, await buildSubscriberCsv(cov.coverage, { enriched, windowDays: fullLibrary ? null : 60, seedWindow: !fullLibrary }));
     }
   }
   return cache.get(key);
@@ -124,8 +124,8 @@ for (const s of subs) {
   if (DRY) { console.log(`[dry-run] ${s.email} plan=${s.plan} state_code=${s.state_code ?? "-"} billing=${s.billing_interval ?? "monthly"} library=${fullLibrary ? "full" : "30d"} enriched=${!!s.enriched} -> ${fileTag} (${count} rows)`); continue; }
   let log = { subscriber_id: s.id, email: s.email, kind: welcome ? "welcome" : "daily", metro: fileTag, row_count: count };
   const windowNote = fullLibrary
-    ? "This is the full library: the entire active queue plus newly issued licenses."
-    : "Your monthly plan covers new permits as they file, plus the trailing 30 days — where filings aren't dated, each file covers the most recent month, so it is never empty. The full library is included with annual billing, or as a one-time add-on.";
+    ? "Your annual plan includes the last year of records plus the next year of new filings — the full queue, refreshed daily."
+    : "Your monthly plan covers last month plus the current month, refreshed daily — where filings aren't dated, each file covers the most recent two months, so it is never empty. Annual billing includes the last year plus the next year; the full library (last year) is also a one-time add-on.";
   const scope = cov.coverage === "ALL" && cov.kind === "multi"
     ? "pending liquor license applications (and newly issued licenses where states publish those instead) across all 18 live states"
     : "liquor license records for " + esc(label);
