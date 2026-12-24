@@ -1,16 +1,16 @@
 {
   "brand": "Liquor Permit Leads",
-  "generatedAt": "2026-12-24T05:22:18.315Z",
+  "generatedAt": "2026-12-24T05:16:32.094Z",
   "national": {
     "statesCovered": 18,
     "pendingStates": 13,
     "newlyIssuedStates": 8,
-    "pendingTotal": 14838,
+    "pendingTotal": 14810,
     "newlyIssuedTotal": 2351,
-    "allTotal": 17189,
-    "queueOpen": 14838,
-    "newLast7": 460,
-    "newLast30": 2136,
+    "allTotal": 17161,
+    "queueOpen": 14810,
+    "newLast7": 455,
+    "newLast30": 2115,
     "trackingNote": "newLast7/newLast30 count records first seen in that window (filing date where published, else first daily snapshot containing the record). Backfilled undated records are excluded until observed turnover accumulates."
   },
   "refreshLog": [
@@ -87,7 +87,7 @@
     {
       "state": "IL",
       "status": "fresh",
-      "count": 92
+      "count": 64
     },
     {
       "state": "MI",
@@ -113,7 +113,7 @@
       "feedKind": "pending",
       "count": 775,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-24T05:22:19.077248+00:00",
+      "fetchedAt": "2026-12-24T04:08:03.329503+00:00",
       "sourceMeta": {
         "rawRows": 775
       },
@@ -797,7 +797,7 @@
       "newLast7": 136,
       "newLast30": 569,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:22:19.077248+00:00"
+      "lastGoodAt": "2026-12-24T04:08:03.329503+00:00"
     },
     "CA": {
       "code": "CA",
@@ -806,7 +806,7 @@
       "feedKind": "pending",
       "count": 5599,
       "freshestDate": "",
-      "fetchedAt": "2026-12-24T05:22:25.257990+00:00",
+      "fetchedAt": "2026-12-24T04:08:19.682451+00:00",
       "sourceMeta": {
         "rawRows": 129423,
         "pendingTypeRows": 7109,
@@ -1327,7 +1327,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:22:25.257990+00:00"
+      "lastGoodAt": "2026-12-24T04:08:19.682451+00:00"
     },
     "NY": {
       "code": "NY",
@@ -1336,7 +1336,7 @@
       "feedKind": "pending",
       "count": 2961,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-24T05:22:20.452241+00:00",
+      "fetchedAt": "2026-12-24T04:08:05.486760+00:00",
       "sourceMeta": {
         "rawRows": 2961
       },
@@ -1863,7 +1863,7 @@
       "newLast7": 22,
       "newLast30": 266,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:22:20.452241+00:00"
+      "lastGoodAt": "2026-12-24T04:08:05.486760+00:00"
     },
     "VA": {
       "code": "VA",
@@ -1872,7 +1872,7 @@
       "feedKind": "pending",
       "count": 1701,
       "freshestDate": "",
-      "fetchedAt": "2026-12-24T05:22:34.729943+00:00",
+      "fetchedAt": "2026-12-24T04:08:45.285496+00:00",
       "sourceMeta": {
         "rawRows": 68445,
         "applicationRows": 1705,
@@ -2315,7 +2315,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:22:34.729943+00:00"
+      "lastGoodAt": "2026-12-24T04:08:45.285496+00:00"
     },
     "PA": {
       "code": "PA",
@@ -2324,7 +2324,7 @@
       "feedKind": "pending",
       "count": 755,
       "freshestDate": "",
-      "fetchedAt": "2026-12-24T05:22:44.546048+00:00",
+      "fetchedAt": "2026-12-24T04:09:03.081511+00:00",
       "sourceMeta": {
         "rawRows": 61518
       },
@@ -2677,7 +2677,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:22:44.546048+00:00"
+      "lastGoodAt": "2026-12-24T04:09:03.081511+00:00"
     },
     "CT": {
       "code": "CT",
@@ -2686,7 +2686,7 @@
       "feedKind": "pending",
       "count": 362,
       "freshestDate": "",
-      "fetchedAt": "2026-12-24T05:22:45.186568+00:00",
+      "fetchedAt": "2026-12-24T04:09:05.276725+00:00",
       "sourceMeta": {
         "rawRows": 362
       },
@@ -3029,7 +3029,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:22:45.186568+00:00"
+      "lastGoodAt": "2026-12-24T04:09:05.276725+00:00"
     },
     "IN": {
       "code": "IN",
@@ -3038,7 +3038,7 @@
       "feedKind": "pending",
       "count": 227,
       "freshestDate": "2026-12-18",
-      "fetchedAt": "2026-12-24T05:22:53.326945+00:00",
+      "fetchedAt": "2026-12-24T04:09:16.151862+00:00",
       "sourceMeta": {
         "rawRows": 17082
       },
@@ -3388,7 +3388,7 @@
       "newLast7": 2,
       "newLast30": 49,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:22:53.326945+00:00"
+      "lastGoodAt": "2026-12-24T04:09:16.151862+00:00"
     },
     "WA": {
       "code": "WA",
@@ -3397,7 +3397,7 @@
       "feedKind": "pending",
       "count": 145,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-24T05:22:54.736860+00:00",
+      "fetchedAt": "2026-12-24T04:09:24.210846+00:00",
       "sourceMeta": {
         "sectionRecords": 2082,
         "cannabisExcluded": 20,
@@ -3756,7 +3756,7 @@
       "newLast7": 28,
       "newLast30": 145,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:22:54.736860+00:00"
+      "lastGoodAt": "2026-12-24T04:09:24.210846+00:00"
     },
     "CO": {
       "code": "CO",
@@ -3765,7 +3765,7 @@
       "feedKind": "newly-issued",
       "count": 430,
       "freshestDate": "2026-11-30",
-      "fetchedAt": "2026-12-24T05:22:55.452829+00:00",
+      "fetchedAt": "2026-12-24T04:09:25.556086+00:00",
       "sourceMeta": {
         "rawRows": 527,
         "tobaccoOrEventExcluded": 97
@@ -4118,7 +4118,7 @@
       "newLast7": 0,
       "newLast30": 23,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:22:55.452829+00:00"
+      "lastGoodAt": "2026-12-24T04:09:25.556086+00:00"
     },
     "MO": {
       "code": "MO",
@@ -4127,7 +4127,7 @@
       "feedKind": "newly-issued",
       "count": 225,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-24T05:22:56.060522+00:00",
+      "fetchedAt": "2026-12-24T04:09:26.864168+00:00",
       "sourceMeta": {
         "rawRows": 312,
         "closedOrInactiveExcluded": 87
@@ -4479,7 +4479,7 @@
       "newLast7": 76,
       "newLast30": 225,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:22:56.060522+00:00"
+      "lastGoodAt": "2026-12-24T04:09:26.864168+00:00"
     },
     "FL": {
       "code": "FL",
@@ -4488,7 +4488,7 @@
       "feedKind": "newly-issued",
       "count": 1148,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-24T05:22:56.921677+00:00",
+      "fetchedAt": "2026-12-24T04:09:31.589743+00:00",
       "sourceMeta": {
         "rawRows": 52572,
         "windowDays": 90,
@@ -5087,7 +5087,7 @@
       "newLast7": 72,
       "newLast30": 281,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:22:56.921677+00:00"
+      "lastGoodAt": "2026-12-24T04:09:31.589743+00:00"
     },
     "OH": {
       "code": "OH",
@@ -5096,7 +5096,7 @@
       "feedKind": "pending",
       "count": 1604,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-24T05:24:02.263564+00:00",
+      "fetchedAt": "2026-12-24T04:10:43.571378+00:00",
       "sourceMeta": {
         "modelName": "DOLC Public Data Model",
         "lastRefreshTime": "2026-12-23T13:07:29.87",
@@ -5810,7 +5810,7 @@
       "newLast7": 42,
       "newLast30": 178,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:24:02.263564+00:00"
+      "lastGoodAt": "2026-12-24T04:10:43.571378+00:00"
     },
     "NC": {
       "code": "NC",
@@ -5819,12 +5819,12 @@
       "feedKind": "pending",
       "count": 323,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-24T05:26:59.539522+00:00",
+      "fetchedAt": "2026-12-24T04:10:46.313792+00:00",
       "sourceMeta": {
         "searchTotalVenuePending": 326,
         "uniqueItemIds": 326,
-        "detailPagesFetched": 326,
-        "detailCacheHits": 0,
+        "detailPagesFetched": 0,
+        "detailCacheHits": 326,
         "excluded": {
           "stale_temp_expired": 1,
           "duplicate_dba_address": 2
@@ -6233,7 +6233,7 @@
       "newLast7": 38,
       "newLast30": 171,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:26:59.539522+00:00"
+      "lastGoodAt": "2026-12-24T04:10:46.313792+00:00"
     },
     "AZ": {
       "code": "AZ",
@@ -6242,7 +6242,7 @@
       "feedKind": "mixed",
       "count": 293,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-24T05:29:05.812414+00:00",
+      "fetchedAt": "2026-12-24T04:12:56.492543+00:00",
       "sourceMeta": {
         "rawRows90d": 4517,
         "classification": {
@@ -6586,89 +6586,63 @@
       "newLast7": 25,
       "newLast30": 101,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:29:05.812414+00:00"
+      "lastGoodAt": "2026-12-24T04:12:56.492543+00:00"
     },
     "IL": {
       "code": "IL",
       "slug": "illinois",
       "name": "Illinois",
       "feedKind": "mixed",
-      "count": 92,
-      "freshestDate": "2026-12-21",
-      "fetchedAt": "2026-12-24T05:29:06.715961+00:00",
+      "count": 64,
+      "freshestDate": "2026-12-18",
+      "fetchedAt": "2026-12-24T05:16:31.988259+00:00",
       "sourceMeta": {
         "issuedRawRows": 67,
         "issuedWindowDays": 90,
         "cutoff": "2026-09-25",
         "cadence": "Chicago Socrata updated daily; BACP pending list rolling 6 weeks",
-        "bacpPendingRows": 28
+        "bacpPendingRows": 0,
+        "bacpBlocked": "fetch failed for [url] HTTP Error 403: Forbidden"
       },
       "areaCount": 1,
       "topAreas": [
         {
           "name": "Chicago",
-          "count": 92
+          "count": 64
         }
       ],
       "permitTypes": [
         {
           "type": "1475",
-          "count": 66
+          "count": 47
         },
         {
           "type": "1474",
-          "count": 15
+          "count": 9
         },
         {
           "type": "1470",
-          "count": 11
+          "count": 8
         }
       ],
       "statuses": {
-        "Recently issued": 64,
-        "Pending application (Chicago BACP)": 28
+        "Recently issued": 64
       },
       "venueCategories": {
-        "Restaurant": 66,
-        "Liquor / package store": 15,
-        "Bar / on-premise": 11
+        "Restaurant": 47,
+        "Liquor / package store": 9,
+        "Bar / on-premise": 8
       },
-      "pendingCount": 28,
+      "pendingCount": 0,
       "issuedCount": 64,
       "statusStages": {
-        "issued": 64,
-        "in_review": 28
+        "issued": 64
       },
       "eventTypes": {
-        "newly_issued": 64,
-        "new_application": 28
+        "newly_issued": 64
       },
-      "queueOpen": 28,
+      "queueOpen": 0,
       "samples": [
-        {
-          "date": "2026-12-21",
-          "name": "Tp•••• L••",
-          "permitType": "1470",
-          "city": "Chicago",
-          "area": "Chicago",
-          "status": "Pending application (Chicago BACP)"
-        },
-        {
-          "date": "2026-12-21",
-          "name": "Pr••• N•• L••",
-          "permitType": "1474",
-          "city": "Chicago",
-          "area": "Chicago",
-          "status": "Pending application (Chicago BACP)"
-        },
-        {
-          "date": "2026-12-18",
-          "name": "Cl••• Sk••• Ho•••• L••",
-          "permitType": "1475",
-          "city": "Chicago",
-          "area": "Chicago",
-          "status": "Pending application (Chicago BACP)"
-        },
         {
           "date": "2026-12-18",
           "name": "As••• L••",
@@ -6679,11 +6653,35 @@
         },
         {
           "date": "2026-12-17",
-          "name": "Um•••• Br•••• L••",
-          "permitType": "1474",
+          "name": "Do•• ••• Wi•• L••",
+          "permitType": "1470",
           "city": "Chicago",
           "area": "Chicago",
-          "status": "Pending application (Chicago BACP)"
+          "status": "Recently issued"
+        },
+        {
+          "date": "2026-12-17",
+          "name": "••• W•• Fu•••• Re•••• L••",
+          "permitType": "1475",
+          "city": "Chicago",
+          "area": "Chicago",
+          "status": "Recently issued"
+        },
+        {
+          "date": "2026-12-15",
+          "name": "••• W•• Ja•••• Ma•••• L••",
+          "permitType": "1475",
+          "city": "Chicago",
+          "area": "Chicago",
+          "status": "Recently issued"
+        },
+        {
+          "date": "2026-12-14",
+          "name": "Om•••• Su••• Fu•••• L••",
+          "permitType": "1475",
+          "city": "Chicago",
+          "area": "Chicago",
+          "status": "Recently issued"
         }
       ],
       "metros": {
@@ -6691,46 +6689,22 @@
           "slug": "chicago",
           "name": "Chicago",
           "label": "Chicago (Cook County)",
-          "count": 92,
+          "count": 64,
           "permitTypes": [
             {
               "type": "1475",
-              "count": 66
+              "count": 47
             },
             {
               "type": "1474",
-              "count": 15
+              "count": 9
             },
             {
               "type": "1470",
-              "count": 11
+              "count": 8
             }
           ],
           "samples": [
-            {
-              "date": "2026-12-21",
-              "name": "Tp•••• L••",
-              "permitType": "1470",
-              "city": "Chicago",
-              "area": "Chicago",
-              "status": "Pending application (Chicago BACP)"
-            },
-            {
-              "date": "2026-12-21",
-              "name": "Pr••• N•• L••",
-              "permitType": "1474",
-              "city": "Chicago",
-              "area": "Chicago",
-              "status": "Pending application (Chicago BACP)"
-            },
-            {
-              "date": "2026-12-18",
-              "name": "Cl••• Sk••• Ho•••• L••",
-              "permitType": "1475",
-              "city": "Chicago",
-              "area": "Chicago",
-              "status": "Pending application (Chicago BACP)"
-            },
             {
               "date": "2026-12-18",
               "name": "As••• L••",
@@ -6741,20 +6715,44 @@
             },
             {
               "date": "2026-12-17",
-              "name": "Um•••• Br•••• L••",
-              "permitType": "1474",
+              "name": "Do•• ••• Wi•• L••",
+              "permitType": "1470",
               "city": "Chicago",
               "area": "Chicago",
-              "status": "Pending application (Chicago BACP)"
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-17",
+              "name": "••• W•• Fu•••• Re•••• L••",
+              "permitType": "1475",
+              "city": "Chicago",
+              "area": "Chicago",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-15",
+              "name": "••• W•• Ja•••• Ma•••• L••",
+              "permitType": "1475",
+              "city": "Chicago",
+              "area": "Chicago",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-14",
+              "name": "Om•••• Su••• Fu•••• L••",
+              "permitType": "1475",
+              "city": "Chicago",
+              "area": "Chicago",
+              "status": "Recently issued"
             }
           ],
-          "freshestDate": "2026-12-21"
+          "freshestDate": "2026-12-18"
         }
       },
-      "newLast7": 8,
-      "newLast30": 39,
+      "newLast7": 3,
+      "newLast30": 18,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:29:06.715961+00:00"
+      "lastGoodAt": "2026-12-24T05:16:31.988259+00:00"
     },
     "MI": {
       "code": "MI",
@@ -6763,7 +6761,7 @@
       "feedKind": "mixed",
       "count": 238,
       "freshestDate": "",
-      "fetchedAt": "2026-12-24T05:29:09.360624+00:00",
+      "fetchedAt": "2026-12-24T05:14:00.609404+00:00",
       "sourceMeta": {
         "rawVenueRows": 28013,
         "venueBusinesses": 17209,
@@ -7093,7 +7091,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:29:09.360624+00:00"
+      "lastGoodAt": "2026-12-24T05:14:00.609404+00:00"
     },
     "TN": {
       "code": "TN",
@@ -7102,7 +7100,7 @@
       "feedKind": "newly-issued",
       "count": 221,
       "freshestDate": "2026-12-22",
-      "fetchedAt": "2026-12-24T05:29:24.273527+00:00",
+      "fetchedAt": "2026-12-24T05:15:03.271563+00:00",
       "sourceMeta": {
         "rawRows": 66259,
         "uniqueLicenses": 14228,
@@ -7573,7 +7571,7 @@
       "newLast7": 11,
       "newLast30": 55,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:29:24.273527+00:00"
+      "lastGoodAt": "2026-12-24T05:15:03.271563+00:00"
     },
     "NJ": {
       "code": "NJ",
@@ -7582,7 +7580,7 @@
       "feedKind": "newly-issued",
       "count": 90,
       "freshestDate": "2026-12-01",
-      "fetchedAt": "2026-12-24T05:29:27.261964+00:00",
+      "fetchedAt": "2026-12-24T05:15:35.651694+00:00",
       "sourceMeta": {
         "snapshots": [
           "2026-09-08",
@@ -8027,7 +8025,7 @@
       "newLast7": 0,
       "newLast30": 34,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-24T05:29:27.261964+00:00"
+      "lastGoodAt": "2026-12-24T05:15:35.651694+00:00"
     }
   }
 }

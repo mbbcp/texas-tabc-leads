@@ -230,6 +230,15 @@ for (const l of log) console.log("  " + l.state + ": " + l.status + " - " + l.co
 console.log("  Pending total (" + summary.national.pendingStates + " states): " + summary.national.pendingTotal + "; newly issued (" + summary.national.newlyIssuedStates + " states): " + summary.national.newlyIssuedTotal);
 if (!have.length) { console.error("No state data available at all."); process.exit(1); }
 
+// Silent accumulation: archive today's private snapshots so lead history
+// is preserved for a future library/portal product (see docs/pricing-library.md).
+try {
+  const arch = spawnSync("node", [path.join(root, "scripts", "archive-snapshot.mjs")], { stdio: "inherit" });
+  if (arch.status !== 0) console.error("archive-snapshot exited with " + arch.status);
+} catch (e) {
+  console.error("archive-snapshot failed: " + e.message);
+}
+
 try {
   const [rows, updatedAt] = await Promise.all([fetchPendingApplications(), fetchSourceUpdatedAt()]);
   const tx = buildPublicSummary(rows, updatedAt);

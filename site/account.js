@@ -24,14 +24,19 @@
     form.hidden = true;
     panel.hidden = false;
     var plan = d.planLabel + (d.plan === "state" && d.stateCode ? " (" + d.stateCode + ")" : "");
+    var billing = d.billingInterval === "annual" ? "Annual (paid upfront)" : "Monthly";
+    var library = d.libraryAccess
+      ? "Full library included — your daily file covers the entire active queue plus new adds."
+      : "New adds + trailing 30 days. The full historical library is included with annual billing, or as a one-time add-on at checkout.";
     var html = "<h2>Your subscription</h2>" +
-      "<p><strong>" + esc(plan) + "</strong> · " + esc(d.email) + " · status: " + esc(d.status) + "</p>" +
-      "<p>Contact Enrichment: <strong>" + (d.enriched ? "on (+$" + d.enrichAmount + "/mo)" : "off") + "</strong></p>";
+      "<p><strong>" + esc(plan) + "</strong> · " + esc(billing) + " · " + esc(d.email) + " · status: " + esc(d.status) + "</p>" +
+      "<p>Library access: <strong>" + (d.libraryAccess ? "full library" : "trailing 30 days") + "</strong> — " + esc(library) + "</p>" +
+      "<p>Contact Enrichment: <strong>" + (d.enriched ? "on (+" + esc(d.enrichLabel) + ")" : "off") + "</strong></p>";
     if (d.enriched) {
       html += "<p>Your daily CSV includes best-known decision-maker name, role, phone and/or email, confidence, and evidence columns.</p>" +
         '<button class="btn btn-outline" id="enrich-toggle" type="button">Remove Contact Enrichment</button>';
     } else {
-      html += "<p>Add Contact Enrichment for <strong>+$" + d.enrichAmount + "/mo</strong> (prorated today) and your next daily CSV gains best-known decision-maker name, role, phone and/or email, confidence, and evidence columns on every new lead.</p>" +
+      html += "<p>Add Contact Enrichment for <strong>+" + esc(d.enrichLabel) + "</strong> (prorated today) and your next daily CSV gains best-known decision-maker name, role, phone and/or email, confidence, and evidence columns on every new lead.</p>" +
         '<button class="btn btn-primary" id="enrich-toggle" type="button">Add Contact Enrichment – +$' + d.enrichAmount + "/mo</button>";
     }
     html += '<p class="form-status" id="panel-status" role="status" aria-live="polite">' + esc(message || "") + "</p>";
@@ -44,7 +49,7 @@
         if (res && res.ok) render(res, res.message);
         else {
           btn.disabled = false;
-          btn.textContent = d.enriched ? "Remove Contact Enrichment" : "Add Contact Enrichment – +$" + d.enrichAmount + "/mo";
+          btn.textContent = d.enriched ? "Remove Contact Enrichment" : "Add Contact Enrichment – +" + d.enrichLabel;
           var ps = document.getElementById("panel-status");
           if (ps) ps.textContent = (res && res.error) || "Something went wrong. Please try again.";
         }

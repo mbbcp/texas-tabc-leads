@@ -67,6 +67,23 @@ export const ENRICHMENT_COLUMNS = [
 export const recordHash = (state, id) =>
   createHash("sha256").update(state + ":" + id).digest("hex").slice(0, 24);
 
+// First-seen tracking (data/seen-ids.json, hashed IDs -> [firstSeenDate, source]).
+// Monthly subscribers get new adds + trailing 30 days by first-seen date;
+// annual/library subscribers get the full active library. Records whose
+// first-seen source is "backfill" (present when tracking started, no filing
+// date) count as library, not current-month, unless their record date is recent.
+async function loadSeenIds() {
+  const f = path.join(root, "data", "seen-ids.json");
+  if (!existsSync(f)) return {};
+  try { return JSON.parse(await readFile(f, "utf8")) || {}; } catch { return {}; }
+}
+
+export function firstSeenOf(seen, r) {
+  const hit = seen[recordHash(r.state, r.id || (r.name + "|" + r.address))];
+  if (hit && hit[1] !== "backfill" && hit[0]) return String(hit[0]).slice(0, 10);
+  return r.date ? String(r.date).slice(0, 10) : "";
+}
+
 async function loadEnrichmentCache() {
   const f = path.join(root, "private", "enrichment-cache.json");
   if (!existsSync(f)) return {};
@@ -111,6 +128,7 @@ const COLUMNS = [
   ["statusStage", "Status Stage"],
   ["eventType", "Event Type"],
   ["date", "Date"],
+  ["firstSeen", "First Seen"],
   ["phone", "Phone"],
   ...LOOKUP_COLUMNS,
 ];
@@ -125,10 +143,15 @@ function permitName(code, type) {
 /**
  * Build the subscriber CSV.
  * @param {string} coverage state code (e.g. "CA") or "ALL" for National.
+ * @param {object} opts enriched: add contact columns. windowDays: when set
+ *   (monthly plan without library), keep only records first seen within the
+ *   trailing window; omit/null for the full library (annual / library buyers).
  */
 export async function buildSubscriberCsv(coverage, opts = {}) {
   const enriched = !!opts.enriched;
+  const windowDays = opts.windowDays == null ? null : Number(opts.windowDays);
   const cache = enriched ? await loadEnrichmentCache() : {};
+  const seen = await loadSeenIds();
   const cov = String(coverage || "TX").toUpperCase();
   const codes = cov === "ALL" ? LIVE_STATES : [isLiveState(cov) ? cov : "TX"];
   const rows = [];
@@ -137,13 +160,20 @@ export async function buildSubscriberCsv(coverage, opts = {}) {
     try { rows.push(...(await loadState(c))); } catch (e) { missing.push(c); console.error(String(e.message || e)); }
   }
   if (!rows.length) throw new Error("No records available for coverage " + cov);
-  rows.sort((a, b) =>
+  const totalCount = rows.length;
+  for (const r of rows) r.firstSeen = firstSeenOf(seen, r);
+  let windowed = rows;
+  if (windowDays != null) {
+    const cutoff = new Date(Date.now() - windowDays * 864e5).toISOString().slice(0, 10);
+    windowed = rows.filter((r) => r.firstSeen && r.firstSeen >= cutoff);
+  }
+  windowed.sort((a, b) =>
     String(b.date || "").localeCompare(String(a.date || "")) ||
     String(a.state).localeCompare(String(b.state)) ||
     String(a.name || "").localeCompare(String(b.name || "")));
   const columns = enriched ? [...COLUMNS, ...ENRICHMENT_COLUMNS] : COLUMNS;
   const lines = [columns.map(([, h]) => cell(h)).join(",")];
-  for (const r of rows) {
+  for (const r of windowed) {
     const rec = {
       ...r,
       county: r.county || r.area || "",
@@ -161,5 +191,5 @@ export async function buildSubscriberCsv(coverage, opts = {}) {
     if (enriched) Object.assign(rec, enrichmentFields(cache, r));
     lines.push(columns.map(([k]) => cell(rec[k])).join(","));
   }
-  return { csv: lines.join("\r\n") + "\r\n", count: rows.length, coverage: cov, missing };
+  return { csv: lines.join("\r\n") + "\r\n", count: windowed.length, totalCount, windowDays, coverage: cov, missing };
 }

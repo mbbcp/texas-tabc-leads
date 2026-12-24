@@ -4,8 +4,8 @@
   var params=new URLSearchParams(location.search);
   var plan=params.get('plan');
   var note=document.getElementById('plan-note');
-  if(note&&plan==='national') note.innerHTML='Want all 14 states? <a href="/pricing/">Subscribe to National ($199/mo)</a> and check out directly. Or request a free sample below by choosing "All 14 states".';
-  if(note&&plan==='state') note.innerHTML='Want one state? <a href="/pricing/">Subscribe to Single State ($99/mo)</a> and choose any of the 14 live states at checkout. Or request a free sample below.';
+  if(note&&plan==='national') note.innerHTML='Want all 18 states? <a href="/pricing/">Subscribe to National ($199/mo billed annually, full library included)</a> and check out directly. Or request a free sample below by choosing "All 18 states".';
+  if(note&&plan==='state') note.innerHTML='Want one state? <a href="/pricing/">Subscribe to Single State ($99/mo billed annually, full library included)</a> and choose any of the 18 live states at checkout. Or request a free sample below.';
   forms.forEach(function(form){
     var stateSel=form.querySelector('select[name=state]');
     var metroSel=form.querySelector('select[name=metro]');

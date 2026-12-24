@@ -195,3 +195,24 @@ table caption{text-align:left;font-weight:600;margin-bottom:6px}
 .chip:hover{border-color:var(--accent);color:var(--accent2)}
 .chip-primary{background:var(--accent);border-color:var(--accent);color:#fff!important}
 @media (max-width:880px){.col-groups,.dl-groups{grid-template-columns:1fr}}
+
+/* Pricing billing toggle (CSS-only, annual default) + library blocks */
+.pricing-wrap .show-monthly{display:none}
+.pricing-wrap:has(#billing-monthly:checked) .show-monthly{display:revert}
+.pricing-wrap:has(#billing-monthly:checked) .show-annual{display:none}
+.pricing-wrap .price .btn.show-monthly{display:none}
+.pricing-wrap:has(#billing-monthly:checked) .price .btn.show-monthly{display:block}
+.pricing-wrap:has(#billing-monthly:checked) .price .btn.show-annual{display:none}
+.billing-toggle{display:flex;justify-content:center;gap:0;margin:0 auto 1.4rem;max-width:560px}
+.billing-toggle input{position:absolute;opacity:0;pointer-events:none}
+.billing-toggle label{flex:1;text-align:center;padding:.7rem 1rem;border:1px solid var(--line,#d7dee8);cursor:pointer;font-weight:700;background:#fff;color:var(--ink,#16233a)}
+.billing-toggle label span{display:block;font-weight:400;font-size:.82rem;color:var(--muted,#5b6b82)}
+.billing-toggle label:first-of-type{border-radius:10px 0 0 10px}
+.billing-toggle label:last-of-type{border-radius:0 10px 10px 0}
+.billing-toggle input:checked+label{background:var(--navy,#16233a);color:#fff}
+.billing-toggle input:checked+label span{color:#c9d4e6}
+.billing-toggle input:focus-visible+label{outline:2px solid var(--gold,#b8860b);outline-offset:2px}
+.library-block{border:1px solid var(--line,#d7dee8);border-left:4px solid var(--gold,#b8860b);border-radius:8px;padding:.8rem 1rem;margin:1rem 0;text-align:left}
+.library-block strong{display:block;margin-bottom:.25rem}
+.library-block span{font-size:.92rem;color:var(--muted,#5b6b82)}
+.breakout{background:#f7f3e8;border-radius:8px;padding:.8rem 1rem}

@@ -13,13 +13,16 @@
 // subscribers.enriched directly; the customer.subscription.updated webhook
 // also recomputes it. deliver-subscribers reads that flag to decide whether
 // the next daily CSV includes the enriched contact columns.
-import { BRAND, ENRICHMENT_PRICE_IDS, isEnrichmentItem, sbUpdateBySubscription, type Env } from "../_lib/shared";
+import { BRAND, ENRICHMENT_PRICE_BY_PLAN_BILLING, isEnrichmentItem, sbUpdateBySubscription, type Env } from "../_lib/shared";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TOKEN_TTL_MS = 30 * 60 * 1000;
-// ENRICHMENT_PRICE_IDS order: [Single State +$50, National +$100].
-const ENRICH_PRICE = { state: ENRICHMENT_PRICE_IDS[0], national: ENRICHMENT_PRICE_IDS[1] };
-const ENRICH_AMOUNT = { state: 50, national: 100 };
+// Enrichment price/amount depend on plan + billing interval:
+// monthly +$50 state / +$100 national; annual +$600/yr state / +$1,200/yr national.
+const ENRICH_AMOUNT: Record<string, number> = {
+  "state:monthly": 50, "national:monthly": 100, "state:annual": 600, "national:annual": 1200,
+};
+const billingOf = (sub: any): "monthly" | "annual" => (sub.billing_interval === "annual" ? "annual" : "monthly");
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -75,10 +78,20 @@ async function sbSelect(env: Env, query: string): Promise<any[]> {
   if (!res.ok) throw new Error(`Supabase select HTTP ${res.status}`);
   return (await res.json()) as any[];
 }
-const SUB_COLS = "id,email,plan,state_code,status,enriched,stripe_customer_id,stripe_subscription_id,created_at";
+const SUB_COLS = "id,email,plan,state_code,status,enriched,billing_interval,library_access,stripe_customer_id,stripe_subscription_id,created_at";
+const SUB_COLS_LEGACY = "id,email,plan,state_code,status,enriched,stripe_customer_id,stripe_subscription_id,created_at";
+
+async function selectSubscribers(env: Env, query: string): Promise<any[]> {
+  try {
+    return await sbSelect(env, query.replace("__COLS__", SUB_COLS));
+  } catch {
+    // billing/library migration not applied yet
+    return sbSelect(env, query.replace("__COLS__", SUB_COLS_LEGACY));
+  }
+}
 
 async function findSubscriber(env: Env, email: string): Promise<any | null> {
-  const rows = await sbSelect(env, `email=eq.${encodeURIComponent(email)}&select=${SUB_COLS}&order=created_at.desc&limit=10`);
+  const rows = await selectSubscribers(env, `email=eq.${encodeURIComponent(email)}&select=__COLS__&order=created_at.desc&limit=10`);
   return rows.find((r) => r.stripe_subscription_id && (r.status === "active" || r.status === "past_due"))
     || rows.find((r) => r.stripe_subscription_id)
     || rows[0]
@@ -110,6 +123,8 @@ const planKind = (sub: any): "state" | "national" =>
 
 function statusPayload(sub: any) {
   const kind = planKind(sub);
+  const billing = billingOf(sub);
+  const enrichAmount = ENRICH_AMOUNT[kind + ":" + billing];
   return {
     ok: true,
     email: sub.email,
@@ -118,7 +133,10 @@ function statusPayload(sub: any) {
     stateCode: sub.state_code || null,
     status: sub.status,
     enriched: !!sub.enriched,
-    enrichAmount: ENRICH_AMOUNT[kind],
+    billingInterval: billing,
+    libraryAccess: billing === "annual" || !!sub.library_access,
+    enrichAmount,
+    enrichLabel: billing === "annual" ? "$" + enrichAmount.toLocaleString("en-US") + "/yr" : "$" + enrichAmount + "/mo",
   };
 }
 
@@ -161,6 +179,8 @@ async function changeEnrichment(env: Env, sub: any, add: boolean): Promise<Respo
   if (problem) return json({ ok: false, error: problem, code: "billing_not_configured" }, 503);
   if (!sub.stripe_subscription_id) return json({ ok: false, error: "No Stripe subscription is linked to this account. Please reply to any delivery email for help." }, 409);
   const kind = planKind(sub);
+  const billing = billingOf(sub);
+  const enrichLabel = statusPayload(sub).enrichLabel;
   try {
     const subscription = await stripe(env, "GET", `subscriptions/${encodeURIComponent(sub.stripe_subscription_id)}?expand[]=items.data.price.product`);
     const items: any[] = subscription?.items?.data || [];
@@ -168,7 +188,7 @@ async function changeEnrichment(env: Env, sub: any, add: boolean): Promise<Respo
     if (add && !existing) {
       await stripe(env, "POST", "subscription_items", {
         subscription: sub.stripe_subscription_id,
-        price: ENRICH_PRICE[kind],
+        price: ENRICHMENT_PRICE_BY_PLAN_BILLING[kind + ":" + billing],
         quantity: "1",
         proration_behavior: "always_invoice",
       });
@@ -181,7 +201,7 @@ async function changeEnrichment(env: Env, sub: any, add: boolean): Promise<Respo
     return json({
       ...statusPayload({ ...sub, enriched: add }),
       message: add
-        ? `Contact Enrichment added (+$${ENRICH_AMOUNT[kind]}/mo, prorated today). Your next daily CSV will include decision-maker contact columns.`
+        ? `Contact Enrichment added (+${enrichLabel}, prorated today). Your next daily CSV will include decision-maker contact columns.`
         : "Contact Enrichment removed (prorated credit applied). Your next daily CSV will be the standard file.",
     });
   } catch (e: any) {
@@ -203,7 +223,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!claims) return json({ ok: false, error: "That sign-in link is invalid or expired. Request a new one above." }, 401);
   let sub: any;
   try {
-    const rows = await sbSelect(env, `id=eq.${encodeURIComponent(claims.sub)}&select=${SUB_COLS}&limit=1`);
+    const rows = await selectSubscribers(env, `id=eq.${encodeURIComponent(claims.sub)}&select=__COLS__&limit=1`);
     sub = rows[0];
   } catch (e: any) {
     console.error("account lookup failed", e?.message || e);

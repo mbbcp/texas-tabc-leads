@@ -4,8 +4,13 @@
 // and logs each delivery to Supabase. Skips cleanly if secrets are not configured.
 //
 // Two-plan model:
-//   plan 'national' (or state_code 'ALL')  -> one CSV with all 14 live states
+//   plan 'national' (or state_code 'ALL')  -> one CSV with all 18 live states
 //   plan 'state'                          -> CSV for the subscriber's state_code
+// Billing/library model:
+//   annual (paid upfront)                 -> full library every day
+//   monthly + one-time library purchase   -> full library in the first
+//                                            (welcome) file, then trailing 30d
+//   monthly                               -> new adds + trailing 30 days
 // Legacy rows: 'statewide' -> Texas statewide; 'metro' -> Texas metro (legacy filter).
 //
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, DELIVERY_FROM_EMAIL
@@ -45,7 +50,8 @@ export function coverageFor(s) {
 }
 
 async function readSubscribers() {
-  let res = await sb("subscribers?status=eq.active&select=id,email,plan,metro,state_code,enriched,welcome_sent_at");
+  let res = await sb("subscribers?status=eq.active&select=id,email,plan,metro,state_code,enriched,billing_interval,library_access,welcome_sent_at");
+  if (!res.ok) res = await sb("subscribers?status=eq.active&select=id,email,plan,metro,state_code,enriched,welcome_sent_at");
   if (!res.ok) res = await sb("subscribers?status=eq.active&select=id,email,plan,metro,state_code,welcome_sent_at");
   if (!res.ok) {
     // Before the state_code migration, fall back to the legacy columns.
@@ -59,15 +65,22 @@ const subs = await readSubscribers();
 console.log(`Active subscribers: ${subs.length}`);
 if (!subs.length) process.exit(0);
 
+/** Full library for annual subscribers and for a library buyer's first
+ *  (welcome) file; monthly subscribers otherwise get trailing 30 days. */
+export function fullLibraryFor(s) {
+  if (String(s.billing_interval || "").toLowerCase() === "annual") return true;
+  return !!s.library_access && !s.welcome_sent_at;
+}
+
 const cache = new Map();
-async function csvFor(cov, enriched = false) {
-  const key = cov.kind + ":" + cov.coverage + (enriched ? ":enriched" : "");
+async function csvFor(cov, enriched = false, fullLibrary = true) {
+  const key = cov.kind + ":" + cov.coverage + (enriched ? ":enriched" : "") + (fullLibrary ? ":full" : ":30d");
   if (!cache.has(key)) {
     if (cov.kind === "legacy-metro") {
       const rows = await fetchPendingApplications();
       cache.set(key, toPaidCsv(rows, { county: cov.coverage }));
     } else {
-      cache.set(key, await buildSubscriberCsv(cov.coverage, { enriched }));
+      cache.set(key, await buildSubscriberCsv(cov.coverage, { enriched, windowDays: fullLibrary ? null : 30 }));
     }
   }
   return cache.get(key);
@@ -79,13 +92,14 @@ const today = new Date().toISOString().slice(0, 10);
 
 for (const s of subs) {
   const cov = coverageFor(s);
+  const fullLibrary = fullLibraryFor(s);
   const label = cov.kind === "legacy-metro"
     ? (LEGACY_METRO_LABELS[cov.coverage] || cov.coverage) + ", Texas"
-    : cov.coverage === "ALL" ? "all 14 live states (National)" : coverageLabel(cov.coverage);
+    : cov.coverage === "ALL" ? "all 18 live states (National)" : coverageLabel(cov.coverage);
   const fileTag = cov.kind === "legacy-metro" ? "tx-" + cov.coverage : cov.coverage === "ALL" ? "national" : cov.coverage.toLowerCase();
   let csv, count;
   try {
-    ({ csv, count } = await csvFor(cov, !!s.enriched));
+    ({ csv, count } = await csvFor(cov, !!s.enriched, fullLibrary));
   } catch (e) {
     failed++;
     console.error(`Skipping subscriber ${s.id}: ${e.message}`);
@@ -93,10 +107,13 @@ for (const s of subs) {
     continue;
   }
   const welcome = !s.welcome_sent_at;
-  if (DRY) { console.log(`[dry-run] ${s.email} plan=${s.plan} state_code=${s.state_code ?? "-"} enriched=${!!s.enriched} -> ${fileTag} (${count} rows)`); continue; }
+  if (DRY) { console.log(`[dry-run] ${s.email} plan=${s.plan} state_code=${s.state_code ?? "-"} billing=${s.billing_interval ?? "monthly"} library=${fullLibrary ? "full" : "30d"} enriched=${!!s.enriched} -> ${fileTag} (${count} rows)`); continue; }
   let log = { subscriber_id: s.id, email: s.email, kind: welcome ? "welcome" : "daily", metro: fileTag, row_count: count };
+  const windowNote = fullLibrary
+    ? "This is the full library: the entire active queue plus newly issued licenses."
+    : "Your monthly plan covers new permits as they file, plus the trailing 30 days. The full historical library is included with annual billing, or as a one-time add-on.";
   const scope = cov.coverage === "ALL" && cov.kind === "multi"
-    ? "pending liquor license applications (and newly issued licenses for Colorado, Missouri, and Florida, and Arizona interim permits plus newly issued licenses) across all 14 live states"
+    ? "pending liquor license applications (and newly issued licenses where states publish those instead) across all 18 live states"
     : "liquor license records for " + esc(label);
   try {
     const r = await fetch("https://api.resend.com/emails", {
@@ -108,7 +125,7 @@ for (const s of subs) {
         subject: welcome
           ? `Welcome to Liquor Permit Leads: your ${label} liquor license leads`
           : `Liquor Permit Leads daily update: ${label} liquor license leads (${today})`,
-        html: `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><p>${welcome ? "Thanks for subscribing to Liquor Permit Leads. " : ""}Attached is the latest list of ${scope}, cleaned into one consistent format and sorted newest first.</p><p><strong>${count}</strong> records are included.</p><p>You'll receive a refreshed file every day while your subscription is active. To change coverage or cancel, just reply to this email.</p><p>— Liquor Permit Leads</p></div>`,
+        html: `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><p>${welcome ? "Thanks for subscribing to Liquor Permit Leads. " : ""}Attached is the latest list of ${scope}, cleaned into one consistent format and sorted newest first.</p><p><strong>${count}</strong> records are included. ${windowNote}</p><p>You'll receive a refreshed file every day while your subscription is active. To change coverage or cancel, just reply to this email.</p><p>— Liquor Permit Leads</p></div>`,
         attachments: [{ filename: `liquor-permit-leads-${fileTag}-${today}.csv`, content: Buffer.from(csv, "utf8").toString("base64") }],
       }),
     });

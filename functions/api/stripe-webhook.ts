@@ -5,7 +5,7 @@
 import {
   Env, verifyStripeSignature, stripeGet, normalizeMetro, sbUpsertSubscriber, sbUpdateBySubscription,
   sbUpdateByCustomer, sbLogDelivery, fetchPendingApplications, toPaidCsv, sendCsvEmail, mapStripeStatus,
-  normalizeStateCode, sendWelcomeConfirmation, NATIONAL_PRICE_ID, detectEnrichment, ENRICHMENT_AMOUNTS,
+  normalizeStateCode, sendWelcomeConfirmation, detectEnrichment, ENRICHMENT_AMOUNTS, classifyItems,
 } from "../_lib/shared";
 
 const json = (body: unknown, status = 200) =>
@@ -38,14 +38,20 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       }
       case "customer.subscription.updated": {
         const s = event.data.object;
-        // Recompute enrichment from current items so add-on removal/addition sticks.
+        // Recompute enrichment/billing from current items so changes stick.
         const enriched = await subscriptionEnriched(env, s);
-        await sbUpdateBySubscription(env, s.id, {
+        const classified = classifyItems(s.items?.data);
+        const patch: Record<string, unknown> = {
           status: mapStripeStatus(s.status),
           current_period_end: s.current_period_end ? new Date(s.current_period_end * 1000).toISOString() : null,
           enriched,
-        });
-        return json({ received: true, enriched });
+        };
+        if (classified.billing) patch.billing_interval = classified.billing;
+        // Annual includes the full library. Never clear library_access here:
+        // a one-time library purchase must survive subscription updates.
+        if (classified.billing === "annual") patch.library_access = true;
+        await sbUpdateBySubscription(env, s.id, patch);
+        return json({ received: true, enriched, billing_interval: classified.billing });
       }
       case "customer.subscription.deleted": {
         await sbUpdateBySubscription(env, event.data.object.id, { status: "canceled", enriched: false });
@@ -83,21 +89,15 @@ async function handleCheckout(env: Env, session: any) {
   const ref = String(session.client_reference_id || "");
 
   const planHint: string | null = session.metadata?.plan || null;
-  let pricePlan: string | null = null;
-  const amounts: number[] = [];
-  const priceIds: string[] = [];
   let enriched = String(session.metadata?.enriched).toLowerCase() === "true";
+  let library = String(session.metadata?.library).toLowerCase() === "true";
+  let classified = classifyItems(null);
   if (env.STRIPE_SECRET_KEY && session.id) {
     try {
       const items = await stripeGet(env, `checkout/sessions/${session.id}/line_items?limit=10&expand[]=data.price.product`);
-      enriched = enriched || detectEnrichment(items.data);
-      for (const li of items.data || []) {
-        const price = li.price || {};
-        if (price.id) priceIds.push(price.id);
-        if (!pricePlan && price.metadata?.plan) pricePlan = price.metadata.plan;
-        if (typeof price.unit_amount === "number") amounts.push(price.unit_amount);
-        if (!pricePlan && li.description && /national/i.test(li.description)) pricePlan = "national";
-      }
+      classified = classifyItems(items.data);
+      enriched = enriched || classified.enriched;
+      library = library || classified.library;
     } catch (err: any) {
       console.error("Could not read checkout line items", err?.message || err);
     }
@@ -114,10 +114,14 @@ async function handleCheckout(env: Env, session: any) {
   }
   chosenState = chosenState || normalizeStateCode(session.metadata?.state_code) || normalizeStateCode(session.metadata?.state) || normalizeStateCode(ref);
 
-  const hint = String(planHint || pricePlan || "").toLowerCase();
+  const hint = String(planHint || classified.plan || "").toLowerCase();
   let plan: "state" | "national";
-  if (hint === "national" || ref.toLowerCase() === "national" || priceIds.includes(NATIONAL_PRICE_ID) || amounts.includes(19900)) plan = "national";
+  if (hint === "national" || ref.toLowerCase() === "national") plan = "national";
   else plan = "state"; // Single State, the legacy Texas statewide link, and legacy Single Metro checkouts
+  const billingMeta = String(session.metadata?.billing_interval || session.metadata?.billing || "").toLowerCase();
+  const billing: "monthly" | "annual" = classified.billing
+    || (billingMeta === "annual" ? "annual" : "monthly");
+  const libraryAccess = billing === "annual" || library;
 
   const stateCode = plan === "national" ? "ALL" : chosenState || "TX";
   const metro = "statewide"; // legacy column; coverage is driven by plan + state_code
@@ -139,6 +143,9 @@ async function handleCheckout(env: Env, session: any) {
     stripe_checkout_session_id: session.id,
     status,
     enriched,
+    billing_interval: billing,
+    library_access: libraryAccess,
+    ...(library ? { library_purchased_at: new Date().toISOString() } : {}),
     notes,
   });
 
@@ -149,8 +156,14 @@ async function handleCheckout(env: Env, session: any) {
   const coverage = plan === "national" ? "ALL" : stateCode;
   try {
     if (coverage === "TX") {
-      // Texas: the live TABC feed is fetched here and the full CSV is emailed right away.
-      const rows = await fetchPendingApplications();
+      // Texas: the live TABC feed is fetched here and the CSV is emailed right
+      // away. Monthly without the library gets new adds + trailing 30 days
+      // (by filing date); annual/library gets the full queue.
+      let rows = await fetchPendingApplications();
+      if (!libraryAccess) {
+        const cutoff = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+        rows = rows.filter((r) => String(r.submission_date || r.application_submission_date || "").slice(0, 10) >= cutoff);
+      }
       const { csv, count } = toPaidCsv(rows, metro);
       const resendId = await sendCsvEmail(env, { to: email, metro, csv, count, kind: "welcome" });
       await sbUpdateBySubscription(env, subscriptionId || `checkout_${session.id}`, { welcome_sent_at: new Date().toISOString() });
@@ -159,7 +172,7 @@ async function handleCheckout(env: Env, session: any) {
     }
     // Other states and National: the multi-state files are built by the daily delivery job,
     // which sends the welcome CSV (welcome_sent_at stays empty until then). Send a confirmation now.
-    const resendId = await sendWelcomeConfirmation(env, email, plan, stateCode);
+    const resendId = await sendWelcomeConfirmation(env, email, plan, stateCode, { billing, library });
     await sbLogDelivery(env, { subscriber_id: saved?.id, email, kind: "welcome", metro: coverage.toLowerCase(), status: "sent", provider_id: resendId });
     return { subscriber: saved?.id, status, plan, state_code: stateCode, delivered: false, note: "confirmation sent; first CSV via daily delivery" };
   } catch (err: any) {

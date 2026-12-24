@@ -1,9 +1,1 @@
-{
-  "brand": "Liquor Permit Leads",
-  "siteUrl": "https://liquorpermitleads.com",
-  "targetDomain": "liquorpermitleads.com",
-  "priceState": 99,
-  "stripeStateLink": "https://buy.stripe.com/7sY28r9US4BOcbJa3O1kA06",
-  "priceNational": 199,
-  "stripeNationalLink": "https://buy.stripe.com/5kQdR9c30b0cfnV4Ju1kA04"
-}
+{"brand":"Liquor Permit Leads","priceLibraryNational":297,"priceLibraryState":149,"priceNationalAnnual":2388,"priceNationalAnnualMonthly":199,"priceNationalMonthly":399,"priceStateAnnual":1188,"priceStateAnnualMonthly":99,"priceStateMonthly":119,"siteUrl":"https://liquorpermitleads.com","stripeNationalAnnualLink":"https://buy.stripe.com/bJe00jaYW7O02B9dg01kA0a","stripeNationalMonthlyLink":"https://buy.stripe.com/7sY14n4Ay0lyejRcbW1kA09","stripeStateAnnualLink":"https://buy.stripe.com/cNicN56IGb0c0t18ZK1kA08","stripeStateMonthlyLink":"https://buy.stripe.com/aFacN5d747O04Jh5Ny1kA07","targetDomain":"liquorpermitleads.com"}

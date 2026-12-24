@@ -207,6 +207,17 @@ function sbHeaders(env: Env, extra: Record<string, string> = {}) {
   };
 }
 
+// Columns added by later migrations; stripped on retry until parent applies them.
+const OPTIONAL_SUBSCRIBER_COLUMNS = ["enriched", "billing_interval", "library_access", "library_purchased_at"];
+function stripOptionalColumns(body: Record<string, unknown>, errorText: string) {
+  const rest = { ...body };
+  let stripped = false;
+  for (const col of OPTIONAL_SUBSCRIBER_COLUMNS) {
+    if (col in rest && errorText.includes(col)) { delete rest[col]; stripped = true; }
+  }
+  return stripped ? rest : null;
+}
+
 export async function sbUpsertSubscriber(env: Env, sub: Record<string, unknown>) {
   const post = (body: Record<string, unknown>) => fetch(`${env.SUPABASE_URL}/rest/v1/subscribers?on_conflict=stripe_subscription_id`, {
     method: "POST",
@@ -214,10 +225,10 @@ export async function sbUpsertSubscriber(env: Env, sub: Record<string, unknown>)
     body: JSON.stringify({ ...body, updated_at: new Date().toISOString() }),
   });
   let res = await post(sub);
-  if (!res.ok && "enriched" in sub) {
-    // Enrichment migration not applied yet: retry without the new column.
+  if (!res.ok) {
     const text = await res.text();
-    if (/enriched/.test(text)) { const { enriched, ...rest } = sub; res = await post(rest); }
+    const rest = stripOptionalColumns(sub, text);
+    if (rest) res = await post(rest);
     else throw new Error(`Supabase upsert failed HTTP ${res.status}: ${text.slice(0, 300)}`);
   }
   if (!res.ok) throw new Error(`Supabase upsert failed HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
@@ -232,9 +243,10 @@ export async function sbUpdateBySubscription(env: Env, subscriptionId: string, p
     body: JSON.stringify({ ...body, updated_at: new Date().toISOString() }),
   });
   let res = await send(patch);
-  if (!res.ok && "enriched" in patch) {
+  if (!res.ok) {
     const text = await res.text();
-    if (/enriched/.test(text)) { const { enriched, ...rest } = patch; res = await send(rest); }
+    const rest = stripOptionalColumns(patch, text);
+    if (rest) res = await send(rest);
     else throw new Error(`Supabase update failed HTTP ${res.status}: ${text.slice(0, 300)}`);
   }
   if (!res.ok) throw new Error(`Supabase update failed HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
@@ -298,26 +310,118 @@ export function mapStripeStatus(stripeStatus: string): string {
 }
 
 
-export const NATIONAL_PRICE_ID = "price_1UpvGyELQRSdKeB6onzKstdG";
-// Contact Enrichment add-on (Stripe optional item at checkout):
-//   Single State $99 + $50/mo = $149; National $199 + $100/mo = $299.
-// Fill in the live enrichment price IDs once created; detection also works
-// without them via price/product metadata and amount+name fallback below.
-export const ENRICHMENT_PRICE_IDS: string[] = ["price_1Uq2mDELQRSdKeB6s4xvxZKn", "price_1Uq2mEELQRSdKeB6inhOb466"];
-export const ENRICHMENT_AMOUNTS = [5000, 10000]; // cents: state add-on, national add-on
+export const NATIONAL_PRICE_ID = "price_1UpvGyELQRSdKeB6onzKstdG"; // legacy National monthly $199
+export const STATE_PRICE_ID = "price_1UpvGVELQRSdKeB6kgKeBvRx"; // legacy Single State monthly $99
+
+export type PlanKind = "state" | "national";
+export type BillingInterval = "monthly" | "annual";
+
+/** Every live plan price: monthly = new adds + trailing 30 days;
+ *  annual (paid upfront) = full library included. Legacy monthly prices
+ *  are treated as monthly. */
+export const PLAN_PRICES: Record<string, { plan: PlanKind; billing: BillingInterval }> = {
+  price_1Uq4mrELQRSdKeB62UNpnhj8: { plan: "state", billing: "monthly" }, // $119/mo
+  price_1Uq4muELQRSdKeB6IU9eVmGM: { plan: "state", billing: "annual" }, // $1,188/yr
+  price_1Uq4msELQRSdKeB65t8X4XyX: { plan: "national", billing: "monthly" }, // $399/mo
+  price_1Uq4muELQRSdKeB64ucQoqf7: { plan: "national", billing: "annual" }, // $2,388/yr
+  [STATE_PRICE_ID]: { plan: "state", billing: "monthly" },
+  [NATIONAL_PRICE_ID]: { plan: "national", billing: "monthly" },
+};
+export const PLAN_AMOUNTS: Record<number, { plan: PlanKind; billing: BillingInterval }> = {
+  11900: { plan: "state", billing: "monthly" },
+  118800: { plan: "state", billing: "annual" },
+  39900: { plan: "national", billing: "monthly" },
+  238800: { plan: "national", billing: "annual" },
+};
+
+// One-time full-library add-on (monthly subscribers): full active queue in
+// the first file, then back to the trailing-30-day window.
+export const LIBRARY_PRICE_IDS: string[] = ["price_1Uq4mxELQRSdKeB6UEGdPiSb", "price_1Uq4myELQRSdKeB6cK0T1eKN"]; // state $149, national $297
+export const LIBRARY_AMOUNTS = [14900, 29700];
+
+// Contact Enrichment add-on: monthly +$50 state / +$100 national;
+// annual +$600/yr state / +$1,200/yr national (same per-month rate).
+export const ENRICHMENT_PRICE_IDS: string[] = [
+  "price_1Uq2mDELQRSdKeB6s4xvxZKn", "price_1Uq2mEELQRSdKeB6inhOb466", // monthly state, national
+  "price_1Uq4nAELQRSdKeB6K9cOqUZp", "price_1Uq4nBELQRSdKeB6CDZNWUmM", // annual state, national
+];
+export const ENRICHMENT_AMOUNTS = [5000, 10000, 60000, 120000];
+export const ENRICHMENT_PRICE_BY_PLAN_BILLING: Record<string, string> = {
+  "state:monthly": ENRICHMENT_PRICE_IDS[0],
+  "national:monthly": ENRICHMENT_PRICE_IDS[1],
+  "state:annual": ENRICHMENT_PRICE_IDS[2],
+  "national:annual": ENRICHMENT_PRICE_IDS[3],
+};
+
+function itemMeta(item: any): Record<string, unknown> {
+  const price = item?.price || {};
+  return { ...(price.metadata || {}), ...(typeof price.product === "object" ? price.product?.metadata || {} : {}) };
+}
+function itemName(item: any): string {
+  const price = item?.price || {};
+  return String((typeof price.product === "object" ? price.product?.name : "") || item?.description || "");
+}
 
 /** True if a checkout line item / subscription item is the enrichment add-on. */
 export function isEnrichmentItem(item: any): boolean {
   const price = item?.price || {};
   if (price.id && ENRICHMENT_PRICE_IDS.includes(price.id)) return true;
-  const meta = { ...(price.metadata || {}), ...(typeof price.product === "object" ? price.product?.metadata || {} : {}) };
+  const meta = itemMeta(item);
   if (String(meta.enrichment).toLowerCase() === "true" || String(meta.addon).toLowerCase() === "enrichment") return true;
-  const name = String((typeof price.product === "object" ? price.product?.name : "") || item?.description || "");
-  return ENRICHMENT_AMOUNTS.includes(price.unit_amount) && /enrichment/i.test(name);
+  return ENRICHMENT_AMOUNTS.includes(price.unit_amount) && /enrichment/i.test(itemName(item));
+}
+
+/** True if a checkout line item is the one-time full-library add-on. */
+export function isLibraryItem(item: any): boolean {
+  const price = item?.price || {};
+  if (price.id && LIBRARY_PRICE_IDS.includes(price.id)) return true;
+  const meta = itemMeta(item);
+  if (String(meta.library).toLowerCase() === "true" || String(meta.addon).toLowerCase() === "library") return true;
+  return LIBRARY_AMOUNTS.includes(price.unit_amount) && /library/i.test(itemName(item));
 }
 
 export function detectEnrichment(items: any[] | undefined | null): boolean {
   return Array.isArray(items) && items.some(isEnrichmentItem);
+}
+export function detectLibrary(items: any[] | undefined | null): boolean {
+  return Array.isArray(items) && items.some(isLibraryItem);
+}
+
+export interface ClassifiedItems {
+  plan: PlanKind | null;
+  billing: BillingInterval | null;
+  enriched: boolean;
+  library: boolean;
+  priceIds: string[];
+  amounts: number[];
+}
+
+/** Classify checkout line items / subscription items into plan + billing +
+ *  add-ons. Price IDs are authoritative; metadata and amounts are fallbacks. */
+export function classifyItems(items: any[] | undefined | null): ClassifiedItems {
+  const out: ClassifiedItems = { plan: null, billing: null, enriched: false, library: false, priceIds: [], amounts: [] };
+  for (const item of items || []) {
+    const price = item?.price || {};
+    if (price.id) out.priceIds.push(price.id);
+    if (typeof price.unit_amount === "number") out.amounts.push(price.unit_amount);
+    if (isEnrichmentItem(item)) { out.enriched = true; continue; }
+    if (isLibraryItem(item)) { out.library = true; continue; }
+    const byId = price.id ? PLAN_PRICES[price.id] : undefined;
+    const meta = itemMeta(item);
+    const metaPlan = String(meta.plan || "").toLowerCase();
+    const metaBilling = String(meta.billing_interval || meta.billing || "").toLowerCase();
+    const recurringInterval = price.recurring?.interval;
+    const byAmount = typeof price.unit_amount === "number" ? PLAN_AMOUNTS[price.unit_amount] : undefined;
+    const plan = byId?.plan || (metaPlan === "national" || metaPlan === "state" ? (metaPlan as PlanKind) : byAmount?.plan)
+      || (/national/i.test(itemName(item)) ? "national" : null);
+    const billing = byId?.billing
+      || (metaBilling === "annual" || metaBilling === "monthly" ? (metaBilling as BillingInterval) : undefined)
+      || (recurringInterval === "year" ? "annual" : recurringInterval === "month" ? "monthly" : undefined)
+      || byAmount?.billing;
+    if (plan && !out.plan) out.plan = plan;
+    if (billing && !out.billing) out.billing = billing;
+  }
+  return out;
 }
 export const LIVE_STATE_CODES = ["CA", "NY", "VA", "TX", "PA", "CT", "IN", "WA", "CO", "MO", "FL", "OH", "NC", "AZ", "IL", "MI", "TN", "NJ"];
 const STATE_NAMES: Record<string, string> = {
@@ -340,7 +444,7 @@ export function normalizeStateCode(input: unknown): string | null {
 }
 
 /** Confirmation email for non-Texas Single State and National buyers; the first CSV follows from the daily delivery. */
-export async function sendWelcomeConfirmation(env: Env, to: string, plan: string, stateCode: string) {
+export async function sendWelcomeConfirmation(env: Env, to: string, plan: string, stateCode: string, opts: { billing?: string; library?: boolean } = {}) {
   const label = plan === "national" || stateCode === "ALL"
     ? "all 18 live states (CA, NY, VA, TX, PA, CT, IN, WA, CO, MO, FL, OH, NC, AZ, IL, MI, TN, NJ)"
     : `${STATE_NAMES[stateCode] || stateCode} (${stateCode})`;
@@ -348,7 +452,8 @@ export async function sendWelcomeConfirmation(env: Env, to: string, plan: string
   const html = `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5">
 <p>Thanks for subscribing to ${BRAND} ${planName}.</p>
 <p>Your coverage: <strong>${escapeHtml(label)}</strong>.</p>
-<p>Your first full CSV will arrive by email with the next daily delivery (about 8:15 a.m. Eastern), and a refreshed file will follow every day while your subscription is active.</p>
+<p>Your first CSV will arrive by email with the next daily delivery (about 8:15 a.m. Eastern), and a refreshed file will follow every day while your subscription is active.</p>
+<p>${opts.billing === "annual" ? "Your annual plan includes the full library: the entire active queue plus newly issued licenses, refreshed daily." : opts.library ? "Your one-time full-library add-on means your first file contains the entire active queue; after that, your daily file covers new adds plus the trailing 30 days." : "Your monthly plan covers new permits as they file, plus the trailing 30 days, refreshed daily. The full historical library is included with annual billing, or available as a one-time add-on."}</p>
 <p>To change your state or cancel, just reply to this email.</p>
 <p>— ${BRAND}</p></div>`;
   const from = env.DELIVERY_FROM_EMAIL || `${BRAND} <leads@example.com>`;
