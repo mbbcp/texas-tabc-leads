@@ -77,6 +77,13 @@
         [{opacity:0,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],
         {duration:220,easing:'ease-out'});
     }
+    function savePct(a,m){return Math.round((1-a/m)*100);}
+    function setBadge(card,text,show){
+      var badge=card.querySelector('.save-badge');
+      if(!badge) return;
+      if(text) badge.textContent=text;
+      badge.classList.toggle('is-hidden',!show);
+    }
     function setCard(card,price,billed,library,addon,ctaText,ctaHref,disabled){
       setText(card.querySelector('.amt-value'),price);
       setText(card.querySelector('.billed'),billed);
@@ -98,6 +105,7 @@
         annual?'Full library included':'Full library $'+natCard.getAttribute('data-library')+' one-time',
         'Contact Enrichment: +$'+fmt(natCard.getAttribute(annual?'data-enrich-annual':'data-enrich-monthly'))+(annual?'/yr':'/mo')+' at checkout',
         'Subscribe',natCard.getAttribute(annual?'data-link-annual':'data-link-monthly'),false);
+      setBadge(natCard,'Save '+savePct(Number(natCard.getAttribute('data-annual')),Number(natCard.getAttribute('data-monthly')))+'%',annual);
       // Single State: fixed state page, chosen state, or unselected "from" price.
       var src=null;
       if(sel){var o=sel.options[sel.selectedIndex]; if(o&&o.value) src=o;}
@@ -108,12 +116,14 @@
           annual?'billed annually':'billed monthly',
           annual?'Full library included':'Full library available one-time',
           addon,'Select a state','/states/',true);
+        setBadge(stateCard,'Save up to '+stateCard.getAttribute('data-save-max')+'%',annual);
       }else{
         var price=Number(src.getAttribute(annual?'data-annual':'data-monthly'));
         setCard(stateCard,'$'+price,
           annual?'billed annually ($'+fmt(price*12)+'/yr)':'billed monthly',
           annual?'Full library included':'Full library $'+src.getAttribute('data-library')+' one-time',
           addon,'Subscribe',src.getAttribute(annual?'data-link-annual':'data-link-monthly'),false);
+        setBadge(stateCard,'Save '+savePct(Number(src.getAttribute('data-annual')),Number(src.getAttribute('data-monthly')))+'%',annual);
       }
     }
     radios.forEach(function(r){r.addEventListener('change',update);});

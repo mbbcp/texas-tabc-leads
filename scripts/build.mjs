@@ -4,7 +4,8 @@
 // summary written by scripts/sync-states.mjs) and data/public-summary.json (legacy Texas).
 // Only redacted public data is copied into dist/.
 import { mkdir, readFile, writeFile, rm, cp } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { STATES } from "./lib/states-meta.mjs";
@@ -12,6 +13,12 @@ import { STATES } from "./lib/states-meta.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 const cfg = JSON.parse(await readFile(path.join(root, "site", "config.json"), "utf8"));
+// Content-hash versioned asset URLs: unversioned /lead-form.js + /styles.css
+// let browsers run a stale cached script against new markup (toggle moved,
+// card text never updated). Hash changes only when the file changes.
+const ASSET_V = Object.fromEntries(["styles.css", "preview.js", "states.js", "lead-form.js", "account.js"].map((f) =>
+  [f, createHash("sha256").update(readFileSync(path.join(root, "site", f))).digest("hex").slice(0, 8)]));
+const asset = (f) => "/" + f + "?v=" + ASSET_V[f];
 const SITE = (process.env.SITE_URL || cfg.siteUrl).replace(/\/$/, "");
 const BRAND = cfg.brand || "Liquor Permit Leads";
 const TARGET_DOMAIN = cfg.targetDomain || "liquorpermitleads.com";
@@ -161,7 +168,7 @@ function layout({ path: p, title, description, body, schemas = [], nav = p, noin
 '<meta property="og:title" content="' + esc(title) + '">\n<meta property="og:description" content="' + esc(description) + '">\n' +
 '<meta property="og:url" content="' + url + '">\n<meta property="og:image" content="' + SITE + '/og-image.svg">\n<meta property="og:locale" content="en_US">\n' +
 '<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="' + esc(title) + '">\n<meta name="twitter:description" content="' + esc(description) + '">\n' +
-'<meta name="theme-color" content="#14213d">\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<link rel="stylesheet" href="/styles.css">\n<link rel="alternate" type="text/plain" title="LLMs" href="/llms.txt">\n' +
+'<meta name="theme-color" content="#14213d">\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<link rel="stylesheet" href="' + asset("styles.css") + '">\n<link rel="alternate" type="text/plain" title="LLMs" href="/llms.txt">\n' +
 schemas.map(jsonLd).join("\n") + '\n</head>\n<body>\n<a class="skip" href="#main">Skip to content</a>\n' +
 '<header class="site"><div class="wrap nav">\n<a class="brand" href="/"><span class="mark">LP</span><span>' + esc(BRAND) + "<small>Pre-opening liquor license leads · ' + STATE_COUNT + ' states</small></span></a>\n" +
 '<nav class="main" aria-label="Main">\n' + navItems.map(([h, t]) => '<a href="' + h + '"' + (nav === h ? ' aria-current="page"' : "") + ">" + t + "</a>").join("\n") +
@@ -174,7 +181,7 @@ schemas.map(jsonLd).join("\n") + '\n</head>\n<body>\n<a class="skip" href="#main
 '<div><h4>Texas metros</h4><ul>\n' + STATES[0].metros.map((m) => '<li><a href="' + metroPath(STATES[0], m) + '">' + esc(m.name) + " pending applications</a></li>").join("\n") +
 '\n<li><a href="/texas-statewide/">Texas statewide</a></li></ul></div>\n' +
 "</div>\n<p class=\"legal\">" + esc(BRAND) + " is an independent data service and is not affiliated with, endorsed by, or operated by any state alcohol agency, including the Texas Alcoholic Beverage Commission (TABC), California ABC, New York State Liquor Authority, Virginia ABC, Pennsylvania LCB, Connecticut DCP, Indiana ATC, Washington LCB, Colorado Liquor Enforcement Division, or Missouri ATC, Florida DBPR, Ohio DOLC, North Carolina ABC, Arizona DLLC, Chicago BACP, Michigan MLCC, Tennessee ABC, or New Jersey ABC. Records may contain errors or change as applications are reviewed. Some states publish newly issued licenses rather than pending applications, and some combine a pending subset with newly issued licenses; every row is labeled by status and newly issued rows are never described as pending. Use lead data in compliance with applicable marketing, privacy, and anti-spam laws. &copy; " + new Date().getFullYear() + " " + esc(BRAND) + ".</p>\n</div></footer>\n" +
-'<script src="/lead-form.js" defer><\/script>\n' + scripts.map((s) => '<script src="' + s + '" defer><\/script>').join("\n") + "\n</body>\n</html>\n";
+'<script src="' + asset("lead-form.js") + '" defer><\/script>\n' + scripts.map((s) => '<script src="' + asset(s.replace(/^\//, "")) + '" defer><\/script>').join("\n") + "\n</body>\n</html>\n";
 }
 
 const faqSchema = (faqs) => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } })) });
@@ -408,9 +415,12 @@ function pricingDetailStrip(ref) {
 function pricingCards(ref) {
   const st = ref ? STATES.find((x) => x.code === ref) : null;
   const pricing = st ? pricingForState(st.code) : null;
-  const toggle = '<div class="billing-toggle" role="group" aria-label="Billing interval">' +
-    '<input type="radio" name="billing" id="billing-annual" value="annual" checked><label for="billing-annual">Annual<span class="save-pill">save up to 50%</span></label>' +
+  const toggle = '<div class="billing-toggle" role="group" aria-label="Billing interval"><span class="toggle-thumb" aria-hidden="true"></span>' +
+    '<input type="radio" name="billing" id="billing-annual" value="annual" checked><label for="billing-annual">Annual</label>' +
     '<input type="radio" name="billing" id="billing-monthly" value="monthly"><label for="billing-monthly">Monthly</label></div>';
+  const savePct = (a, m) => Math.round((1 - a / m) * 100);
+  const STATE_SAVE_MAX = Math.max(...STATE_PRICING_LIST.map((x) => savePct(x.annual, x.monthly)));
+  const stateSaveBadge = pricing ? "Save " + savePct(pricing.annual, pricing.monthly) + "%" : "Save up to " + STATE_SAVE_MAX + "%";
   const selector = st ? "" :
     '<select class="state-price-select" aria-label="Select your state">' +
     '<option value="">Select your state</option>' +
@@ -418,11 +428,11 @@ function pricingCards(ref) {
     "</select>";
   const stateDataAttrs = ' data-plan-card="state" data-min-annual="' + PRICE_STATE_MIN + '" data-min-monthly="' + PRICE_STATE_MONTHLY_MIN +
     '" data-enrich-annual="' + PRICE_ENRICH_STATE_ANNUAL + '" data-enrich-monthly="' + PRICE_ENRICH_STATE + '"' +
-    (pricing ? ' data-annual="' + pricing.annual + '" data-monthly="' + pricing.monthly + '" data-library="' + pricing.library +
+    ' data-save-max="' + STATE_SAVE_MAX + '"' + (pricing ? ' data-annual="' + pricing.annual + '" data-monthly="' + pricing.monthly + '" data-library="' + pricing.library +
       '" data-link-annual="' + esc(checkout("state", ref, "annual")) + '" data-link-monthly="' + esc(checkout("state", ref, "monthly")) + '"' : "");
   const stateCtaHref = pricing ? checkout("state", ref, "annual") : "/states/";
   const stateCard =
-    '<div class="price plan-state"' + stateDataAttrs + "><h3>Single State</h3>" +
+    '<div class="price plan-state"' + stateDataAttrs + '><div class="plan-head"><h3>Single State</h3><span class="save-badge">' + stateSaveBadge + "</span></div>" +
     '<p class="plan-desc">' + (st ? "For vendors selling in " + esc(st.name) + "." : "For vendors selling in one state.") + "</p>" +
     '<div class="amt"><span class="amt-value">' + (pricing ? "$" + pricing.annual : "from $" + PRICE_STATE_MIN) + "</span><small>/mo</small></div>" +
     '<p class="billed">' + (pricing ? "billed annually ($" + fmt(pricing.annual * 12) + "/yr)" : "billed annually") + "</p>" + selector +
@@ -435,7 +445,7 @@ function pricingCards(ref) {
     '" data-library="' + PRICE_LIBRARY_NATIONAL + '" data-enrich-annual="' + PRICE_ENRICH_NATIONAL_ANNUAL + '" data-enrich-monthly="' + PRICE_ENRICH_NATIONAL +
     '" data-link-annual="' + esc(checkout("national", null, "annual")) + '" data-link-monthly="' + esc(checkout("national", null, "monthly")) + '"';
   const natCard =
-    '<div class="price national featured"' + natDataAttrs + '><div class="plan-head"><h3>National</h3><span class="plan-tag">Best value</span></div>' +
+    '<div class="price national featured"' + natDataAttrs + '><div class="plan-head"><h3>National</h3><span class="plan-tags"><span class="save-badge">Save ' + savePct(PRICE_NATIONAL, PRICE_NATIONAL_MONTHLY) + '%</span><span class="plan-tag">Best value</span></span></div>' +
     '<p class="plan-desc">For vendors selling nationally.</p>' +
     '<div class="amt"><span class="amt-value">$' + PRICE_NATIONAL + "</span><small>/mo</small></div>" +
     '<p class="billed">billed annually ($' + fmt(PRICE_NATIONAL_ANNUAL) + "/yr)</p>" +
@@ -668,7 +678,7 @@ function notFoundPage() {
 
 function legacyRedirect(from, to, label) {
   const html = '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + esc(label) + " has moved | " + esc(BRAND) + '</title>\n<meta name="description" content="' + esc(label) + " page has moved to " + esc(to) + ' on ' + esc(BRAND) + '.">\n' +
-    '<link rel="canonical" href="' + SITE + to + '">\n<meta name="robots" content="noindex,follow">\n<meta http-equiv="refresh" content="0; url=' + to + '">\n<link rel="stylesheet" href="/styles.css">\n<meta property="og:title" content="' + esc(label) + ' has moved">\n</head>\n<body><main class="wrap" style="padding:60px 0"><h1>' + esc(label) + ' has moved</h1><p>Continue to <a href="' + to + '">' + esc(label) + " on " + esc(BRAND) + "</a>.</p></main></body></html>\n";
+    '<link rel="canonical" href="' + SITE + to + '">\n<meta name="robots" content="noindex,follow">\n<meta http-equiv="refresh" content="0; url=' + to + '">\n<link rel="stylesheet" href="' + asset("styles.css") + '">\n<meta property="og:title" content="' + esc(label) + ' has moved">\n</head>\n<body><main class="wrap" style="padding:60px 0"><h1>' + esc(label) + ' has moved</h1><p>Continue to <a href="' + to + '">' + esc(label) + " on " + esc(BRAND) + "</a>.</p></main></body></html>\n";
   return html;
 }
 

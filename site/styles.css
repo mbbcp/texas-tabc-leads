@@ -259,10 +259,20 @@ ul.plan-features{gap:14px;margin:0 0 28px}
 .billing-toggle label{display:inline-flex;align-items:center;gap:8px;transition:background .25s ease,color .25s ease,box-shadow .25s ease}
 .billing-toggle label:hover{color:var(--ink)}
 .billing-toggle input:checked+label:hover{color:#fff}
-.billing-toggle .save-pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#e3f2e7;color:#1f7a4d;font-size:.72rem;font-weight:700;letter-spacing:.01em;white-space:nowrap;transition:background .25s ease,color .25s ease}
-.billing-toggle input:checked+label .save-pill{background:rgba(255,255,255,.18);color:#a7e8c0}
 .price .amt-value,.billed,.library-feature,.addon-line{will-change:opacity,transform}
 .billed{min-height:1.45em}
 .addon-line{min-height:1.5em}
-@media (prefers-reduced-motion:reduce){.billing-toggle label,.billing-toggle .save-pill{transition:none}}
-@media (max-width:560px){.billing-toggle label{padding:9px 16px;gap:6px}.billing-toggle .save-pill{font-size:.68rem;padding:2px 6px}}
+
+/* Slider billing toggle + per-card save badge (2026-12-24) */
+.billing-toggle{position:relative;display:flex;width:280px;max-width:100%;padding:4px;gap:0}
+.billing-toggle .toggle-thumb{position:absolute;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);border-radius:999px;background:var(--ink);box-shadow:0 2px 8px rgba(20,33,61,.22);transition:transform .32s cubic-bezier(.4,0,.2,1)}
+.billing-toggle:has(input[value="monthly"]:checked) .toggle-thumb{transform:translateX(100%)}
+.billing-toggle label{position:relative;z-index:1;flex:1;padding:10px 0;text-align:center;font-size:.95rem;font-weight:600;letter-spacing:.01em;color:var(--muted);background:transparent;box-shadow:none;transition:color .25s ease}
+.billing-toggle label:hover{color:var(--ink)}
+.billing-toggle input:checked+label{background:transparent;color:#fff;box-shadow:none}
+.billing-toggle input:checked+label:hover{color:#fff}
+.plan-tags{display:inline-flex;align-items:center;gap:8px;flex:none}
+.save-badge{display:inline-block;padding:4px 10px;border-radius:999px;background:#e3f2e7;color:#1f7a4d;font-size:.75rem;font-weight:700;letter-spacing:.02em;white-space:nowrap;transition:opacity .25s ease}
+.save-badge.is-hidden{visibility:hidden;opacity:0}
+@media (prefers-reduced-motion:reduce){.billing-toggle .toggle-thumb,.billing-toggle label,.save-badge{transition:none}}
+@media (max-width:560px){.billing-toggle{width:260px}.billing-toggle label{padding:10px 0}}
