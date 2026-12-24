@@ -3,6 +3,7 @@
 // private/states/<ST>.json (git-ignored, never copied into dist/) and builds one
 // consistent CSV for a Single State subscriber or the National (all live states) file.
 import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -53,6 +54,39 @@ const cell = (v) => {
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
 
+// Contact Enrichment add-on columns (enriched subscribers only), populated
+// from private/enrichment-cache.json keyed by record hash (see docs/enrichment.md).
+export const ENRICHMENT_COLUMNS = [
+  ["bestContact", "Best Contact"],
+  ["contactRole", "Contact Role"],
+  ["contactConfidence", "Contact Confidence"],
+  ["contactEvidence", "Contact Evidence"],
+  ["suggestedChannel", "Suggested Channel"],
+  ["opener", "Opener"],
+];
+export const recordHash = (state, id) =>
+  createHash("sha256").update(state + ":" + id).digest("hex").slice(0, 24);
+
+async function loadEnrichmentCache() {
+  const f = path.join(root, "private", "enrichment-cache.json");
+  if (!existsSync(f)) return {};
+  try { return JSON.parse(await readFile(f, "utf8")) || {}; } catch { return {}; }
+}
+
+function enrichmentFields(cache, r) {
+  const hit = cache[recordHash(r.state, r.id || (r.name + "|" + r.address))];
+  if (!hit) return {};
+  const c = Array.isArray(hit.contacts) ? hit.contacts[0] || {} : hit;
+  return {
+    bestContact: c.name || hit.bestContact || "",
+    contactRole: c.role || hit.contactRole || "",
+    contactConfidence: c.confidence || hit.confidence || "",
+    contactEvidence: c.evidence || (Array.isArray(hit.sources) ? hit.sources.join(" ") : hit.contactEvidence || ""),
+    suggestedChannel: c.channel || hit.suggestedChannel || "",
+    opener: c.opener || hit.opener || "",
+  };
+}
+
 const COLUMNS = [
   ["state", "State"],
   ["id", "Record ID"],
@@ -85,7 +119,9 @@ function permitName(code, type) {
  * Build the subscriber CSV.
  * @param {string} coverage state code (e.g. "CA") or "ALL" for National.
  */
-export async function buildSubscriberCsv(coverage) {
+export async function buildSubscriberCsv(coverage, opts = {}) {
+  const enriched = !!opts.enriched;
+  const cache = enriched ? await loadEnrichmentCache() : {};
   const cov = String(coverage || "TX").toUpperCase();
   const codes = cov === "ALL" ? LIVE_STATES : [isLiveState(cov) ? cov : "TX"];
   const rows = [];
@@ -98,7 +134,8 @@ export async function buildSubscriberCsv(coverage) {
     String(b.date || "").localeCompare(String(a.date || "")) ||
     String(a.state).localeCompare(String(b.state)) ||
     String(a.name || "").localeCompare(String(b.name || "")));
-  const lines = [COLUMNS.map(([, h]) => cell(h)).join(",")];
+  const columns = enriched ? [...COLUMNS, ...ENRICHMENT_COLUMNS] : COLUMNS;
+  const lines = [columns.map(([, h]) => cell(h)).join(",")];
   for (const r of rows) {
     const rec = {
       ...r,
@@ -112,7 +149,8 @@ export async function buildSubscriberCsv(coverage) {
       eventType: eventType(r.status, FEED_KIND[r.state]),
     };
     Object.assign(rec, lookupUrls(r.state, rec));
-    lines.push(COLUMNS.map(([k]) => cell(rec[k])).join(","));
+    if (enriched) Object.assign(rec, enrichmentFields(cache, r));
+    lines.push(columns.map(([k]) => cell(rec[k])).join(","));
   }
   return { csv: lines.join("\r\n") + "\r\n", count: rows.length, coverage: cov, missing };
 }

@@ -5,7 +5,7 @@
 import {
   Env, verifyStripeSignature, stripeGet, normalizeMetro, sbUpsertSubscriber, sbUpdateBySubscription,
   sbUpdateByCustomer, sbLogDelivery, fetchPendingApplications, toPaidCsv, sendCsvEmail, mapStripeStatus,
-  normalizeStateCode, sendWelcomeConfirmation, NATIONAL_PRICE_ID,
+  normalizeStateCode, sendWelcomeConfirmation, NATIONAL_PRICE_ID, detectEnrichment, ENRICHMENT_AMOUNTS,
 } from "../_lib/shared";
 
 const json = (body: unknown, status = 200) =>
@@ -38,14 +38,17 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       }
       case "customer.subscription.updated": {
         const s = event.data.object;
+        // Recompute enrichment from current items so add-on removal/addition sticks.
+        const enriched = await subscriptionEnriched(env, s);
         await sbUpdateBySubscription(env, s.id, {
           status: mapStripeStatus(s.status),
           current_period_end: s.current_period_end ? new Date(s.current_period_end * 1000).toISOString() : null,
+          enriched,
         });
-        return json({ received: true });
+        return json({ received: true, enriched });
       }
       case "customer.subscription.deleted": {
-        await sbUpdateBySubscription(env, event.data.object.id, { status: "canceled" });
+        await sbUpdateBySubscription(env, event.data.object.id, { status: "canceled", enriched: false });
         return json({ received: true });
       }
       case "invoice.payment_failed": {
@@ -81,16 +84,18 @@ async function handleCheckout(env: Env, session: any) {
 
   const planHint: string | null = session.metadata?.plan || null;
   let pricePlan: string | null = null;
-  let amount: number | null = null;
+  const amounts: number[] = [];
   const priceIds: string[] = [];
+  let enriched = String(session.metadata?.enriched).toLowerCase() === "true";
   if (env.STRIPE_SECRET_KEY && session.id) {
     try {
-      const items = await stripeGet(env, `checkout/sessions/${session.id}/line_items?limit=5`);
+      const items = await stripeGet(env, `checkout/sessions/${session.id}/line_items?limit=10&expand[]=data.price.product`);
+      enriched = enriched || detectEnrichment(items.data);
       for (const li of items.data || []) {
         const price = li.price || {};
         if (price.id) priceIds.push(price.id);
         if (!pricePlan && price.metadata?.plan) pricePlan = price.metadata.plan;
-        if (amount === null && typeof price.unit_amount === "number") amount = price.unit_amount;
+        if (typeof price.unit_amount === "number") amounts.push(price.unit_amount);
         if (!pricePlan && li.description && /national/i.test(li.description)) pricePlan = "national";
       }
     } catch (err: any) {
@@ -111,7 +116,7 @@ async function handleCheckout(env: Env, session: any) {
 
   const hint = String(planHint || pricePlan || "").toLowerCase();
   let plan: "state" | "national";
-  if (hint === "national" || ref.toLowerCase() === "national" || priceIds.includes(NATIONAL_PRICE_ID) || amount === 19900) plan = "national";
+  if (hint === "national" || ref.toLowerCase() === "national" || priceIds.includes(NATIONAL_PRICE_ID) || amounts.includes(19900)) plan = "national";
   else plan = "state"; // Single State, the legacy Texas statewide link, and legacy Single Metro checkouts
 
   const stateCode = plan === "national" ? "ALL" : chosenState || "TX";
@@ -133,6 +138,7 @@ async function handleCheckout(env: Env, session: any) {
     stripe_subscription_id: subscriptionId || `checkout_${session.id}`,
     stripe_checkout_session_id: session.id,
     status,
+    enriched,
     notes,
   });
 
@@ -162,3 +168,23 @@ async function handleCheckout(env: Env, session: any) {
   }
 }
 
+
+/** Enrichment state from a subscription's current items (handles add-on removal).
+ *  Subscription item prices carry product as an ID, so amount-matching items
+ *  get one product lookup to confirm the Enrichment name/metadata. */
+async function subscriptionEnriched(env: Env, sub: any): Promise<boolean> {
+  const items: any[] = sub?.items?.data || [];
+  if (detectEnrichment(items)) return true;
+  if (!env.STRIPE_SECRET_KEY) return false;
+  for (const item of items) {
+    const price = item?.price || {};
+    if (!ENRICHMENT_AMOUNTS.includes(price.unit_amount) || typeof price.product !== "string") continue;
+    try {
+      const product = await stripeGet(env, `products/${price.product}`);
+      if (detectEnrichment([{ ...item, price: { ...price, product } }])) return true;
+    } catch (err: any) {
+      console.error("Could not read enrichment product", err?.message || err);
+    }
+  }
+  return false;
+}

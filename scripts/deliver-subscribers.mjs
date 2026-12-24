@@ -45,7 +45,8 @@ export function coverageFor(s) {
 }
 
 async function readSubscribers() {
-  let res = await sb("subscribers?status=eq.active&select=id,email,plan,metro,state_code,welcome_sent_at");
+  let res = await sb("subscribers?status=eq.active&select=id,email,plan,metro,state_code,enriched,welcome_sent_at");
+  if (!res.ok) res = await sb("subscribers?status=eq.active&select=id,email,plan,metro,state_code,welcome_sent_at");
   if (!res.ok) {
     // Before the state_code migration, fall back to the legacy columns.
     res = await sb("subscribers?status=eq.active&select=id,email,plan,metro,welcome_sent_at");
@@ -59,14 +60,14 @@ console.log(`Active subscribers: ${subs.length}`);
 if (!subs.length) process.exit(0);
 
 const cache = new Map();
-async function csvFor(cov) {
-  const key = cov.kind + ":" + cov.coverage;
+async function csvFor(cov, enriched = false) {
+  const key = cov.kind + ":" + cov.coverage + (enriched ? ":enriched" : "");
   if (!cache.has(key)) {
     if (cov.kind === "legacy-metro") {
       const rows = await fetchPendingApplications();
       cache.set(key, toPaidCsv(rows, { county: cov.coverage }));
     } else {
-      cache.set(key, await buildSubscriberCsv(cov.coverage));
+      cache.set(key, await buildSubscriberCsv(cov.coverage, { enriched }));
     }
   }
   return cache.get(key);
@@ -84,7 +85,7 @@ for (const s of subs) {
   const fileTag = cov.kind === "legacy-metro" ? "tx-" + cov.coverage : cov.coverage === "ALL" ? "national" : cov.coverage.toLowerCase();
   let csv, count;
   try {
-    ({ csv, count } = await csvFor(cov));
+    ({ csv, count } = await csvFor(cov, !!s.enriched));
   } catch (e) {
     failed++;
     console.error(`Skipping subscriber ${s.id}: ${e.message}`);
@@ -92,7 +93,7 @@ for (const s of subs) {
     continue;
   }
   const welcome = !s.welcome_sent_at;
-  if (DRY) { console.log(`[dry-run] ${s.email} plan=${s.plan} state_code=${s.state_code ?? "-"} -> ${fileTag} (${count} rows)`); continue; }
+  if (DRY) { console.log(`[dry-run] ${s.email} plan=${s.plan} state_code=${s.state_code ?? "-"} enriched=${!!s.enriched} -> ${fileTag} (${count} rows)`); continue; }
   let log = { subscriber_id: s.id, email: s.email, kind: welcome ? "welcome" : "daily", metro: fileTag, row_count: count };
   const scope = cov.coverage === "ALL" && cov.kind === "multi"
     ? "pending liquor license applications (and newly issued licenses for Colorado, Missouri, and Florida) across all 12 live states"

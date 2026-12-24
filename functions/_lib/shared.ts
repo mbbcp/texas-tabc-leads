@@ -208,22 +208,35 @@ function sbHeaders(env: Env, extra: Record<string, string> = {}) {
 }
 
 export async function sbUpsertSubscriber(env: Env, sub: Record<string, unknown>) {
-  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/subscribers?on_conflict=stripe_subscription_id`, {
+  const post = (body: Record<string, unknown>) => fetch(`${env.SUPABASE_URL}/rest/v1/subscribers?on_conflict=stripe_subscription_id`, {
     method: "POST",
     headers: sbHeaders(env, { Prefer: "resolution=merge-duplicates,return=representation" }),
-    body: JSON.stringify({ ...sub, updated_at: new Date().toISOString() }),
+    body: JSON.stringify({ ...body, updated_at: new Date().toISOString() }),
   });
+  let res = await post(sub);
+  if (!res.ok && "enriched" in sub) {
+    // Enrichment migration not applied yet: retry without the new column.
+    const text = await res.text();
+    if (/enriched/.test(text)) { const { enriched, ...rest } = sub; res = await post(rest); }
+    else throw new Error(`Supabase upsert failed HTTP ${res.status}: ${text.slice(0, 300)}`);
+  }
   if (!res.ok) throw new Error(`Supabase upsert failed HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const rows = (await res.json()) as any[];
   return rows[0];
 }
 
 export async function sbUpdateBySubscription(env: Env, subscriptionId: string, patch: Record<string, unknown>) {
-  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/subscribers?stripe_subscription_id=eq.${encodeURIComponent(subscriptionId)}`, {
+  const send = (body: Record<string, unknown>) => fetch(`${env.SUPABASE_URL}/rest/v1/subscribers?stripe_subscription_id=eq.${encodeURIComponent(subscriptionId)}`, {
     method: "PATCH",
     headers: sbHeaders(env, { Prefer: "return=representation" }),
-    body: JSON.stringify({ ...patch, updated_at: new Date().toISOString() }),
+    body: JSON.stringify({ ...body, updated_at: new Date().toISOString() }),
   });
+  let res = await send(patch);
+  if (!res.ok && "enriched" in patch) {
+    const text = await res.text();
+    if (/enriched/.test(text)) { const { enriched, ...rest } = patch; res = await send(rest); }
+    else throw new Error(`Supabase update failed HTTP ${res.status}: ${text.slice(0, 300)}`);
+  }
   if (!res.ok) throw new Error(`Supabase update failed HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
   return (await res.json()) as any[];
 }
@@ -286,6 +299,26 @@ export function mapStripeStatus(stripeStatus: string): string {
 
 
 export const NATIONAL_PRICE_ID = "price_1UpvGyELQRSdKeB6onzKstdG";
+// Contact Enrichment add-on (Stripe optional item at checkout):
+//   Single State $99 + $50/mo = $149; National $199 + $100/mo = $299.
+// Fill in the live enrichment price IDs once created; detection also works
+// without them via price/product metadata and amount+name fallback below.
+export const ENRICHMENT_PRICE_IDS: string[] = ["price_1Uq2mDELQRSdKeB6s4xvxZKn", "price_1Uq2mEELQRSdKeB6inhOb466"];
+export const ENRICHMENT_AMOUNTS = [5000, 10000]; // cents: state add-on, national add-on
+
+/** True if a checkout line item / subscription item is the enrichment add-on. */
+export function isEnrichmentItem(item: any): boolean {
+  const price = item?.price || {};
+  if (price.id && ENRICHMENT_PRICE_IDS.includes(price.id)) return true;
+  const meta = { ...(price.metadata || {}), ...(typeof price.product === "object" ? price.product?.metadata || {} : {}) };
+  if (String(meta.enrichment).toLowerCase() === "true" || String(meta.addon).toLowerCase() === "enrichment") return true;
+  const name = String((typeof price.product === "object" ? price.product?.name : "") || item?.description || "");
+  return ENRICHMENT_AMOUNTS.includes(price.unit_amount) && /enrichment/i.test(name);
+}
+
+export function detectEnrichment(items: any[] | undefined | null): boolean {
+  return Array.isArray(items) && items.some(isEnrichmentItem);
+}
 export const LIVE_STATE_CODES = ["CA", "NY", "VA", "TX", "PA", "CT", "IN", "WA", "CO", "MO", "FL", "OH"];
 const STATE_NAMES: Record<string, string> = {
   CA: "California", NY: "New York", VA: "Virginia", TX: "Texas", PA: "Pennsylvania",
