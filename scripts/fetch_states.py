@@ -244,9 +244,14 @@ def fetch_pa(today):
             continue
         county = re.sub(r"\s+County$", "", clean(r.get("County")))
         muni = re.sub(r"\s+(City|Borough|Twp|Township)$", "", clean(r.get("Municipality")))
-        out.append(rec(r.get("LID"), r.get("Premises") or r.get("Licensee"), r.get("Licensee"), r.get("Premises Address"),
+        addr = clean(r.get("Premises Address"))
+        zm = re.search(r",\s*[^,]+?\s+[A-Z]{2}\s+(\d{5}(?:-\d{4})?)\s*$", addr)
+        zipc = zm.group(1) if zm else ""
+        if zm:
+            addr = addr[:zm.start()].strip()
+        out.append(rec(r.get("LID"), r.get("Premises") or r.get("Licensee"), r.get("Licensee"), addr,
                        title(muni), title(county), title(county) or "Unknown", r.get("License Type"), "Pending", "",
-                       "", ""))
+                       "", zipc))
     return out, {"rawRows": len(rows)}
 
 

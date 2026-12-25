@@ -39,6 +39,7 @@ const CATEGORY_RULES = [
   [/specially designated distributor/i, "Liquor / package store"],
   [/wine only|special legislation/i, "Bar / on-premise"],
   [/distributor|wholesale/i, "Distributor / wholesale"],
+  [/brand registration/i, "Brand registration (non-venue)"],
   [/tobacco/i, "Tobacco (non-venue)"],
   [/shipper|carrier|transport|import personal|direct shipment|importer/i, "Shipper / carrier (non-venue)"],
   [/specialty establishment/i, "Retail (off-premise)"],
@@ -83,5 +84,35 @@ export const OPEN_STAGES = ["intake", "incomplete", "in_review", "hearing", "con
 // a real venue row survives as a secondary permit); raw records stay in
 // private/states + the historical library. VA audit 2026-12-24: 57/266
 // monthly-window rows were non-venue and unenriched, diluting quality.
-export const NON_VENUE_CATEGORIES = new Set(["Tobacco (non-venue)", "Shipper / carrier (non-venue)"]);
+export const NON_VENUE_CATEGORIES = new Set(["Tobacco (non-venue)", "Shipper / carrier (non-venue)", "Brand registration (non-venue)"]);
 export function isNonVenueCategory(category) { return NON_VENUE_CATEGORIES.has(category); }
+
+// Row-level non-venue check: some feeds carry the non-venue marker outside
+// the permit type — CT brand registrations put "LIQUOR BRAND REGISTRATION"
+// in the address field (55 rows, permit code LBD) with Hartford as city.
+// Those are supplier brand filings, not opening venues.
+export function isNonVenueRow(row, category) {
+  if (isNonVenueCategory(category)) return true;
+  const marker = `${row?.address || ""} ${row?.permitType || ""} ${row?.name || ""}`;
+  return /liquor brand registration|brand registration only/i.test(marker);
+}
+
+// ZIP extraction: PA premises addresses embed ", CITY PA 17070-2311" with
+// the zip field empty (730/755 rows). Extract ZIP (keep ZIP+4) and strip
+// the trailing city/state/ZIP from the street address so delivery CSVs and
+// any future mailer get clean street/city/ZIP fields. WA/TN feeds publish
+// no ZIP at all (street + city only) — mailer address verification
+// (USPS CASS/DPV via vendor) fills ZIP at send time; do not guess it here.
+const ZIP_TAIL_RE = /,\s*[^,]+?\s+[A-Z]{2}\s+(\d{5}(?:-\d{4})?)\s*$/;
+export function extractZip(address, zip) {
+  const z = String(zip || "").trim();
+  if (/^\d{5}(-\d{4})?$/.test(z)) return z;
+  const m = String(address || "").match(ZIP_TAIL_RE) || String(address || "").match(/\b(\d{5}(?:-\d{4})?)\s*$/);
+  return m ? m[1] : z;
+}
+export function normalizeAddressFields(row) {
+  const zip = extractZip(row?.address, row?.zip);
+  let address = String(row?.address || "").trim();
+  if (zip && ZIP_TAIL_RE.test(address)) address = address.replace(ZIP_TAIL_RE, "").trim();
+  return { ...row, address, zip };
+}

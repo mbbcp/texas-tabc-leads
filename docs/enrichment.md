@@ -170,3 +170,13 @@ Secondary domain hunting is restricted to independent, high-value venues
 (hotel/restaurant/bar/grocery/liquor/event, non-chain): chains/franchises
 use the franchisor/HQ contact already cached and do not get domain
 research or Reoon spend on secondary passes.
+
+## Address quirks / mailer readiness (2026-12-25)
+
+PA premises addresses embed ", CITY PA ZIP+4" with an empty ZIP field —
+ZIP is now extracted (and the tail stripped from street address) in
+harmonize/delivery and the PA fetcher. CT "LIQUOR BRAND REGISTRATION"
+rows (address-field marker, supplier brand filings) are filtered as
+non-venue from delivery and published counts. WA and TN feeds publish
+street + city with no ZIP at all: a future mailer must fill ZIP via
+vendor USPS address verification (CASS/DPV) at send time — never guess.

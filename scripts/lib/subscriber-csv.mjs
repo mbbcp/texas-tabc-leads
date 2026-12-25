@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { STATES } from "./states-meta.mjs";
 import { fetchPendingApplications } from "./tabc.mjs";
 import { LOOKUP_COLUMNS, lookupUrls } from "./lookup-urls.mjs";
-import { venueCategory, statusStage, eventType, isNonVenueCategory } from "./harmonize.mjs";
+import { venueCategory, statusStage, eventType, isNonVenueRow, normalizeAddressFields } from "./harmonize.mjs";
 import { dedupeLocations } from "./dedupe.mjs";
 import { loadEnrichmentCacheRemote } from "./lead-library-store.mjs";
 
@@ -36,7 +36,7 @@ async function loadState(code) {
   const f = path.join(priv, code + ".json");
   if (existsSync(f)) {
     const d = JSON.parse(await readFile(f, "utf8"));
-    if (Array.isArray(d.rows) && d.rows.length) return d.rows.map((r) => ({ ...r, state: code }));
+    if (Array.isArray(d.rows) && d.rows.length) return d.rows.map((r) => normalizeAddressFields({ ...r, state: code }));
   }
   // Last resort for Texas only: pull the live TABC feed and normalize it.
   if (code === "TX") {
@@ -236,8 +236,8 @@ export async function buildSubscriberCsv(coverage, opts = {}) {
     if (merged) console.log(`Dedupe ${c}: ${stateRows.length} applications -> ${d.length} locations (${merged} secondary/duplicate merged)`);
     // Standalone non-venue permits (tobacco/shipper/carrier) are not
     // opening venues: exclude from delivery (raw library keeps them).
-    const venues = d.filter((r) => !isNonVenueCategory(venueCategory(permitName(r.state, r.permitType), r.permitType)));
-    if (venues.length !== d.length) console.log(`Non-venue filter ${c}: ${d.length} -> ${venues.length} venues (${d.length - venues.length} tobacco/shipper excluded)`);
+    const venues = d.filter((r) => !isNonVenueRow(r, venueCategory(permitName(r.state, r.permitType), r.permitType)));
+    if (venues.length !== d.length) console.log(`Non-venue filter ${c}: ${d.length} -> ${venues.length} venues (${d.length - venues.length} tobacco/shipper/brand-registration excluded)`);
     dedupedRows.push(...venues);
   }
   rows.length = 0; rows.push(...dedupedRows);
