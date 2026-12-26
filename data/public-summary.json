@@ -5,25 +5,25 @@
     "datasetId": "mxm5-tdpj",
     "api": "https://data.texas.gov/resource/mxm5-tdpj.json",
     "page": "https://data.texas.gov/dataset/Pending-Original-New-Primary-and-Subordinate-Licen/mxm5-tdpj",
-    "sourceUpdatedAt": "2026-12-25T12:55:08.000Z"
+    "sourceUpdatedAt": "2026-12-26T12:55:08.000Z"
   },
-  "generatedAt": "2026-12-25T19:26:48.941Z",
+  "generatedAt": "2026-12-26T18:13:17.765Z",
   "statewide": {
-    "total": 772,
-    "primaryApplications": 532,
-    "subordinateApplications": 240,
-    "retailVenueApplications": 497,
-    "filedLast30Days": 547,
-    "filedLast90Days": 690,
+    "total": 775,
+    "primaryApplications": 534,
+    "subordinateApplications": 241,
+    "retailVenueApplications": 498,
+    "filedLast30Days": 545,
+    "filedLast90Days": 693,
     "statuses": {
       "Pending – In Review": 679,
-      "Received": 93
+      "Received": 96
     },
     "licenseTypes": [
       {
         "code": "MB",
         "name": "Mixed Beverage Permit",
-        "count": 176,
+        "count": 177,
         "subordinate": false
       },
       {
@@ -75,16 +75,16 @@
         "subordinate": false
       },
       {
+        "code": "LP",
+        "name": "Local Distributor's Permit",
+        "count": 8,
+        "subordinate": true
+      },
+      {
         "code": "G",
         "name": "Winery Permit",
         "count": 7,
         "subordinate": false
-      },
-      {
-        "code": "LP",
-        "name": "Local Distributor's Permit",
-        "count": 7,
-        "subordinate": true
       },
       {
         "code": "N",
@@ -135,15 +135,15 @@
         "subordinate": false
       },
       {
-        "code": "J/JD",
-        "name": "Bonded Warehouse Permit",
+        "code": "DS",
+        "name": "Out-of-State Winery Direct Shipper's Permit",
         "count": 2,
         "subordinate": false
       },
       {
-        "code": "DS",
-        "name": "Out-of-State Winery Direct Shipper's Permit",
-        "count": 1,
+        "code": "J/JD",
+        "name": "Bonded Warehouse Permit",
+        "count": 2,
         "subordinate": false
       },
       {
@@ -201,6 +201,33 @@
     ],
     "countyCount": 117,
     "samples": [
+      {
+        "filed": "2026-12-26",
+        "tradeName": "Motleys Liquor",
+        "licenseType": "LP",
+        "licenseName": "Local Distributor's Permit",
+        "city": "Strawn",
+        "county": "Palo Pinto",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-26",
+        "tradeName": "Waterstone Restaurant LLC",
+        "licenseType": "MB",
+        "licenseName": "Mixed Beverage Permit",
+        "city": "Rosharon",
+        "county": "Brazoria",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-25",
+        "tradeName": "Hilltop Vineyard LLC",
+        "licenseType": "DS",
+        "licenseName": "Out-of-State Winery Direct Shipper's Permit",
+        "city": "Corvallis",
+        "county": "Out of state",
+        "status": "Received"
+      },
       {
         "filed": "2026-12-24",
         "tradeName": "Buy N Bye",
@@ -532,33 +559,6 @@
         "licenseName": "Food and Beverage Certificate",
         "city": "Lott",
         "county": "Falls",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "Casey's #4706",
-        "licenseType": "Q",
-        "licenseName": "Wine-Only Package Store Permit",
-        "city": "Lago Vista",
-        "county": "Travis",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "The Sapphire Lounge Hookah and Bar",
-        "licenseType": "MB",
-        "licenseName": "Mixed Beverage Permit",
-        "city": "Richmond",
-        "county": "Fort Bend",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "TIMEOUT BY THE BAKER",
-        "licenseType": "FB",
-        "licenseName": "Food and Beverage Certificate",
-        "city": "Mineral Wells",
-        "county": "Palo Pinto",
         "status": "Received"
       }
     ]
@@ -1356,7 +1356,7 @@
       "county": "Dallas",
       "total": 72,
       "primaryApplications": 39,
-      "filedLast30Days": 56
+      "filedLast30Days": 54
     },
     {
       "county": "Travis",
@@ -1374,7 +1374,7 @@
       "county": "Bexar",
       "total": 36,
       "primaryApplications": 24,
-      "filedLast30Days": 25
+      "filedLast30Days": 24
     },
     {
       "county": "El Paso",
@@ -1404,7 +1404,13 @@
       "county": "Montgomery",
       "total": 18,
       "primaryApplications": 14,
-      "filedLast30Days": 15
+      "filedLast30Days": 14
+    },
+    {
+      "county": "Brazoria",
+      "total": 15,
+      "primaryApplications": 11,
+      "filedLast30Days": 11
     },
     {
       "county": "Nueces",
@@ -1417,12 +1423,6 @@
       "total": 15,
       "primaryApplications": 12,
       "filedLast30Days": 9
-    },
-    {
-      "county": "Brazoria",
-      "total": 14,
-      "primaryApplications": 10,
-      "filedLast30Days": 10
     },
     {
       "county": "Fort Bend",
@@ -1458,7 +1458,7 @@
       "county": "Galveston",
       "total": 8,
       "primaryApplications": 5,
-      "filedLast30Days": 5
+      "filedLast30Days": 4
     },
     {
       "county": "Kendall",
@@ -1485,6 +1485,12 @@
       "filedLast30Days": 5
     },
     {
+      "county": "Out of state",
+      "total": 6,
+      "primaryApplications": 6,
+      "filedLast30Days": 6
+    },
+    {
       "county": "Parker",
       "total": 6,
       "primaryApplications": 3,
@@ -1507,12 +1513,6 @@
       "total": 5,
       "primaryApplications": 3,
       "filedLast30Days": 3
-    },
-    {
-      "county": "Out of state",
-      "total": 5,
-      "primaryApplications": 5,
-      "filedLast30Days": 5
     },
     {
       "county": "Starr",
@@ -1569,6 +1569,12 @@
       "filedLast30Days": 1
     },
     {
+      "county": "Palo Pinto",
+      "total": 4,
+      "primaryApplications": 2,
+      "filedLast30Days": 4
+    },
+    {
       "county": "Taylor",
       "total": 4,
       "primaryApplications": 4,
@@ -1615,12 +1621,6 @@
       "total": 3,
       "primaryApplications": 3,
       "filedLast30Days": 2
-    },
-    {
-      "county": "Palo Pinto",
-      "total": 3,
-      "primaryApplications": 2,
-      "filedLast30Days": 3
     },
     {
       "county": "Randall",
@@ -2311,7 +2311,7 @@
       "primaryApplications": 39,
       "subordinateApplications": 33,
       "retailVenueApplications": 37,
-      "filedLast30Days": 56,
+      "filedLast30Days": 54,
       "filedLast90Days": 66,
       "statuses": {
         "Pending – In Review": 59,
@@ -2749,7 +2749,7 @@
       "primaryApplications": 24,
       "subordinateApplications": 12,
       "retailVenueApplications": 23,
-      "filedLast30Days": 25,
+      "filedLast30Days": 24,
       "filedLast90Days": 34,
       "statuses": {
         "Pending – In Review": 33,
