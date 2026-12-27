@@ -5,19 +5,19 @@
     "datasetId": "mxm5-tdpj",
     "api": "https://data.texas.gov/resource/mxm5-tdpj.json",
     "page": "https://data.texas.gov/dataset/Pending-Original-New-Primary-and-Subordinate-Licen/mxm5-tdpj",
-    "sourceUpdatedAt": "2026-12-26T12:55:08.000Z"
+    "sourceUpdatedAt": "2026-12-27T12:55:08.000Z"
   },
-  "generatedAt": "2026-12-26T18:13:17.765Z",
+  "generatedAt": "2026-12-27T18:36:28.077Z",
   "statewide": {
-    "total": 775,
-    "primaryApplications": 534,
+    "total": 776,
+    "primaryApplications": 535,
     "subordinateApplications": 241,
-    "retailVenueApplications": 498,
-    "filedLast30Days": 545,
-    "filedLast90Days": 693,
+    "retailVenueApplications": 499,
+    "filedLast30Days": 543,
+    "filedLast90Days": 694,
     "statuses": {
       "Pending – In Review": 679,
-      "Received": 96
+      "Received": 97
     },
     "licenseTypes": [
       {
@@ -35,7 +35,7 @@
       {
         "code": "BG",
         "name": "Wine and Malt Beverage Retailer's Permit",
-        "count": 118,
+        "count": 119,
         "subordinate": false
       },
       {
@@ -217,6 +217,15 @@
         "licenseName": "Mixed Beverage Permit",
         "city": "Rosharon",
         "county": "Brazoria",
+        "status": "Received"
+      },
+      {
+        "filed": "2026-12-26",
+        "tradeName": "Urban Air Harlingen",
+        "licenseType": "BG",
+        "licenseName": "Wine and Malt Beverage Retailer's Permit",
+        "city": "Harlingen",
+        "county": "Cameron",
         "status": "Received"
       },
       {
@@ -550,15 +559,6 @@
         "licenseName": "Mixed Beverage Permit",
         "city": "San Angelo",
         "county": "Tom Green",
-        "status": "Received"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "Gator Bait bar and grill",
-        "licenseType": "FB",
-        "licenseName": "Food and Beverage Certificate",
-        "city": "Lott",
-        "county": "Falls",
         "status": "Received"
       }
     ]
@@ -1464,7 +1464,7 @@
       "county": "Kendall",
       "total": 8,
       "primaryApplications": 4,
-      "filedLast30Days": 5
+      "filedLast30Days": 3
     },
     {
       "county": "Bastrop",
@@ -1503,6 +1503,12 @@
       "filedLast30Days": 5
     },
     {
+      "county": "Cameron",
+      "total": 5,
+      "primaryApplications": 3,
+      "filedLast30Days": 4
+    },
+    {
       "county": "Chambers",
       "total": 5,
       "primaryApplications": 5,
@@ -1525,12 +1531,6 @@
       "total": 5,
       "primaryApplications": 4,
       "filedLast30Days": 2
-    },
-    {
-      "county": "Cameron",
-      "total": 4,
-      "primaryApplications": 2,
-      "filedLast30Days": 3
     },
     {
       "county": "Eastland",
@@ -1842,7 +1842,7 @@
       "county": "Brooks",
       "total": 1,
       "primaryApplications": 1,
-      "filedLast30Days": 1
+      "filedLast30Days": 0
     },
     {
       "county": "Burleson",
