@@ -11,7 +11,6 @@ import { STATES } from "./lib/states-meta.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 const required = ["index.html", "states/index.html", "free-sample/index.html", "pricing/index.html", "account/index.html", "thank-you/index.html", "methodology/index.html",
-  "houston/index.html", "dallas/index.html", "austin/index.html", "san-antonio/index.html", "fort-worth/index.html", "texas-statewide/index.html",
   "sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt", "how-to-find-new-restaurants-before-they-open/index.html", "for-pos-sales/index.html", "for-commercial-insurance/index.html", "for-liquor-distributors/index.html", "data/public-summary.json", "data/states-summary.json", "styles.css", "preview.js", "lead-form.js", "account.js", "_redirects"];
 const statePages = STATES.map((s) => "states/" + s.slug + "/index.html");
 const metroPages = STATES.flatMap((s) => s.metros.map((m) => "states/" + s.slug + "/" + m.slug + "/index.html"));
@@ -32,7 +31,7 @@ const files = await walk(dist);
 const exists = async (p) => { try { await stat(p); return true; } catch { return false; } };
 const titles = new Map(), descs = new Map();
 let links = 0;
-const legacy = new Set(["houston/index.html", "dallas/index.html", "austin/index.html", "san-antonio/index.html", "fort-worth/index.html", "texas-statewide/index.html"]);
+const legacy = new Set([]);
 for (const f of files) {
   if (f.endsWith(".csv")) errors.push("CSV in dist: " + f);
   if (!f.endsWith(".html")) continue;
@@ -55,7 +54,6 @@ for (const f of files) {
     if ((statePages.includes(rel) || metroPages.includes(rel)) && !html.includes('"@type":"BreadcrumbList"')) errors.push(rel + ": missing BreadcrumbList schema");
     if ((statePages.includes(rel) || metroPages.includes(rel) || rel === "free-sample/index.html") && !html.includes("data-sample-form")) errors.push(rel + ": missing lead magnet form");
   }
-  if (legacy.has(rel) && !/http-equiv="refresh"/.test(html)) errors.push(rel + ": legacy route missing redirect");
   for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     let l = m[1];
     if (/^(https?:|mailto:|tel:|data:)/.test(l)) continue;

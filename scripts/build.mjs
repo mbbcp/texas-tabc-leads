@@ -206,7 +206,7 @@ schemas.map(jsonLd).join("\n") + '\n</head>\n<body>\n<a class="skip" href="#main
 '\n<li><a href="/states/">All states</a></li></ul></div>\n' +
 '<div><h4>Product</h4><ul><li><a href="/pricing/">Pricing</a></li><li><a href="/free-sample/">Get Free Sample List</a></li><li><a href="/account/">Your account</a></li><li><a href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">Manage subscription</a></li><li><a href="/methodology/">Data &amp; methodology</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/llms-full.txt">llms-full.txt</a></li></ul><h4>Guides</h4><ul>\n' + guideLinksHtml() + "\n</ul></div>\n" +
 '<div><h4>Texas metros</h4><ul>\n' + STATES[0].metros.map((m) => '<li><a href="' + metroPath(STATES[0], m) + '">' + esc(m.name) + " pending applications</a></li>").join("\n") +
-'\n<li><a href="/texas-statewide/">Texas statewide</a></li></ul></div>\n' +
+'\n<li><a href="/states/texas/">Texas statewide</a></li></ul></div>\n' +
 "</div>\n<p class=\"legal\">" + esc(BRAND) + " is an independent data service and is not affiliated with, endorsed by, or operated by any state alcohol agency, including the Texas Alcoholic Beverage Commission (TABC), California ABC, New York State Liquor Authority, Virginia ABC, Pennsylvania LCB, Connecticut DCP, Indiana ATC, Washington LCB, Colorado Liquor Enforcement Division, or Missouri ATC, Florida DBPR, Ohio DOLC, North Carolina ABC, Arizona DLLC, Chicago BACP, Michigan MLCC, Tennessee ABC, or New Jersey ABC. Listings may contain errors or change as applications are reviewed. Some states publish newly issued licenses rather than pending applications, and some combine a pending subset with newly issued licenses; every row is labeled by status and newly issued rows are never described as pending. Use lead data in compliance with applicable marketing, privacy, and anti-spam laws. &copy; " + new Date().getFullYear() + " " + esc(BRAND) + ".</p>\n</div></footer>\n" +
 '<script src="' + asset("lead-form.js") + '" defer><\/script>\n' + scripts.map((s) => '<script src="' + asset(s.replace(/^\//, "")) + '" defer><\/script>').join("\n") + "\n</body>\n</html>\n";
 }
@@ -313,8 +313,8 @@ function csvPreview(entries) {
     '<p class="muted small">Preview of the enriched file format. Business names are masked and street addresses withheld in public samples; subscriber files carry the full name, street address, ZIP, county, and one-click Google Search / Google Maps / State LLC lookup links on every row, plus confidence and evidence columns with Contact Enrichment. Sample contacts above are illustrative examples of the format (fictional names, 555 numbers, example emails); real enriched files carry researched decision-makers. The standard file is the same table without the four gold contact columns.</p>';
 }
 function sampleDownloads(code, label) {
-  return '<p class="cta-row"><a class="btn btn-outline" href="/api/sample-csv?state=' + code + '" download>Download ' + esc(label) + ' sample CSV</a>' +
-    '<a class="btn btn-primary" href="/api/sample-csv?state=' + code + '&enriched=1" download>Download enriched sample CSV</a></p>';
+  return '<p class="cta-row"><a class="btn btn-outline" href="/api/sample-csv?state=' + code + '" rel="nofollow" download>Download ' + esc(label) + ' sample CSV</a>' +
+    '<a class="btn btn-primary" href="/api/sample-csv?state=' + code + '&enriched=1" rel="nofollow" download>Download enriched sample CSV</a></p>';
 }
 function samplePreviewSection(heading, entries, code, label, alt = true) {
   return '<section' + (alt ? ' class="alt"' : "") + ' id="csv-sample"><div class="wrap"><h2>' + esc(heading) + "</h2>" +
@@ -673,8 +673,8 @@ function freeSamplePage() {
     '<section><div class="wrap">' + leadForm({ id: "sample-hub", heading: "Sample Local List", sub: "Choose your state, metro, and vendor category. We email your sample list right away." }) + "</div></section>\n" +
     samplePreviewSection("Preview: the enriched sample file", nationalPreviewEntries(), "ALL", "all-states") +
     '<section><div class="wrap"><h2>Download a free sample CSV</h2><p>Redacted samples in the exact subscriber format: masked business names, street addresses withheld, plain-English permit types, and the same one-click lookup columns (<code>google_search_url</code>, <code>google_maps_url</code>, <code>entity_lookup_url</code>). The enriched version adds Best Contact, role, phone, email, confidence, and evidence (sample contacts are illustrative examples; real files carry researched contacts).</p>' +
-    '<div class="dl-groups"><div class="dl-group"><h3>Standard sample</h3><p class="dl-chips"><a class="chip chip-primary" href="/api/sample-csv?state=ALL" download>All states</a>' + STATES.map((x) => '<a class="chip" href="/api/sample-csv?state=' + x.code + '" download>' + esc(x.code) + "</a>").join("") + '</p></div>' +
-    '<div class="dl-group enrich-group"><h3>Enriched sample <span class="muted">(with decision-maker contacts)</span></h3><p class="dl-chips"><a class="chip chip-primary" href="/api/sample-csv?state=ALL&enriched=1" download>All states</a>' + STATES.map((x) => '<a class="chip" href="/api/sample-csv?state=' + x.code + '&enriched=1" download>' + esc(x.code) + "</a>").join("") + "</p></div></div></div></section>\n" + '<section class="alt"><div class="wrap"><h2>Sample Local List by state</h2>' + stateCards(false) + '</div></section>\n<section><div class="wrap"><h2>FAQ</h2>' + faqHtml(faqs) + "</div></section>\n" + csvColumnsSection();
+    '<div class="dl-groups"><div class="dl-group"><h3>Standard sample</h3><p class="dl-chips"><a class="chip chip-primary" href="/api/sample-csv?state=ALL" rel="nofollow" download>All states</a>' + STATES.map((x) => '<a class="chip" href="/api/sample-csv?state=' + x.code + '" rel="nofollow" download>' + esc(x.code) + "</a>").join("") + '</p></div>' +
+    '<div class="dl-group enrich-group"><h3>Enriched sample <span class="muted">(with decision-maker contacts)</span></h3><p class="dl-chips"><a class="chip chip-primary" href="/api/sample-csv?state=ALL&enriched=1" rel="nofollow" download>All states</a>' + STATES.map((x) => '<a class="chip" href="/api/sample-csv?state=' + x.code + '&enriched=1" rel="nofollow" download>' + esc(x.code) + "</a>").join("") + "</p></div></div></div></section>\n" + '<section class="alt"><div class="wrap"><h2>Sample Local List by state</h2>' + stateCards(false) + '</div></section>\n<section><div class="wrap"><h2>FAQ</h2>' + faqHtml(faqs) + "</div></section>\n" + csvColumnsSection();
   return layout({ path: "/free-sample/", title: "Get Free Sample List – Liquor License Leads by State & Metro | " + BRAND, description: "Get a free sample list of upcoming local openings from pending liquor license applications for any covered state or metro: clean, deduplicated, with plain-English license types.", body,
     schemas: [breadcrumb([["Home", "/"], ["Get Free Sample List", "/free-sample/"]]), faqSchema(faqs), productSchema("/free-sample/"), datasetSchema(BRAND + " free samples", "Free redacted samples of pending liquor license applications by state and metro.", "/free-sample/", N.allTotal, "United States")] });
 }
@@ -1038,13 +1038,12 @@ const tx = STATES[0];
 const redirects = [];
 for (const m of tx.metros.filter((x) => x.legacy)) {
   const slug = m.legacy.replace(/\//g, "");
-  await write(slug + "/index.html", legacyRedirect("/" + slug + "/", metroPath(tx, m), m.name + " pending TABC applications"));
   redirects.push("/" + slug + "/ " + metroPath(tx, m) + " 301");
   redirects.push("/" + slug + " " + metroPath(tx, m) + " 301");
 }
-await write("texas-statewide/index.html", legacyRedirect("/texas-statewide/", statePath(tx), "Texas statewide pending TABC applications"));
 redirects.push("/texas-statewide/ " + statePath(tx) + " 301");
 redirects.push("/texas-statewide " + statePath(tx) + " 301");
+redirects.unshift("https://www.liquorpermitleads.com/* https://liquorpermitleads.com/:splat 301");
 await write("_redirects", redirects.join("\n") + "\n");
 
 for (const f of ["styles.css", "preview.js", "states.js", "lead-form.js", "account.js"]) await cp(path.join(root, "site", f), path.join(dist, f));
