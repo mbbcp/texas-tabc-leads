@@ -22,6 +22,7 @@ import { fetchPendingApplications, toPaidCsv, METROS } from "./lib/tabc.mjs";
 import { buildSubscriberCsv, coverageLabel, isLiveState } from "./lib/subscriber-csv.mjs";
 import { persistFirstSeenFromDisk } from "./persist-first-seen.mjs";
 import { persistLeadLibraryFromDisk } from "./persist-lead-library.mjs";
+import { dedupeSubscribers } from "./lib/delivery-dedupe.mjs";
 
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY } = process.env;
 const FROM = process.env.DELIVERY_FROM_EMAIL || "Liquor Permit Leads <leads@example.com>";
@@ -75,8 +76,9 @@ catch (e) { console.error("First-seen persist failed: " + e.message); }
 try { console.log("Lead library persist:", JSON.stringify(await persistLeadLibraryFromDisk())); }
 catch (e) { console.error("Lead library persist failed: " + e.message); }
 
-const subs = await readSubscribers();
-console.log(`Active subscribers: ${subs.length}`);
+const rawSubs = await readSubscribers();
+const subs = dedupeSubscribers(rawSubs, coverageFor);
+console.log(`Active subscribers: ${rawSubs.length} rows, ${subs.length} deliveries after dedupe (same email+coverage merged, enriched wins)`);
 if (!subs.length) process.exit(0);
 
 /** Full library for annual subscribers and for a library buyer's first
@@ -121,7 +123,9 @@ for (const s of subs) {
     continue;
   }
   const welcome = !s.welcome_sent_at;
-  if (DRY) { console.log(`[dry-run] ${s.email} plan=${s.plan} state_code=${s.state_code ?? "-"} billing=${s.billing_interval ?? "monthly"} library=${fullLibrary ? "full" : "30d"} enriched=${!!s.enriched} -> ${fileTag} (${count} rows)`); continue; }
+  const enriched = !!s.enriched;
+  const edition = enriched ? "Enriched" : "Standard";
+  if (DRY) { console.log(`[dry-run] ${s.email} plan=${s.plan} state_code=${s.state_code ?? "-"} billing=${s.billing_interval ?? "monthly"} library=${fullLibrary ? "full" : "30d"} enriched=${enriched} edition=${edition} merged=${(s._mergedIds||[]).length} -> ${fileTag} (${count} rows)`); continue; }
   let log = { subscriber_id: s.id, email: s.email, kind: welcome ? "welcome" : "daily", metro: fileTag, row_count: count };
   const windowNote = fullLibrary
     ? "Your annual plan includes the last year of records plus the next year of new filings — the full queue, refreshed daily."
@@ -137,16 +141,16 @@ for (const s of subs) {
         from: FROM,
         to: [s.email],
         subject: welcome
-          ? `Welcome to Liquor Permit Leads: your ${label} liquor license leads`
-          : `Liquor Permit Leads daily update: ${label} liquor license leads (${today})`,
-        html: `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><p>${welcome ? "Thanks for subscribing to Liquor Permit Leads. " : ""}Attached is the latest list of ${scope}, cleaned into one consistent format and sorted newest first.</p><p><strong>${count}</strong> records are included. ${windowNote}</p><p>You'll receive a refreshed file every day while your subscription is active. To change coverage or cancel, just reply to this email.</p><p>— Liquor Permit Leads</p></div>`,
-        attachments: [{ filename: `liquor-permit-leads-${fileTag}-${today}.csv`, content: Buffer.from(csv, "utf8").toString("base64") }],
+          ? `Welcome to Liquor Permit Leads: your ${edition} ${label} liquor license leads`
+          : `Liquor Permit Leads daily update (${edition}): ${label} liquor license leads (${today})`,
+        html: `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><p>${welcome ? "Thanks for subscribing to Liquor Permit Leads. " : ""}Attached is the latest <strong>${edition}</strong> list of ${scope}, cleaned into one consistent format and sorted newest first.${enriched ? " This is your Contact Enrichment file: it includes the Best Contact, role, phone, email, confidence, and evidence columns. You will not receive a separate standard file." : " This is the standard file (no contact-enrichment columns)."}</p><p><strong>${count}</strong> venues are included. ${windowNote}</p><p>You'll receive one refreshed ${edition} file every day while your subscription is active. To change coverage or cancel, just reply to this email.</p><p>— Liquor Permit Leads</p></div>`,
+        attachments: [{ filename: `liquor-permit-leads-${fileTag}-${enriched ? "enriched" : "standard"}-${today}.csv`, content: Buffer.from(csv, "utf8").toString("base64") }],
       }),
     });
     const body = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(`Resend HTTP ${r.status}: ${JSON.stringify(body).slice(0, 300)}`);
     log = { ...log, status: "sent", provider_id: body.id };
-    if (welcome) await sb(`subscribers?id=eq.${s.id}`, { method: "PATCH", body: JSON.stringify({ welcome_sent_at: new Date().toISOString() }) });
+    if (welcome) for (const id of (s._mergedIds || [s.id])) await sb(`subscribers?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ welcome_sent_at: new Date().toISOString() }) });
     sent++;
   } catch (e) {
     log = { ...log, status: "failed", error: String(e.message || e).slice(0, 500) };

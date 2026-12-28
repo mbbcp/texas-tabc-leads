@@ -175,6 +175,15 @@ async function handleCheckout(env: Env, session: any) {
 
   const coverage = plan === "national" ? "ALL" : stateCode;
   try {
+    if (coverage === "TX" && enriched) {
+      // Enriched TX buyers must never get the standard webhook file: the
+      // enriched columns live in the daily delivery job's cache. Send the
+      // confirmation now; the daily job sends the single Enriched welcome CSV.
+      const resendId = await sendWelcomeConfirmation(env, email, plan, stateCode, { billing, library });
+      await sbUpdateBySubscription(env, claimId, { welcome_sent_at: null });
+      await sbLogDelivery(env, { subscriber_id: saved?.id, email, kind: "welcome", metro: "tx-enriched", status: "sent", provider_id: resendId });
+      return { subscriber: saved?.id, status, plan, state_code: stateCode, delivered: false, note: "confirmation sent; enriched first CSV via daily delivery" };
+    }
     if (coverage === "TX") {
       // Texas: the live TABC feed is fetched here and the CSV is emailed right
       // away. Monthly without the library gets last + current month

@@ -169,8 +169,8 @@ export async function sendCsvEmail(env: Env, opts: { to: string; metro: string; 
   const label = METRO_LABELS[opts.metro] || opts.metro;
   const today = new Date().toISOString().slice(0, 10);
   const subject = opts.kind === "welcome"
-    ? `Welcome to ${BRAND}: your ${label} pending liquor license leads`
-    : `${BRAND} daily update: ${label} pending liquor license leads (${today})`;
+    ? `Welcome to ${BRAND}: your Standard ${label} pending liquor license leads`
+    : `${BRAND} daily update (Standard): ${label} pending liquor license leads (${today})`;
   const intro = opts.kind === "welcome"
     ? `Thanks for subscribing to ${BRAND}. Attached is the latest list of pending Texas Alcoholic Beverage Commission (TABC) applications for ${label}.`
     : `Attached is today's refreshed list of pending TABC applications for ${label}.`;
@@ -189,7 +189,7 @@ export async function sendCsvEmail(env: Env, opts: { to: string; metro: string; 
       to: [opts.to],
       subject,
       html,
-      attachments: [{ filename: `liquor-permit-leads-${opts.metro === "statewide" ? "tx" : opts.metro}-${today}.csv`, content: toBase64(opts.csv) }],
+      attachments: [{ filename: `liquor-permit-leads-${opts.metro === "statewide" ? "tx" : opts.metro}-standard-${today}.csv`, content: toBase64(opts.csv) }],
     }),
   });
   const body = await res.json().catch(() => ({} as any));
