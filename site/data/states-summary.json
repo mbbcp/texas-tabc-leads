@@ -1,16 +1,16 @@
 {
   "brand": "Liquor Permit Leads",
-  "generatedAt": "2026-12-28T17:39:11.346Z",
+  "generatedAt": "2026-12-28T18:45:29.862Z",
   "national": {
     "statesCovered": 18,
     "pendingStates": 13,
     "newlyIssuedStates": 8,
-    "pendingTotal": 13304,
-    "newlyIssuedTotal": 2154,
-    "allTotal": 15458,
-    "queueOpen": 13304,
-    "newLast7": 368,
-    "newLast30": 1766,
+    "pendingTotal": 13305,
+    "newlyIssuedTotal": 2155,
+    "allTotal": 15460,
+    "queueOpen": 13305,
+    "newLast7": 370,
+    "newLast30": 1768,
     "trackingNote": "newLast7/newLast30 count records first seen in that window (filing date where published, else first daily snapshot containing the record). Backfilled undated records are excluded until observed turnover accumulates."
   },
   "refreshLog": [
@@ -82,7 +82,7 @@
     {
       "state": "AZ",
       "status": "fresh",
-      "count": 278
+      "count": 279
     },
     {
       "state": "IL",
@@ -97,7 +97,7 @@
     {
       "state": "TN",
       "status": "fresh",
-      "count": 211
+      "count": 212
     },
     {
       "state": "NJ",
@@ -113,7 +113,7 @@
       "feedKind": "pending",
       "count": 551,
       "freshestDate": "2026-12-27",
-      "fetchedAt": "2026-12-28T17:39:12.929843+00:00",
+      "fetchedAt": "2026-12-28T18:45:30.864760+00:00",
       "sourceMeta": {
         "rawRows": 777
       },
@@ -773,7 +773,7 @@
       "newLast7": 72,
       "newLast30": 381,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:39:12.929843+00:00"
+      "lastGoodAt": "2026-12-28T18:45:30.864760+00:00"
     },
     "CA": {
       "code": "CA",
@@ -782,7 +782,7 @@
       "feedKind": "pending",
       "count": 5427,
       "freshestDate": "",
-      "fetchedAt": "2026-12-28T17:39:19.836998+00:00",
+      "fetchedAt": "2026-12-28T18:45:37.516328+00:00",
       "sourceMeta": {
         "rawRows": 129417,
         "pendingTypeRows": 7092,
@@ -1303,7 +1303,7 @@
       "newLast7": 55,
       "newLast30": 55,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:39:19.836998+00:00"
+      "lastGoodAt": "2026-12-28T18:45:37.516328+00:00"
     },
     "NY": {
       "code": "NY",
@@ -1312,7 +1312,7 @@
       "feedKind": "pending",
       "count": 2875,
       "freshestDate": "2026-12-24",
-      "fetchedAt": "2026-12-28T17:39:14.264684+00:00",
+      "fetchedAt": "2026-12-28T18:45:31.696087+00:00",
       "sourceMeta": {
         "rawRows": 2946
       },
@@ -1838,7 +1838,7 @@
       "newLast7": 16,
       "newLast30": 195,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:39:14.264684+00:00"
+      "lastGoodAt": "2026-12-28T18:45:31.696087+00:00"
     },
     "VA": {
       "code": "VA",
@@ -1847,7 +1847,7 @@
       "feedKind": "pending",
       "count": 1016,
       "freshestDate": "",
-      "fetchedAt": "2026-12-28T17:39:30.529864+00:00",
+      "fetchedAt": "2026-12-28T18:45:48.251868+00:00",
       "sourceMeta": {
         "rawRows": 68353,
         "applicationRows": 1732,
@@ -2286,7 +2286,7 @@
       "newLast7": 61,
       "newLast30": 61,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:39:30.529864+00:00"
+      "lastGoodAt": "2026-12-28T18:45:48.251868+00:00"
     },
     "PA": {
       "code": "PA",
@@ -2295,7 +2295,7 @@
       "feedKind": "pending",
       "count": 717,
       "freshestDate": "",
-      "fetchedAt": "2026-12-28T17:39:41.282941+00:00",
+      "fetchedAt": "2026-12-28T18:45:58.581355+00:00",
       "sourceMeta": {
         "rawRows": 61521
       },
@@ -2647,7 +2647,7 @@
       "newLast7": 6,
       "newLast30": 6,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:39:41.282941+00:00"
+      "lastGoodAt": "2026-12-28T18:45:58.581355+00:00"
     },
     "CT": {
       "code": "CT",
@@ -2656,7 +2656,7 @@
       "feedKind": "pending",
       "count": 177,
       "freshestDate": "",
-      "fetchedAt": "2026-12-28T17:39:43.296079+00:00",
+      "fetchedAt": "2026-12-28T18:45:59.338873+00:00",
       "sourceMeta": {
         "rawRows": 351
       },
@@ -2993,7 +2993,7 @@
       "newLast7": 5,
       "newLast30": 5,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:39:43.296079+00:00"
+      "lastGoodAt": "2026-12-28T18:45:59.338873+00:00"
     },
     "IN": {
       "code": "IN",
@@ -3002,7 +3002,7 @@
       "feedKind": "pending",
       "count": 207,
       "freshestDate": "2026-12-18",
-      "fetchedAt": "2026-12-28T17:39:53.453453+00:00",
+      "fetchedAt": "2026-12-28T18:46:09.709722+00:00",
       "sourceMeta": {
         "rawRows": 17081
       },
@@ -3344,7 +3344,7 @@
       "newLast7": 0,
       "newLast30": 38,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:39:53.453453+00:00"
+      "lastGoodAt": "2026-12-28T18:46:09.709722+00:00"
     },
     "WA": {
       "code": "WA",
@@ -3353,7 +3353,7 @@
       "feedKind": "pending",
       "count": 105,
       "freshestDate": "2026-12-24",
-      "fetchedAt": "2026-12-28T17:39:54.830383+00:00",
+      "fetchedAt": "2026-12-28T18:46:11.088179+00:00",
       "sourceMeta": {
         "sectionRecords": 2070,
         "cannabisExcluded": 15,
@@ -3707,7 +3707,7 @@
       "newLast7": 13,
       "newLast30": 105,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:39:54.830383+00:00"
+      "lastGoodAt": "2026-12-28T18:46:11.088179+00:00"
     },
     "CO": {
       "code": "CO",
@@ -3716,7 +3716,7 @@
       "feedKind": "newly-issued",
       "count": 375,
       "freshestDate": "2026-11-30",
-      "fetchedAt": "2026-12-28T17:39:55.334255+00:00",
+      "fetchedAt": "2026-12-28T18:46:11.893283+00:00",
       "sourceMeta": {
         "rawRows": 527,
         "tobaccoOrEventExcluded": 97
@@ -4068,7 +4068,7 @@
       "newLast7": 0,
       "newLast30": 9,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:39:55.334255+00:00"
+      "lastGoodAt": "2026-12-28T18:46:11.893283+00:00"
     },
     "MO": {
       "code": "MO",
@@ -4077,7 +4077,7 @@
       "feedKind": "newly-issued",
       "count": 140,
       "freshestDate": "2026-12-25",
-      "fetchedAt": "2026-12-28T17:39:55.993501+00:00",
+      "fetchedAt": "2026-12-28T18:46:12.498730+00:00",
       "sourceMeta": {
         "rawRows": 299,
         "closedOrInactiveExcluded": 78
@@ -4419,7 +4419,7 @@
       "newLast7": 42,
       "newLast30": 140,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:39:55.993501+00:00"
+      "lastGoodAt": "2026-12-28T18:46:12.498730+00:00"
     },
     "FL": {
       "code": "FL",
@@ -4428,7 +4428,7 @@
       "feedKind": "newly-issued",
       "count": 1105,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-28T17:39:56.777042+00:00",
+      "fetchedAt": "2026-12-28T18:46:13.405855+00:00",
       "sourceMeta": {
         "rawRows": 52571,
         "windowDays": 90,
@@ -5027,7 +5027,7 @@
       "newLast7": 30,
       "newLast30": 260,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:39:56.777042+00:00"
+      "lastGoodAt": "2026-12-28T18:46:13.405855+00:00"
     },
     "OH": {
       "code": "OH",
@@ -5036,7 +5036,7 @@
       "feedKind": "pending",
       "count": 1536,
       "freshestDate": "2026-12-27",
-      "fetchedAt": "2026-12-28T17:41:03.471690+00:00",
+      "fetchedAt": "2026-12-28T18:47:17.926498+00:00",
       "sourceMeta": {
         "modelName": "DOLC Public Data Model",
         "lastRefreshTime": "2026-12-28T13:07:56.723",
@@ -5750,7 +5750,7 @@
       "newLast7": 22,
       "newLast30": 156,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:41:03.471690+00:00"
+      "lastGoodAt": "2026-12-28T18:47:17.926498+00:00"
     },
     "NC": {
       "code": "NC",
@@ -5759,7 +5759,7 @@
       "feedKind": "pending",
       "count": 323,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-28T17:44:58.047589+00:00",
+      "fetchedAt": "2026-12-28T18:51:07.392965+00:00",
       "sourceMeta": {
         "searchTotalVenuePending": 326,
         "uniqueItemIds": 326,
@@ -6173,28 +6173,28 @@
       "newLast7": 18,
       "newLast30": 155,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:44:58.047589+00:00"
+      "lastGoodAt": "2026-12-28T18:51:07.392965+00:00"
     },
     "AZ": {
       "code": "AZ",
       "slug": "arizona",
       "name": "Arizona",
       "feedKind": "mixed",
-      "count": 278,
-      "freshestDate": "2026-12-24",
-      "fetchedAt": "2026-12-28T17:47:15.377275+00:00",
+      "count": 279,
+      "freshestDate": "2026-12-28",
+      "fetchedAt": "2026-12-28T18:53:07.983358+00:00",
       "sourceMeta": {
-        "rawRows90d": 4478,
+        "rawRows90d": 4481,
         "classification": {
-          "excluded_nonvenue_addon": 2234,
+          "excluded_nonvenue_addon": 2235,
           "venue_renewal_transfer_amendment": 1838,
-          "venue_not_active": 121,
+          "venue_not_active": 122,
           "new_venue_issued": 173,
-          "pending_interim": 111,
+          "pending_interim": 112,
           "interim_not_active": 1
         },
-        "inpRows120d": 135,
-        "inpActive": 116,
+        "inpRows120d": 136,
+        "inpActive": 117,
         "issuedWindowDays": 90,
         "inpWindowDays": 120,
         "cadence": "DLLC guest search live database; no pending feed published"
@@ -6226,11 +6226,11 @@
           "count": 11
         },
         {
-          "name": "Mohave",
-          "count": 10
+          "name": "Pinal",
+          "count": 11
         },
         {
-          "name": "Pinal",
+          "name": "Mohave",
           "count": 10
         },
         {
@@ -6253,7 +6253,7 @@
       "permitTypes": [
         {
           "type": "INP Interim Permit",
-          "count": 109
+          "count": 110
         },
         {
           "type": "012 Restaurant",
@@ -6302,10 +6302,10 @@
       ],
       "statuses": {
         "Issued (new)": 169,
-        "Pending (Interim Permit)": 109
+        "Pending (Interim Permit)": 110
       },
       "venueCategories": {
-        "Bar / on-premise": 117,
+        "Bar / on-premise": 118,
         "Restaurant": 108,
         "Grocery": 38,
         "Producer (brewery/winery/distillery)": 8,
@@ -6314,18 +6314,26 @@
         "Other / unclassified": 1,
         "Private club": 1
       },
-      "pendingCount": 109,
+      "pendingCount": 110,
       "issuedCount": 169,
       "statusStages": {
         "issued": 169,
-        "in_review": 109
+        "in_review": 110
       },
       "eventTypes": {
         "newly_issued": 169,
-        "new_application": 109
+        "new_application": 110
       },
-      "queueOpen": 109,
+      "queueOpen": 110,
       "samples": [
+        {
+          "date": "2026-12-28",
+          "name": "L•• VE•••• L••",
+          "permitType": "INP Interim Permit",
+          "city": "Casa Grande",
+          "area": "Pinal",
+          "status": "Pending (Interim Permit)"
+        },
         {
           "date": "2026-12-24",
           "name": "OT•• TO•••• L••",
@@ -6355,14 +6363,6 @@
           "name": "TO••• MO•••• TE••• L••",
           "permitType": "INP Interim Permit",
           "city": "Tempe",
-          "area": "Maricopa",
-          "status": "Pending (Interim Permit)"
-        },
-        {
-          "date": "2026-12-23",
-          "name": "HO•••• AR•••• L••",
-          "permitType": "INP Interim Permit",
-          "city": "Mesa",
           "area": "Maricopa",
           "status": "Pending (Interim Permit)"
         }
@@ -6523,10 +6523,10 @@
           "freshestDate": "2026-12-21"
         }
       },
-      "newLast7": 18,
-      "newLast30": 87,
+      "newLast7": 19,
+      "newLast30": 88,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:47:15.377275+00:00"
+      "lastGoodAt": "2026-12-28T18:53:07.983358+00:00"
     },
     "IL": {
       "code": "IL",
@@ -6535,7 +6535,7 @@
       "feedKind": "mixed",
       "count": 87,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2026-12-28T17:47:16.352246+00:00",
+      "fetchedAt": "2026-12-28T18:53:09.208694+00:00",
       "sourceMeta": {
         "issuedRawRows": 67,
         "issuedWindowDays": 90,
@@ -6694,7 +6694,7 @@
       "newLast7": 3,
       "newLast30": 32,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:47:16.352246+00:00"
+      "lastGoodAt": "2026-12-28T18:53:09.208694+00:00"
     },
     "MI": {
       "code": "MI",
@@ -6703,7 +6703,7 @@
       "feedKind": "mixed",
       "count": 238,
       "freshestDate": "",
-      "fetchedAt": "2026-12-28T17:47:19.369750+00:00",
+      "fetchedAt": "2026-12-28T18:53:12.207117+00:00",
       "sourceMeta": {
         "rawVenueRows": 28013,
         "venueBusinesses": 17209,
@@ -7033,24 +7033,24 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:47:19.369750+00:00"
+      "lastGoodAt": "2026-12-28T18:53:12.207117+00:00"
     },
     "TN": {
       "code": "TN",
       "slug": "tennessee",
       "name": "Tennessee",
       "feedKind": "newly-issued",
-      "count": 211,
+      "count": 212,
       "freshestDate": "2026-12-26",
-      "fetchedAt": "2026-12-28T17:47:34.083328+00:00",
+      "fetchedAt": "2026-12-28T18:53:25.162446+00:00",
       "sourceMeta": {
-        "rawRows": 66270,
+        "rawRows": 66269,
         "uniqueLicenses": 14230,
         "issuedWindowDays": 90,
         "cutoff": "2026-09-29",
         "excluded": {
-          "not_active": 4619,
-          "outside_window": 6998,
+          "not_active": 4625,
+          "outside_window": 6991,
           "nonvenue": 2394,
           "duplicate_business_address": 1
         },
@@ -7060,7 +7060,7 @@
       "topAreas": [
         {
           "name": "Davidson",
-          "count": 45
+          "count": 46
         },
         {
           "name": "Shelby",
@@ -7110,7 +7110,7 @@
       "permitTypes": [
         {
           "type": "LBD Restaurant",
-          "count": 105
+          "count": 106
         },
         {
           "type": "LBD Limited Service",
@@ -7146,10 +7146,10 @@
         }
       ],
       "statuses": {
-        "Recently issued": 211
+        "Recently issued": 212
       },
       "venueCategories": {
-        "Restaurant": 133,
+        "Restaurant": 134,
         "Grocery": 23,
         "Caterer / event venue": 19,
         "Liquor / package store": 15,
@@ -7158,12 +7158,12 @@
         "Private club": 1
       },
       "pendingCount": 0,
-      "issuedCount": 211,
+      "issuedCount": 212,
       "statusStages": {
-        "issued": 211
+        "issued": 212
       },
       "eventTypes": {
-        "newly_issued": 211
+        "newly_issued": 212
       },
       "queueOpen": 0,
       "samples": [
@@ -7173,6 +7173,14 @@
           "permitType": "LBD Restaurant",
           "city": "Harrogate",
           "area": "Claiborne",
+          "status": "Recently issued"
+        },
+        {
+          "date": "2026-12-23",
+          "name": "Su••• Tr••• T•• I••",
+          "permitType": "LBD Restaurant",
+          "city": "Nashville",
+          "area": "Davidson",
           "status": "Recently issued"
         },
         {
@@ -7198,14 +7206,6 @@
           "city": "Kingsport",
           "area": "Sullivan",
           "status": "Recently issued"
-        },
-        {
-          "date": "2026-12-22",
-          "name": "Br••• Ov•• Pi••• O•• Oa•••• I••",
-          "permitType": "LBD Restaurant",
-          "city": "Oakland",
-          "area": "Fayette",
-          "status": "Recently issued"
         }
       ],
       "metros": {
@@ -7213,11 +7213,11 @@
           "slug": "nashville",
           "name": "Nashville",
           "label": "Nashville (Davidson County)",
-          "count": 45,
+          "count": 46,
           "permitTypes": [
             {
               "type": "LBD Restaurant",
-              "count": 17
+              "count": 18
             },
             {
               "type": "LBD Caterer",
@@ -7251,6 +7251,14 @@
           "samples": [
             {
               "date": "2026-12-23",
+              "name": "Su••• Tr••• T•• I••",
+              "permitType": "LBD Restaurant",
+              "city": "Nashville",
+              "area": "Davidson",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-23",
               "name": "Ba•• Co•••• L••",
               "permitType": "LBD Limited Service",
               "city": "Nashville",
@@ -7276,14 +7284,6 @@
             {
               "date": "2026-12-17",
               "name": "We•••• Sp•••• Lo•••• L••",
-              "permitType": "LBD Restaurant",
-              "city": "Nashville",
-              "area": "Davidson",
-              "status": "Recently issued"
-            },
-            {
-              "date": "2026-12-15",
-              "name": "S•• Pi•••• Li•••• He••• L••",
               "permitType": "LBD Restaurant",
               "city": "Nashville",
               "area": "Davidson",
@@ -7510,10 +7510,10 @@
           "freshestDate": "2026-12-11"
         }
       },
-      "newLast7": 7,
-      "newLast30": 47,
+      "newLast7": 8,
+      "newLast30": 48,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:47:34.083328+00:00"
+      "lastGoodAt": "2026-12-28T18:53:25.162446+00:00"
     },
     "NJ": {
       "code": "NJ",
@@ -7522,7 +7522,7 @@
       "feedKind": "newly-issued",
       "count": 90,
       "freshestDate": "2026-12-01",
-      "fetchedAt": "2026-12-28T17:47:36.696033+00:00",
+      "fetchedAt": "2026-12-28T18:53:28.392084+00:00",
       "sourceMeta": {
         "snapshots": [
           "2026-09-08",
@@ -7967,7 +7967,7 @@
       "newLast7": 0,
       "newLast30": 34,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-28T17:47:36.696033+00:00"
+      "lastGoodAt": "2026-12-28T18:53:28.392084+00:00"
     }
   }
 }
