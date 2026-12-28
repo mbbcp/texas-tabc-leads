@@ -5,19 +5,19 @@
     "datasetId": "mxm5-tdpj",
     "api": "https://data.texas.gov/resource/mxm5-tdpj.json",
     "page": "https://data.texas.gov/dataset/Pending-Original-New-Primary-and-Subordinate-Licen/mxm5-tdpj",
-    "sourceUpdatedAt": "2026-12-27T12:55:08.000Z"
+    "sourceUpdatedAt": "2026-12-28T12:55:04.000Z"
   },
-  "generatedAt": "2026-12-27T20:54:44.904Z",
+  "generatedAt": "2026-12-28T17:47:38.527Z",
   "statewide": {
-    "total": 776,
-    "primaryApplications": 535,
+    "total": 777,
+    "primaryApplications": 536,
     "subordinateApplications": 241,
-    "retailVenueApplications": 499,
-    "filedLast30Days": 543,
-    "filedLast90Days": 694,
+    "retailVenueApplications": 500,
+    "filedLast30Days": 538,
+    "filedLast90Days": 695,
     "statuses": {
-      "Pending – In Review": 679,
-      "Received": 97
+      "Pending – In Review": 684,
+      "Received": 93
     },
     "licenseTypes": [
       {
@@ -35,7 +35,7 @@
       {
         "code": "BG",
         "name": "Wine and Malt Beverage Retailer's Permit",
-        "count": 119,
+        "count": 120,
         "subordinate": false
       },
       {
@@ -201,6 +201,15 @@
     ],
     "countyCount": 117,
     "samples": [
+      {
+        "filed": "2026-12-27",
+        "tradeName": "The Gym Diner",
+        "licenseType": "BG",
+        "licenseName": "Wine and Malt Beverage Retailer's Permit",
+        "city": "Abilene",
+        "county": "Taylor",
+        "status": "Received"
+      },
       {
         "filed": "2026-12-26",
         "tradeName": "Motleys Liquor",
@@ -496,7 +505,7 @@
         "licenseName": "Local Distributor's Permit",
         "city": "Dallas",
         "county": "Dallas",
-        "status": "Received"
+        "status": "Pending – In Review"
       },
       {
         "filed": "2026-12-22",
@@ -505,7 +514,7 @@
         "licenseName": "Package Store Permit",
         "city": "Dallas",
         "county": "Dallas",
-        "status": "Received"
+        "status": "Pending – In Review"
       },
       {
         "filed": "2026-12-22",
@@ -551,15 +560,6 @@
         "city": "Schertz",
         "county": "Guadalupe",
         "status": "Pending – In Review"
-      },
-      {
-        "filed": "2026-12-22",
-        "tradeName": "Twin Peaks",
-        "licenseType": "MB",
-        "licenseName": "Mixed Beverage Permit",
-        "city": "San Angelo",
-        "county": "Tom Green",
-        "status": "Received"
       }
     ]
   },
@@ -662,7 +662,7 @@
           "licenseName": "Local Distributor's Permit",
           "city": "Dallas",
           "county": "Dallas",
-          "status": "Received"
+          "status": "Pending – In Review"
         },
         {
           "filed": "2026-12-22",
@@ -671,7 +671,7 @@
           "licenseName": "Package Store Permit",
           "city": "Dallas",
           "county": "Dallas",
-          "status": "Received"
+          "status": "Pending – In Review"
         },
         {
           "filed": "2026-12-22",
@@ -749,7 +749,7 @@
           "licenseName": "Wine-Only Package Store Permit",
           "city": "Lago Vista",
           "county": "Travis",
-          "status": "Received"
+          "status": "Pending – In Review"
         },
         {
           "filed": "2026-12-21",
@@ -1356,7 +1356,7 @@
       "county": "Dallas",
       "total": 72,
       "primaryApplications": 39,
-      "filedLast30Days": 54
+      "filedLast30Days": 51
     },
     {
       "county": "Travis",
@@ -1422,7 +1422,7 @@
       "county": "Williamson",
       "total": 15,
       "primaryApplications": 12,
-      "filedLast30Days": 9
+      "filedLast30Days": 8
     },
     {
       "county": "Fort Bend",
@@ -1524,7 +1524,13 @@
       "county": "Starr",
       "total": 5,
       "primaryApplications": 4,
-      "filedLast30Days": 5
+      "filedLast30Days": 4
+    },
+    {
+      "county": "Taylor",
+      "total": 5,
+      "primaryApplications": 5,
+      "filedLast30Days": 3
     },
     {
       "county": "Webb",
@@ -1573,12 +1579,6 @@
       "total": 4,
       "primaryApplications": 2,
       "filedLast30Days": 4
-    },
-    {
-      "county": "Taylor",
-      "total": 4,
-      "primaryApplications": 4,
-      "filedLast30Days": 2
     },
     {
       "county": "Atascosa",
@@ -1698,7 +1698,7 @@
       "county": "Hill",
       "total": 2,
       "primaryApplications": 2,
-      "filedLast30Days": 2
+      "filedLast30Days": 1
     },
     {
       "county": "Hood",
@@ -2311,11 +2311,11 @@
       "primaryApplications": 39,
       "subordinateApplications": 33,
       "retailVenueApplications": 37,
-      "filedLast30Days": 54,
+      "filedLast30Days": 51,
       "filedLast90Days": 66,
       "statuses": {
-        "Pending – In Review": 59,
-        "Received": 13
+        "Pending – In Review": 61,
+        "Received": 11
       },
       "licenseTypes": [
         {
@@ -2436,7 +2436,7 @@
           "licenseName": "Local Distributor's Permit",
           "city": "Dallas",
           "county": "Dallas",
-          "status": "Received"
+          "status": "Pending – In Review"
         },
         {
           "filed": "2026-12-22",
@@ -2445,7 +2445,7 @@
           "licenseName": "Package Store Permit",
           "city": "Dallas",
           "county": "Dallas",
-          "status": "Received"
+          "status": "Pending – In Review"
         },
         {
           "filed": "2026-12-22",
@@ -2542,8 +2542,8 @@
       "filedLast30Days": 38,
       "filedLast90Days": 46,
       "statuses": {
-        "Pending – In Review": 41,
-        "Received": 7
+        "Pending – In Review": 42,
+        "Received": 6
       },
       "licenseTypes": [
         {
@@ -2655,7 +2655,7 @@
           "licenseName": "Wine-Only Package Store Permit",
           "city": "Lago Vista",
           "county": "Travis",
-          "status": "Received"
+          "status": "Pending – In Review"
         },
         {
           "filed": "2026-12-21",
