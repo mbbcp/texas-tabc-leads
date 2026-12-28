@@ -1,4 +1,7 @@
 // GET /api/sample-csv?state=TX|CA|...|ALL[&enriched=1]
+// Every sample carries the Est. Project Budget band columns (estimated
+// planning band from venue/permit type, not a disclosed budget — same
+// deterministic model as the enriched subscriber file).
 // enriched=1 adds the Contact Enrichment columns populated on EVERY row with
 // illustrative example contacts (fictional names, 555 numbers, example.com
 // emails) showing the format; real enriched files carry researched contacts.
@@ -10,6 +13,7 @@
 import type { Env as BaseEnv } from "../_lib/shared";
 import { lookupUrls } from "../../scripts/lib/lookup-urls.mjs";
 import { STATES } from "../../scripts/lib/states-meta.mjs";
+import { budgetForPermit } from "../../scripts/lib/budget.mjs";
 
 interface Env extends BaseEnv {
   ASSETS?: { fetch: (req: Request) => Promise<Response> };
@@ -62,8 +66,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     const age = Math.floor((Date.parse(new Date().toISOString().slice(0, 10)) - Date.parse(d)) / 864e5);
     return age <= 0 ? "New Today" : age <= 7 ? "New This Week" : age <= 30 ? "New This Month" : "Earlier in Window";
   };
+  const BUDGET_HEADER = ["Est. Project Budget", "Budget Basis", "Budget Confidence"];
   const header = ["State", "Date", "First Seen", "New Cohort", "Business (masked)", "Permit Type", "City", "County / Area", "Status", "Street Address",
-    "google_search_url", "google_maps_url", "entity_lookup_url", ...(enriched ? ENRICHMENT_HEADER : [])];
+    "google_search_url", "google_maps_url", "entity_lookup_url", ...BUDGET_HEADER, ...(enriched ? ENRICHMENT_HEADER : [])];
   const lines = [header.map(cell).join(",")];
   // Illustrative example contacts for the enriched sample: fictional people in
   // realistic format, varied by row (some phone-only, some email-only, as in
@@ -105,11 +110,15 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       seen.add(key);
       rows.push(r);
     }
+    const feedKind = String((STATES.find((x: any) => x.code === code) as any)?.feedKind || "");
     for (const r of rows) {
       const look = lookupUrls(code, { city: r.city || r.area || "" }, { redacted: true });
+      const permitLabel = decodePermit(code, r.permitType);
+      const budget = budgetForPermit({ permitName: permitLabel, permitType: r.permitType, status: r.status, feedKind });
       lines.push([
-        STATE_NAMES[code] + " (" + code + ")", String(r.date || "").slice(0, 10), String(r.date || "").slice(0, 10), cohortOf(r.date), r.name || "", decodePermit(code, r.permitType), cleanLabel(r.city), cleanLabel(r.area), cleanLabel(r.status),
+        STATE_NAMES[code] + " (" + code + ")", String(r.date || "").slice(0, 10), String(r.date || "").slice(0, 10), cohortOf(r.date), r.name || "", permitLabel, cleanLabel(r.city), cleanLabel(r.area), cleanLabel(r.status),
         "Subscribers only", look.google_search_url, look.google_maps_url, look.entity_lookup_url,
+        budget.estProjectBudget, budget.budgetBasis, budget.budgetConfidence,
         ...(enriched ? exampleContact() : []),
       ].map(cell).join(","));
     }

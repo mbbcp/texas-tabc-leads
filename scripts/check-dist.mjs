@@ -163,9 +163,14 @@ try {
   const kf = (await readFile(path.join(dist, key + ".txt"), "utf8")).trim();
   if (kf !== key) errors.push("IndexNow key file content mismatch");
 } catch { errors.push("IndexNow key file missing"); }
+for (const rel of ["index.html", "pricing/index.html", "free-sample/index.html", "methodology/index.html"]) {
+  const html = await readFile(path.join(dist, rel), "utf8").catch(() => "");
+  if (!html.includes("Est. Project Budget")) errors.push(rel + ": missing Est. Project Budget column copy");
+  if (!html.includes("not a disclosed budget")) errors.push(rel + ": missing budget caveat");
+}
 for (const f of ["llms.txt", "llms-full.txt"]) {
   const t = await readFile(path.join(dist, f), "utf8").catch(() => "");
-  for (const need of ["google_search_url", "google_maps_url", "entity_lookup_url", "$9.99", "$99.50", "$19.99", "$199", "TX", "MO"]) if (!t.includes(need)) errors.push(f + " missing " + need);
+  for (const need of ["google_search_url", "google_maps_url", "entity_lookup_url", "Est. Project Budget", "not a disclosed budget", "$9.99", "$99.50", "$19.99", "$199", "TX", "MO"]) if (!t.includes(need)) errors.push(f + " missing " + need);
 }
 
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }

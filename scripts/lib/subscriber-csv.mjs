@@ -12,6 +12,7 @@ import { fetchPendingApplications } from "./tabc.mjs";
 import { LOOKUP_COLUMNS, lookupUrls } from "./lookup-urls.mjs";
 import { venueCategory, statusStage, eventType, isNonVenueRow, normalizeAddressFields } from "./harmonize.mjs";
 import { dedupeLocations } from "./dedupe.mjs";
+import { BUDGET_COLUMNS, budgetEstimate } from "./budget.mjs";
 import { loadEnrichmentCacheRemote } from "./lead-library-store.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -272,7 +273,9 @@ export async function buildSubscriberCsv(coverage, opts = {}) {
     String(b.date || "").localeCompare(String(a.date || "")) ||
     String(a.state).localeCompare(String(b.state)) ||
     String(a.name || "").localeCompare(String(b.name || "")));
-  const columns = enriched ? [...COLUMNS, ...ENRICHMENT_COLUMNS] : COLUMNS;
+  // Budget band columns ride with Contact Enrichment (Michael, 2026-12-28):
+  // enriched delivery + free samples carry them; the standard file does not.
+  const columns = enriched ? [...COLUMNS, ...BUDGET_COLUMNS, ...ENRICHMENT_COLUMNS] : COLUMNS;
   const lines = [columns.map(([, h]) => cell(h)).join(",")];
   for (const r of windowed) {
     const rec = {
@@ -289,7 +292,13 @@ export async function buildSubscriberCsv(coverage, opts = {}) {
       eventType: eventType(r.status, FEED_KIND[r.state]),
     };
     Object.assign(rec, lookupUrls(r.state, rec));
-    if (enriched) Object.assign(rec, enrichmentFields(cache, r));
+    if (enriched) {
+      Object.assign(rec, budgetEstimate({
+        category: rec.venueCategory, event: rec.eventType,
+        permitText: rec.permitName + " " + (r.permitType || ""), statusText: r.status || "",
+      }));
+      Object.assign(rec, enrichmentFields(cache, r));
+    }
     lines.push(columns.map(([k]) => cell(rec[k])).join(","));
   }
   return { csv: lines.join("\r\n") + "\r\n", count: windowed.length, totalCount, windowDays, coverage: cov, missing, seeded: sel.seeded, expectedMonthly: sel.expectedMonthly, windowCount: sel.windowCount, cohorts };
