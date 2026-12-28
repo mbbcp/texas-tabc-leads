@@ -120,7 +120,7 @@ $99.50/mo billed $1,194/yr (Save 50% badge honest). Enrichment +$19.99/mo
 state / +$100/mo national; annual +$119.88/yr / +$600/yr. Library one-time
 $49-$99 state / $149 national. CPL: National annual year one
 1194/(17161+2115*12)=2.8c; monthly first file 199/4230=4.7c; vs $70-150
-elsewhere = 1,500-5,000x. Copy: pre-vetted highly targeted, budget +
+elsewhere = 2,000-4,500x. Copy: pre-vetted highly targeted, budget +
 willingness to spend, opening next 1-9 months; launch pricing will increase.
 
 
