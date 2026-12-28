@@ -113,9 +113,9 @@ for (const s of subs) {
     ? (LEGACY_METRO_LABELS[cov.coverage] || cov.coverage) + ", Texas"
     : cov.coverage === "ALL" ? "all 18 live states (National)" : coverageLabel(cov.coverage);
   const fileTag = cov.kind === "legacy-metro" ? "tx-" + cov.coverage : cov.coverage === "ALL" ? "national" : cov.coverage.toLowerCase();
-  let csv, count;
+  let csv, count, cohorts;
   try {
-    ({ csv, count } = await csvFor(cov, !!s.enriched, fullLibrary));
+    ({ csv, count, cohorts } = await csvFor(cov, !!s.enriched, fullLibrary));
   } catch (e) {
     failed++;
     console.error(`Skipping subscriber ${s.id}: ${e.message}`);
@@ -143,7 +143,7 @@ for (const s of subs) {
         subject: welcome
           ? `Welcome to Liquor Permit Leads: your ${edition} ${label} liquor license leads`
           : `Liquor Permit Leads daily update (${edition}): ${label} liquor license leads (${today})`,
-        html: `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><p>${welcome ? "Thanks for subscribing to Liquor Permit Leads. " : ""}Attached is the latest <strong>${edition}</strong> list of ${scope}, cleaned into one consistent format and sorted newest first.${enriched ? " This is your Contact Enrichment file: it includes the Best Contact, role, phone, email, confidence, and evidence columns. You will not receive a separate standard file." : " This is the standard file (no contact-enrichment columns)."}</p><p><strong>${count}</strong> venues are included. ${windowNote}</p><p>You'll receive one refreshed ${edition} file every day while your subscription is active. To change coverage or cancel, just reply to this email.</p><p>— Liquor Permit Leads</p></div>`,
+        html: `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><p>${welcome ? "Thanks for subscribing to Liquor Permit Leads. " : ""}Attached is the latest <strong>${edition}</strong> list of ${scope}, cleaned into one consistent format and sorted newest first.${enriched ? " This is your Contact Enrichment file: it includes the Best Contact, role, phone, email, confidence, and evidence columns. You will not receive a separate standard file." : " This is the standard file (no contact-enrichment columns)."}</p><p><strong>${count}</strong> venues are included${cohorts ? ` — <strong>${cohorts["New Today"]}</strong> new today, <strong>${cohorts["New This Week"]}</strong> new this week, <strong>${cohorts["New This Month"]}</strong> new this month. Filter the <strong>New Cohort</strong> column to see only what's new; rows are sorted newest first` : ""}. ${windowNote}</p><p>You'll receive one refreshed ${edition} file every day while your subscription is active. To change coverage or cancel, just reply to this email.</p><p>— Liquor Permit Leads</p></div>`,
         attachments: [{ filename: `liquor-permit-leads-${fileTag}-${enriched ? "enriched" : "standard"}-${today}.csv`, content: Buffer.from(csv, "utf8").toString("base64") }],
       }),
     });

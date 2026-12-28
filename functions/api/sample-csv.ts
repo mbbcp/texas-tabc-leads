@@ -56,7 +56,13 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 
   const enriched = ["1", "true", "yes"].includes((url.searchParams.get("enriched") || "").toLowerCase());
   const ENRICHMENT_HEADER = ["Best Contact", "Contact Role", "Contact Phone", "Contact Email", "Contact Confidence", "Contact Evidence"];
-  const header = ["State", "Date", "Business (masked)", "Permit Type", "City", "County / Area", "Status", "Street Address",
+  const cohortOf = (date: unknown) => {
+    const d = String(date || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return "Earlier in Window";
+    const age = Math.floor((Date.parse(new Date().toISOString().slice(0, 10)) - Date.parse(d)) / 864e5);
+    return age <= 0 ? "New Today" : age <= 7 ? "New This Week" : age <= 30 ? "New This Month" : "Earlier in Window";
+  };
+  const header = ["State", "Date", "First Seen", "New Cohort", "Business (masked)", "Permit Type", "City", "County / Area", "Status", "Street Address",
     "google_search_url", "google_maps_url", "entity_lookup_url", ...(enriched ? ENRICHMENT_HEADER : [])];
   const lines = [header.map(cell).join(",")];
   // Illustrative example contacts for the enriched sample: fictional people in
@@ -102,7 +108,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     for (const r of rows) {
       const look = lookupUrls(code, { city: r.city || r.area || "" }, { redacted: true });
       lines.push([
-        STATE_NAMES[code] + " (" + code + ")", String(r.date || "").slice(0, 10), r.name || "", decodePermit(code, r.permitType), cleanLabel(r.city), cleanLabel(r.area), cleanLabel(r.status),
+        STATE_NAMES[code] + " (" + code + ")", String(r.date || "").slice(0, 10), String(r.date || "").slice(0, 10), cohortOf(r.date), r.name || "", decodePermit(code, r.permitType), cleanLabel(r.city), cleanLabel(r.area), cleanLabel(r.status),
         "Subscribers only", look.google_search_url, look.google_maps_url, look.entity_lookup_url,
         ...(enriched ? exampleContact() : []),
       ].map(cell).join(","));

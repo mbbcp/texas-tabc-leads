@@ -1,0 +1,12 @@
+import assert from "node:assert";
+import { cohortOf } from "./lib/subscriber-csv.mjs";
+const now = Date.parse("2026-12-28T15:00:00Z");
+assert.equal(cohortOf("2026-12-28", now), "New Today");
+assert.equal(cohortOf("2026-12-27", now), "New This Week");
+assert.equal(cohortOf("2026-12-21", now), "New This Week");
+assert.equal(cohortOf("2026-12-20", now), "New This Month");
+assert.equal(cohortOf("2026-11-28", now), "New This Month");
+assert.equal(cohortOf("2026-11-27", now), "Earlier in Window");
+assert.equal(cohortOf("", now), "Earlier in Window");
+assert.equal(cohortOf(null, now), "Earlier in Window");
+console.log("cohort tests pass");

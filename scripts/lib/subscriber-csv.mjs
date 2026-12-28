@@ -170,6 +170,20 @@ async function loadExpectedMonthly(coverage) {
   return 0;
 }
 
+// Cohort tagging (Michael, 2026-12-28): daily file repeats the rolling
+// window, so tag each row by first-seen age and sort newest cohort first.
+// Pure date math on cached first-seen — no re-research, no token cost.
+export const COHORTS = ["New Today", "New This Week", "New This Month", "Earlier in Window"];
+export function cohortOf(firstSeen, now = Date.now()) {
+  const d = String(firstSeen || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return "Earlier in Window";
+  const age = Math.floor((Date.parse(new Date(now).toISOString().slice(0, 10)) - Date.parse(d)) / 864e5);
+  if (age <= 0) return "New Today";
+  if (age <= 7) return "New This Week";
+  if (age <= 30) return "New This Month";
+  return "Earlier in Window";
+}
+
 const COLUMNS = [
   ["state", "State"],
   ["id", "Record ID"],
@@ -188,6 +202,7 @@ const COLUMNS = [
   ["eventType", "Event Type"],
   ["date", "Date"],
   ["firstSeen", "First Seen"],
+  ["newCohort", "New Cohort"],
   ["phone", "Phone"],
   ["alsoPermits", "Also Filed / Secondary Permits"],
   ...LOOKUP_COLUMNS,
@@ -249,7 +264,11 @@ export async function buildSubscriberCsv(coverage, opts = {}) {
   const sel = selectWindowedRows(rows, { windowDays, seedWindow: !!seedWindow, expectedMonthly });
   let windowed = sel.rows;
   if (sel.seeded) console.log(`Never-empty seed: ${cov} monthly file window=${sel.windowCount}, seeded ${windowed.length} most-recent records (expected ~${sel.expectedMonthly}/mo).`);
+  for (const r of windowed) r.newCohort = cohortOf(r.firstSeen);
+  const cohorts = Object.fromEntries(COHORTS.map((c) => [c, windowed.filter((r) => r.newCohort === c).length]));
   windowed.sort((a, b) =>
+    COHORTS.indexOf(a.newCohort) - COHORTS.indexOf(b.newCohort) ||
+    String(b.firstSeen || "").localeCompare(String(a.firstSeen || "")) ||
     String(b.date || "").localeCompare(String(a.date || "")) ||
     String(a.state).localeCompare(String(b.state)) ||
     String(a.name || "").localeCompare(String(b.name || "")));
@@ -273,5 +292,5 @@ export async function buildSubscriberCsv(coverage, opts = {}) {
     if (enriched) Object.assign(rec, enrichmentFields(cache, r));
     lines.push(columns.map(([k]) => cell(rec[k])).join(","));
   }
-  return { csv: lines.join("\r\n") + "\r\n", count: windowed.length, totalCount, windowDays, coverage: cov, missing, seeded: sel.seeded, expectedMonthly: sel.expectedMonthly, windowCount: sel.windowCount };
+  return { csv: lines.join("\r\n") + "\r\n", count: windowed.length, totalCount, windowDays, coverage: cov, missing, seeded: sel.seeded, expectedMonthly: sel.expectedMonthly, windowCount: sel.windowCount, cohorts };
 }
