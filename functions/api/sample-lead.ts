@@ -183,7 +183,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       const notify = env.LEAD_NOTIFY_EMAIL || "breezelichen87@mail.grokbot.com";
       const html = '<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><h2>Your free ' + esc(place) + " sample list from " + BRAND + "</h2>" +
         summaryHtml(summary, state, metro, site) + decoderHtml(state) +
-        "<p>Free sample lists are clean, deduplicated, and redacted, with license types shown in plain English. Subscribers receive every row with full business names, street addresses, and available contact details, delivered daily. " +
+        "<p>Free sample lists are clean, deduplicated, and redacted, with license types shown in plain English. Subscribers receive every row with full business names, street addresses, and available contact details, delivered by email — Single State weekly Mondays, National daily only with new names. " +
         '<a href="' + site + '/pricing/">See plans</a>.</p><p>— ' + BRAND + "</p></div>";
       const payload: Record<string, unknown> = {
         from: env.DELIVERY_FROM_EMAIL || BRAND + " <onboarding@resend.dev>",

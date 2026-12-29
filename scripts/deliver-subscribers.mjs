@@ -23,6 +23,7 @@ import { buildSubscriberCsv, coverageLabel, isLiveState } from "./lib/subscriber
 import { persistFirstSeenFromDisk } from "./persist-first-seen.mjs";
 import { persistLeadLibraryFromDisk } from "./persist-lead-library.mjs";
 import { dedupeSubscribers } from "./lib/delivery-dedupe.mjs";
+import { cadenceFor, shouldSend } from "./lib/delivery-cadence.mjs";
 
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY } = process.env;
 const FROM = process.env.DELIVERY_FROM_EMAIL || "Liquor Permit Leads <leads@example.com>";
@@ -57,7 +58,7 @@ export function coverageFor(s) {
 }
 
 async function readSubscribers() {
-  let res = await sb("subscribers?status=eq.active&select=id,email,plan,metro,state_code,enriched,billing_interval,library_access,welcome_sent_at");
+  let res = await sb("subscribers?status=eq.active&select=id,email,plan,metro,state_code,enriched,billing_interval,library_access,welcome_sent_at,delivery_cadence,created_at");
   if (!res.ok) res = await sb("subscribers?status=eq.active&select=id,email,plan,metro,state_code,enriched,welcome_sent_at");
   if (!res.ok) res = await sb("subscribers?status=eq.active&select=id,email,plan,metro,state_code,welcome_sent_at");
   if (!res.ok) {
@@ -103,7 +104,7 @@ async function csvFor(cov, enriched = false, fullLibrary = true) {
 }
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let sent = 0, failed = 0;
+let sent = 0, failed = 0, skipped = 0;
 const today = new Date().toISOString().slice(0, 10);
 
 for (const s of subs) {
@@ -123,13 +124,16 @@ for (const s of subs) {
     continue;
   }
   const welcome = !s.welcome_sent_at;
+  const cadence = cadenceFor(s, cov);
+  const decision = shouldSend({ cadence, cohorts, welcome });
+  if (!decision.send) { skipped++; console.log(`Skip ${s.email} ${fileTag}: ${decision.reason} (cadence=${cadence})`); continue; }
   const enriched = !!s.enriched;
   const edition = enriched ? "Enriched" : "Standard";
-  if (DRY) { console.log(`[dry-run] ${s.email} plan=${s.plan} state_code=${s.state_code ?? "-"} billing=${s.billing_interval ?? "monthly"} library=${fullLibrary ? "full" : "30d"} enriched=${enriched} edition=${edition} merged=${(s._mergedIds||[]).length} -> ${fileTag} (${count} rows)`); continue; }
-  let log = { subscriber_id: s.id, email: s.email, kind: welcome ? "welcome" : "daily", metro: fileTag, row_count: count };
+  if (DRY) { console.log(`[dry-run] ${s.email} plan=${s.plan} cadence=${cadence} decision=${decision.reason} enriched=${enriched} -> ${fileTag} (${count} rows, newToday=${cohorts?.["New Today"] ?? "?"})`); continue; }
+  let log = { subscriber_id: s.id, email: s.email, kind: welcome ? "welcome" : cadence, metro: fileTag, row_count: count };
   const windowNote = fullLibrary
-    ? "Your annual plan includes the last year of records plus the next year of new filings — the full queue, refreshed daily."
-    : "Your monthly plan covers last month plus the current month, refreshed daily — where filings aren't dated, each file covers the most recent two months, so it is never empty. Annual billing includes the last year plus the next year; the full library (last year) is also a one-time add-on.";
+    ? "Your annual plan includes the last year of records plus the next year of new filings — the full queue, refreshed every day."
+    : "Your monthly plan covers last month plus the current month, refreshed every day — where filings aren't dated, each file covers the most recent two months, so it is never empty. Annual billing includes the last year plus the next year; the full library (last year) is also a one-time add-on.";
   const scope = cov.coverage === "ALL" && cov.kind === "multi"
     ? "pending liquor license applications (and newly issued licenses where states publish those instead) across all 18 live states"
     : "liquor license records for " + esc(label);
@@ -142,8 +146,8 @@ for (const s of subs) {
         to: [s.email],
         subject: welcome
           ? `Welcome to Liquor Permit Leads: your ${edition} ${label} liquor license leads`
-          : `Liquor Permit Leads daily update (${edition}): ${label} liquor license leads (${today})`,
-        html: `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><p>${welcome ? "Thanks for subscribing to Liquor Permit Leads. " : ""}Attached is the latest <strong>${edition}</strong> list of ${scope}, cleaned into one consistent format and sorted newest first.${enriched ? " This is your Contact Enrichment file: it includes the Est. Project Budget band, Budget Basis, and Budget Confidence columns (estimated planning bands based on venue/permit type, not disclosed budgets — sort or filter on them to prioritize bigger projects), plus the Best Contact, role, phone, email, confidence, and evidence columns. You will not receive a separate standard file." : " This is the standard file (no contact-enrichment or budget-band columns)."}</p><p><strong>${count}</strong> venues are included${cohorts ? ` — <strong>${cohorts["New Today"]}</strong> new today, <strong>${cohorts["New This Week"]}</strong> new this week, <strong>${cohorts["New This Month"]}</strong> new this month. Filter the <strong>New Cohort</strong> column to see only what's new; rows are sorted newest first` : ""}. ${windowNote}</p><p>You'll receive one refreshed ${edition} file every day while your subscription is active. To change coverage or cancel, just reply to this email.</p><p>— Liquor Permit Leads</p></div>`,
+          : cadence === "weekly" ? `Liquor Permit Leads weekly digest (${edition}): ${label} liquor license leads (${today})` : `Liquor Permit Leads daily update (${edition}): ${label} liquor license leads (${today})`,
+        html: `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><p>${welcome ? "Thanks for subscribing to Liquor Permit Leads. " : ""}Attached is the latest <strong>${edition}</strong> list of ${scope}, cleaned into one consistent format and sorted newest first.${enriched ? " This is your Contact Enrichment file: it includes the Est. Project Budget band, Budget Basis, and Budget Confidence columns (estimated planning bands based on venue/permit type, not disclosed budgets — sort or filter on them to prioritize bigger projects), plus the Best Contact, role, phone, email, confidence, and evidence columns. You will not receive a separate standard file." : " This is the standard file (no contact-enrichment or budget-band columns)."}</p><p><strong>${count}</strong> venues are included${cohorts ? ` — <strong>${cohorts["New Today"]}</strong> new today, <strong>${cohorts["New This Week"]}</strong> new this week, <strong>${cohorts["New This Month"]}</strong> new this month. Filter the <strong>New Cohort</strong> column to see only what's new; rows are sorted newest first` : ""}. ${windowNote}</p><p>${cadence === "weekly" ? "You'll receive one refreshed " + edition + " file every Monday. Filter the New Cohort column for new names this week." : "You'll receive a refreshed " + edition + " file on days with new names — never a daily email with nothing new."} Change cadence anytime on your account page. To change coverage or cancel, just reply to this email.</p><p>— Liquor Permit Leads</p></div>`,
         attachments: [{ filename: `liquor-permit-leads-${fileTag}-${enriched ? "enriched" : "standard"}-${today}.csv`, content: Buffer.from(csv, "utf8").toString("base64") }],
       }),
     });
@@ -159,5 +163,5 @@ for (const s of subs) {
   }
   await sb("deliveries", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(log) });
 }
-console.log(`Deliveries sent: ${sent}, failed: ${failed}`);
+console.log(`Deliveries sent: ${sent}, skipped (cadence/no-new): ${skipped}, failed: ${failed}`);
 if (failed && !sent) process.exit(1);

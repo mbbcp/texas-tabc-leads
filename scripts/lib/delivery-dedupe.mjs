@@ -28,6 +28,8 @@ export function dedupeSubscribers(subs, coverageFor) {
     }
     // Welcome if any row in the group has not had its welcome file yet.
     if (rows.some((s) => !s.welcome_sent_at)) primary.welcome_sent_at = null;
+    // Cadence: explicit daily wins over weekly over plan default.
+    primary.delivery_cadence = rows.some((s)=>s.delivery_cadence==='daily') ? 'daily' : rows.some((s)=>s.delivery_cadence==='weekly') ? 'weekly' : (primary.delivery_cadence || null);
     primary._mergedIds = rows.map((s) => s.id);
     out.push(primary);
   }

@@ -170,7 +170,7 @@ export async function sendCsvEmail(env: Env, opts: { to: string; metro: string; 
   const today = new Date().toISOString().slice(0, 10);
   const subject = opts.kind === "welcome"
     ? `Welcome to ${BRAND}: your Standard ${label} pending liquor license leads`
-    : `${BRAND} daily update (Standard): ${label} pending liquor license leads (${today})`;
+    : `${BRAND} weekly digest (Standard): ${label} pending liquor license leads (${today})`;
   const intro = opts.kind === "welcome"
     ? `Thanks for subscribing to ${BRAND}. Attached is the latest list of pending Texas Alcoholic Beverage Commission (TABC) applications for ${label}.`
     : `Attached is today's refreshed list of pending TABC applications for ${label}.`;
@@ -178,7 +178,7 @@ export async function sendCsvEmail(env: Env, opts: { to: string; metro: string; 
 <p>${escapeHtml(intro)}</p>
 <p><strong>${opts.count}</strong> pending applications are included in the attached CSV, newest filings first.</p>
 <p>Columns include application ID, license type and name, primary/subordinate flag, status, filing date, trade name, owner/legal entity, street address, city, county, and ZIP. Rows sharing a primary license ID belong to the same location.</p>
-<p>You'll receive a refreshed file every day while your subscription is active. To change coverage or cancel, just reply to this email.</p>
+<p>Single State plans get a weekly digest every Monday; National gets a daily update only on days with new names. Change cadence anytime on your account page. To change coverage or cancel, just reply to this email.</p>
 <p>— ${BRAND}</p></div>`;
   const from = env.DELIVERY_FROM_EMAIL || `${BRAND} <leads@example.com>`;
   const res = await fetch(env.RESEND_API_URL || "https://api.resend.com/emails", {
@@ -518,7 +518,7 @@ export function normalizeStateCode(input: unknown): string | null {
   return null;
 }
 
-/** Confirmation email for non-Texas Single State and National buyers; the first CSV follows from the daily delivery. */
+/** Confirmation email for non-Texas Single State and National buyers; the first CSV follows from the next delivery run. */
 export async function sendWelcomeConfirmation(env: Env, to: string, plan: string, stateCode: string, opts: { billing?: string; library?: boolean } = {}) {
   const label = plan === "national" || stateCode === "ALL"
     ? "all 18 live states (CA, NY, VA, TX, PA, CT, IN, WA, CO, MO, FL, OH, NC, AZ, IL, MI, TN, NJ)"
@@ -527,8 +527,8 @@ export async function sendWelcomeConfirmation(env: Env, to: string, plan: string
   const html = `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5">
 <p>Thanks for subscribing to ${BRAND} ${planName}.</p>
 <p>Your coverage: <strong>${escapeHtml(label)}</strong>.</p>
-<p>Your first CSV will arrive by email with the next daily delivery (about 8:15 a.m. Eastern), and a refreshed file will follow every day while your subscription is active.</p>
-<p>${opts.billing === "annual" ? "Your annual plan includes the last year of records plus the next year of new filings, refreshed daily." : opts.library ? "Your one-time full library (last year) add-on means your first file contains the entire queue; after that, your daily file covers last month plus the current month." : "Your monthly plan covers last month plus the current month, refreshed daily. Annual billing includes the last year plus the next year; the full library (last year) is also a one-time add-on."}</p>
+<p>Your first CSV will arrive by email with the next delivery run (about 8:15 a.m. Eastern). After that, Single State plans get a weekly digest every Monday and National gets a daily update only on days with new names — never a daily email with nothing new. Change cadence anytime on your account page.</p>
+<p>${opts.billing === "annual" ? "Your annual plan includes the last year of records plus the next year of new filings, refreshed every day." : opts.library ? "Your one-time full library (last year) add-on means your first file contains the entire queue; after that, your file covers last month plus the current month." : "Your monthly plan covers last month plus the current month, refreshed every day. Annual billing includes the last year plus the next year; the full library (last year) is also a one-time add-on."}</p>
 <p>To change your state or cancel, just reply to this email.</p>
 <p>— ${BRAND}</p></div>`;
   const from = env.DELIVERY_FROM_EMAIL || `${BRAND} <leads@example.com>`;

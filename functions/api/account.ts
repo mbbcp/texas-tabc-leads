@@ -12,7 +12,7 @@
 // enrichment subscription item in Stripe (prorated), then flips
 // subscribers.enriched directly; the customer.subscription.updated webhook
 // also recomputes it. deliver-subscribers reads that flag to decide whether
-// the next daily CSV includes the enriched contact columns.
+// the next CSV includes the enriched contact columns.
 import { BRAND, ENRICHMENT_PRICE_BY_PLAN_BILLING, isEnrichmentItem, sbUpdateBySubscription, type Env } from "../_lib/shared";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -78,7 +78,7 @@ async function sbSelect(env: Env, query: string): Promise<any[]> {
   if (!res.ok) throw new Error(`Supabase select HTTP ${res.status}`);
   return (await res.json()) as any[];
 }
-const SUB_COLS = "id,email,plan,state_code,status,enriched,billing_interval,library_access,stripe_customer_id,stripe_subscription_id,created_at";
+const SUB_COLS = "id,email,plan,state_code,status,enriched,billing_interval,library_access,stripe_customer_id,stripe_subscription_id,created_at,delivery_cadence";
 const SUB_COLS_LEGACY = "id,email,plan,state_code,status,enriched,stripe_customer_id,stripe_subscription_id,created_at";
 
 async function selectSubscribers(env: Env, query: string): Promise<any[]> {
@@ -137,6 +137,8 @@ function statusPayload(sub: any) {
     libraryAccess: billing === "annual" || !!sub.library_access,
     enrichAmount,
     enrichLabel: billing === "annual" ? "$" + enrichAmount.toLocaleString("en-US") + "/yr" : "$" + enrichAmount + "/mo",
+    deliveryCadence: sub.delivery_cadence === "daily" || sub.delivery_cadence === "weekly" ? sub.delivery_cadence : (kind === "national" ? "daily" : "weekly"),
+    deliveryCadenceIsDefault: !(sub.delivery_cadence === "daily" || sub.delivery_cadence === "weekly"),
   };
 }
 
@@ -160,7 +162,7 @@ async function requestLink(env: Env, request: Request, body: any): Promise<Respo
     const html = `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5">
 <p>Here is your secure sign-in link for your ${BRAND} account:</p>
 <p><a href="${esc(link)}">Open my account</a></p>
-<p>Use it to add or remove the Contact Enrichment add-on. The link expires in 30 minutes. If you did not request it, ignore this email.</p>
+<p>Use it to add or remove Contact Enrichment and set email cadence (daily or weekly). The link expires in 30 minutes. If you did not request it, ignore this email.</p>
 <p>— ${BRAND}</p></div>`;
     const res = await fetch(env.RESEND_API_URL || "https://api.resend.com/emails", {
       method: "POST",
@@ -201,8 +203,8 @@ async function changeEnrichment(env: Env, sub: any, add: boolean): Promise<Respo
     return json({
       ...statusPayload({ ...sub, enriched: add }),
       message: add
-        ? `Contact Enrichment added (+${enrichLabel}, prorated today). Your next daily CSV will include decision-maker contact columns.`
-        : "Contact Enrichment removed (prorated credit applied). Your next daily CSV will be the standard file.",
+        ? `Contact Enrichment added (+${enrichLabel}, prorated today). Your next CSV will include decision-maker contact columns.`
+        : "Contact Enrichment removed (prorated credit applied). Your next CSV will be the standard file.",
     });
   } catch (e: any) {
     console.error("account enrichment change failed", e?.message || e);
@@ -215,7 +217,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   try { body = await request.json(); } catch { return json({ error: "Invalid request body" }, 400); }
   const action = String(body?.action || "");
   if (action === "request") return requestLink(env, request, body);
-  if (!["status", "add-enrichment", "remove-enrichment"].includes(action)) return json({ error: "Unknown action." }, 400);
+  if (!["status", "add-enrichment", "remove-enrichment", "set-cadence"].includes(action)) return json({ error: "Unknown action." }, 400);
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json({ ok: false, error: "Account lookup is not configured on the server yet." }, 503);
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
   if (rateLimited(`act:${ip}`, 30)) return json({ ok: false, error: "Too many requests. Try again in a few minutes." }, 429);
@@ -233,6 +235,23 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return json({ ok: false, error: "That sign-in link is invalid or expired. Request a new one above." }, 401);
   }
   if (action === "status") return json(statusPayload(sub));
+  if (action === "set-cadence") {
+    const cadence = String(body?.cadence || "").toLowerCase();
+    if (!["daily", "weekly"].includes(cadence)) return json({ ok: false, error: "Cadence must be daily or weekly." }, 400);
+    try {
+      const res = await fetch(`${env.SUPABASE_URL!.replace(/\/$/, "")}/rest/v1/subscribers?id=eq.${encodeURIComponent(sub.id)}`, {
+        method: "PATCH",
+        headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY!, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ delivery_cadence: cadence }),
+      });
+      if (!res.ok) throw new Error(`Supabase patch HTTP ${res.status}`);
+    } catch (e: any) {
+      console.error("account cadence update failed", e?.message || e);
+      return json({ ok: false, error: "Could not save cadence yet. Try again shortly." }, 502);
+    }
+    return json({ ...statusPayload({ ...sub, delivery_cadence: cadence }),
+      message: cadence === "weekly" ? "Email cadence set to weekly — one digest every Monday." : "Email cadence set to daily — only on days with new names, never an empty daily email." });
+  }
   return changeEnrichment(env, sub, action === "add-enrichment");
 };
 
