@@ -280,3 +280,10 @@ ul.plan-features{gap:14px;margin:0 0 28px}
 .save-badge.is-hidden{visibility:hidden;opacity:0}
 @media (prefers-reduced-motion:reduce){.billing-toggle .toggle-thumb,.billing-toggle label,.save-badge{transition:none}}
 @media (max-width:560px){.billing-toggle{width:260px}.billing-toggle label{padding:10px 0}}
+
+/* State playbook guides */
+.guide blockquote{margin:14px 0;padding:10px 16px;border-left:4px solid var(--accent);background:#fff;border-radius:0 10px 10px 0;font-style:italic}
+.guide blockquote p{margin:0}
+.guide .guide-tip{background:#fff8e8;border-radius:8px;padding:8px 12px}
+.guide .guide-cta{margin:14px 0 26px}
+.guide h3{margin-top:1.4em}
