@@ -1,48 +1,48 @@
 {
   "brand": "Liquor Permit Leads",
-  "generatedAt": "2026-12-29T20:46:27.717Z",
+  "generatedAt": "2026-12-31T12:34:37.060Z",
   "national": {
     "statesCovered": 18,
     "pendingStates": 13,
     "newlyIssuedStates": 8,
-    "pendingTotal": 13301,
-    "newlyIssuedTotal": 2148,
-    "allTotal": 15449,
-    "queueOpen": 13301,
-    "newLast7": 457,
-    "newLast30": 1854,
+    "pendingTotal": 13275,
+    "newlyIssuedTotal": 2166,
+    "allTotal": 15441,
+    "queueOpen": 13275,
+    "newLast7": 617,
+    "newLast30": 2038,
     "trackingNote": "newLast7/newLast30 count records first seen in that window (filing date where published, else first daily snapshot containing the record). Backfilled undated records are excluded until observed turnover accumulates."
   },
   "refreshLog": [
     {
       "state": "TX",
       "status": "fresh",
-      "count": 516
+      "count": 502
     },
     {
       "state": "CA",
       "status": "fresh",
-      "count": 5433
+      "count": 5429
     },
     {
       "state": "NY",
       "status": "fresh",
-      "count": 2888
+      "count": 2920
     },
     {
       "state": "VA",
       "status": "fresh",
-      "count": 1010
+      "count": 987
     },
     {
       "state": "PA",
       "status": "fresh",
-      "count": 717
+      "count": 714
     },
     {
       "state": "CT",
       "status": "fresh",
-      "count": 178
+      "count": 181
     },
     {
       "state": "IN",
@@ -52,7 +52,7 @@
     {
       "state": "WA",
       "status": "fresh",
-      "count": 117
+      "count": 115
     },
     {
       "state": "CO",
@@ -62,32 +62,32 @@
     {
       "state": "MO",
       "status": "fresh",
-      "count": 135
+      "count": 186
     },
     {
       "state": "FL",
       "status": "fresh",
-      "count": 1100
+      "count": 1098
     },
     {
       "state": "OH",
       "status": "fresh",
-      "count": 1542
+      "count": 1533
     },
     {
       "state": "NC",
       "status": "fresh",
-      "count": 321
+      "count": 316
     },
     {
       "state": "AZ",
       "status": "fresh",
-      "count": 281
+      "count": 273
     },
     {
       "state": "IL",
       "status": "fresh",
-      "count": 87
+      "count": 90
     },
     {
       "state": "MI",
@@ -97,12 +97,12 @@
     {
       "state": "TN",
       "status": "fresh",
-      "count": 212
+      "count": 213
     },
     {
       "state": "NJ",
       "status": "fresh",
-      "count": 90
+      "count": 62
     }
   ],
   "states": {
@@ -111,45 +111,45 @@
       "slug": "texas",
       "name": "Texas",
       "feedKind": "pending",
-      "count": 516,
-      "freshestDate": "2026-12-28",
-      "fetchedAt": "2026-12-29T20:46:28.810676+00:00",
+      "count": 502,
+      "freshestDate": "2026-12-30",
+      "fetchedAt": "2026-12-31T12:34:38.462652+00:00",
       "sourceMeta": {
-        "rawRows": 719
+        "rawRows": 693
       },
-      "areaCount": 113,
+      "areaCount": 112,
       "topAreas": [
         {
           "name": "Harris",
-          "count": 84
+          "count": 80
         },
         {
           "name": "Dallas",
-          "count": 42
-        },
-        {
-          "name": "Tarrant",
-          "count": 28
+          "count": 43
         },
         {
           "name": "Travis",
           "count": 28
         },
         {
-          "name": "Bexar",
-          "count": 22
+          "name": "Tarrant",
+          "count": 27
         },
         {
-          "name": "Collin",
-          "count": 16
+          "name": "Bexar",
+          "count": 19
         },
         {
           "name": "Montgomery",
-          "count": 15
+          "count": 14
+        },
+        {
+          "name": "Collin",
+          "count": 13
         },
         {
           "name": "El Paso",
-          "count": 14
+          "count": 13
         },
         {
           "name": "Hidalgo",
@@ -160,34 +160,38 @@
           "count": 11
         },
         {
-          "name": "Williamson",
-          "count": 11
+          "name": "Denton",
+          "count": 10
         },
         {
-          "name": "Bell",
+          "name": "Fort Bend",
           "count": 9
         }
       ],
       "permitTypes": [
         {
           "type": "MB",
-          "count": 163
+          "count": 157
         },
         {
           "type": "BG",
-          "count": 113
+          "count": 109
         },
         {
           "type": "BQ",
-          "count": 74
+          "count": 69
         },
         {
           "type": "Q",
-          "count": 50
+          "count": 51
         },
         {
           "type": "P",
           "count": 32
+        },
+        {
+          "type": "NT",
+          "count": 14
         },
         {
           "type": "BE",
@@ -198,23 +202,19 @@
           "count": 11
         },
         {
-          "type": "NT",
-          "count": 10
-        },
-        {
-          "type": "LH",
-          "count": 7
-        },
-        {
           "type": "N",
           "count": 7
         },
         {
-          "type": "W",
-          "count": 7
+          "type": "G",
+          "count": 6
         },
         {
-          "type": "G",
+          "type": "LH",
+          "count": 6
+        },
+        {
+          "type": "W",
           "count": 6
         },
         {
@@ -226,72 +226,72 @@
           "count": 3
         },
         {
-          "type": "S",
-          "count": 3
+          "type": "BW",
+          "count": 2
         }
       ],
       "statuses": {
-        "Pending – In Review": 443,
-        "Received": 73
+        "Pending – In Review": 421,
+        "Received": 81
       },
       "venueCategories": {
-        "Bar / on-premise": 181,
-        "Other / unclassified": 161,
-        "Liquor / package store": 82,
-        "Retail (off-premise)": 74,
+        "Bar / on-premise": 174,
+        "Other / unclassified": 158,
+        "Liquor / package store": 83,
+        "Retail (off-premise)": 69,
         "Restaurant": 11,
         "Private club": 7
       },
-      "pendingCount": 516,
+      "pendingCount": 502,
       "issuedCount": 0,
       "statusStages": {
-        "in_review": 443,
-        "intake": 73
+        "in_review": 421,
+        "intake": 81
       },
       "eventTypes": {
-        "new_application": 516
+        "new_application": 502
       },
-      "queueOpen": 516,
+      "queueOpen": 502,
       "samples": [
         {
-          "date": "2026-12-28",
-          "name": "SA••• F•• MI•• MA••",
-          "permitType": "Q",
-          "city": "Santa Fe",
-          "area": "Galveston",
+          "date": "2026-12-30",
+          "name": "Sa•••• A•• Hu•• Fo••••",
+          "permitType": "NT",
+          "city": "Wichita Falls",
+          "area": "Wichita",
           "status": "Received"
         },
         {
-          "date": "2026-12-28",
-          "name": "MA•••• SH••••",
+          "date": "2026-12-30",
+          "name": "Sa••• Y•• Vi•• Me•••• Fo••",
           "permitType": "MB",
-          "city": "Plano",
-          "area": "Collin",
+          "city": "San Marcos",
+          "area": "Hays",
           "status": "Received"
         },
         {
-          "date": "2026-12-28",
-          "name": "Pr••• Al•••• o•• Lu••••",
+          "date": "2026-12-29",
+          "name": "Ga•••• Ci••• Th••••",
           "permitType": "NT",
-          "city": "Lufkin",
-          "area": "Angelina",
-          "status": "Pending – In Review"
+          "city": "Garland",
+          "area": "Dallas",
+          "status": "Received"
         },
         {
-          "date": "2026-12-28",
-          "name": "Ca•••• #•••",
+          "date": "2026-12-29",
+          "name": "D•• St•• C-••••",
           "permitType": "Q",
-          "city": "Hearne",
-          "area": "Robertson",
+          "city": "Forest Hill",
+          "area": "Tarrant",
           "status": "Received"
         },
         {
-          "date": "2026-12-28",
-          "name": "Ro••• Dr••••",
+          "date": "2026-12-29",
+          "name": "Ar•• Lo••••",
           "permitType": "NT",
-          "city": "Plano",
-          "area": "Collin",
-          "status": "Pending – In Review"
+          "city": "Longview",
+          "area": "Gregg",
+          "status": "Received"
         }
       ],
       "metros": {
@@ -299,27 +299,27 @@
           "slug": "houston",
           "name": "Houston",
           "label": "Houston (Harris County)",
-          "count": 84,
+          "count": 80,
           "permitTypes": [
             {
               "type": "BG",
-              "count": 29
+              "count": 26
             },
             {
               "type": "MB",
-              "count": 24
+              "count": 23
             },
             {
               "type": "BQ",
-              "count": 9
+              "count": 8
+            },
+            {
+              "type": "Q",
+              "count": 8
             },
             {
               "type": "P",
               "count": 7
-            },
-            {
-              "type": "Q",
-              "count": 6
             },
             {
               "type": "W",
@@ -335,6 +335,22 @@
             }
           ],
           "samples": [
+            {
+              "date": "2026-12-29",
+              "name": "EA••• PA•• FO••••",
+              "permitType": "Q",
+              "city": "Houston",
+              "area": "Harris",
+              "status": "Received"
+            },
+            {
+              "date": "2026-12-29",
+              "name": "GR••• LI••• FO•• ST•••",
+              "permitType": "Q",
+              "city": "Houston",
+              "area": "Harris",
+              "status": "Received"
+            },
             {
               "date": "2026-12-28",
               "name": "J•• V•• Sm••• Sh•• #•••",
@@ -358,31 +374,15 @@
               "city": "Pasadena",
               "area": "Harris",
               "status": "Received"
-            },
-            {
-              "date": "2026-12-23",
-              "name": "T•• LI•••• #•••",
-              "permitType": "P",
-              "city": "Houston",
-              "area": "Harris",
-              "status": "Received"
-            },
-            {
-              "date": "2026-12-22",
-              "name": "L•• MI•••• SU•••• #•••",
-              "permitType": "BQ",
-              "city": "Houston",
-              "area": "Harris",
-              "status": "Received"
             }
           ],
-          "freshestDate": "2026-12-28"
+          "freshestDate": "2026-12-29"
         },
         "dallas": {
           "slug": "dallas",
           "name": "Dallas",
           "label": "Dallas County",
-          "count": 42,
+          "count": 43,
           "permitTypes": [
             {
               "type": "MB",
@@ -419,6 +419,30 @@
           ],
           "samples": [
             {
+              "date": "2026-12-29",
+              "name": "Ga•••• Ci••• Th••••",
+              "permitType": "NT",
+              "city": "Garland",
+              "area": "Dallas",
+              "status": "Received"
+            },
+            {
+              "date": "2026-12-29",
+              "name": "DO•• ME•••",
+              "permitType": "MB",
+              "city": "Dallas",
+              "area": "Dallas",
+              "status": "Received"
+            },
+            {
+              "date": "2026-12-29",
+              "name": "SA•••",
+              "permitType": "MB",
+              "city": "Dallas",
+              "area": "Dallas",
+              "status": "Received"
+            },
+            {
               "date": "2026-12-28",
               "name": "A•• Mi•• Ma••",
               "permitType": "BG",
@@ -432,34 +456,10 @@
               "permitType": "MB",
               "city": "Carrollton",
               "area": "Dallas",
-              "status": "Received"
-            },
-            {
-              "date": "2026-12-28",
-              "name": "LA•• SH••• CO•••• C••",
-              "permitType": "BG",
-              "city": "University Park",
-              "area": "Dallas",
-              "status": "Received"
-            },
-            {
-              "date": "2026-12-28",
-              "name": "PA•• & G••",
-              "permitType": "BQ",
-              "city": "Desoto",
-              "area": "Dallas",
-              "status": "Received"
-            },
-            {
-              "date": "2026-12-23",
-              "name": "Br•••",
-              "permitType": "MB",
-              "city": "Dallas",
-              "area": "Dallas",
-              "status": "Received"
+              "status": "Pending – In Review"
             }
           ],
-          "freshestDate": "2026-12-28"
+          "freshestDate": "2026-12-29"
         },
         "austin": {
           "slug": "austin",
@@ -488,15 +488,23 @@
               "count": 1
             },
             {
-              "type": "P",
+              "type": "LH",
               "count": 1
             },
             {
-              "type": "S",
+              "type": "P",
               "count": 1
             }
           ],
           "samples": [
+            {
+              "date": "2026-12-29",
+              "name": "O•• Hi•• So••••",
+              "permitType": "LH",
+              "city": "Austin",
+              "area": "Travis",
+              "status": "Received"
+            },
             {
               "date": "2026-12-28",
               "name": "Al••• b•• Ma•••• Au•••• So•••",
@@ -528,35 +536,27 @@
               "city": "Bee Cave",
               "area": "Travis",
               "status": "Received"
-            },
-            {
-              "date": "2026-12-19",
-              "name": "L•• CA•••• ME•••• RE••••",
-              "permitType": "MB",
-              "city": "Pflugerville",
-              "area": "Travis",
-              "status": "Pending – In Review"
             }
           ],
-          "freshestDate": "2026-12-28"
+          "freshestDate": "2026-12-29"
         },
         "san-antonio": {
           "slug": "san-antonio",
           "name": "San Antonio",
           "label": "San Antonio (Bexar County)",
-          "count": 22,
+          "count": 19,
           "permitTypes": [
             {
               "type": "MB",
-              "count": 8
+              "count": 7
             },
             {
               "type": "BG",
-              "count": 6
+              "count": 5
             },
             {
               "type": "BQ",
-              "count": 3
+              "count": 2
             },
             {
               "type": "G",
@@ -594,7 +594,7 @@
               "permitType": "G",
               "city": "San Antonio",
               "area": "Bexar",
-              "status": "Received"
+              "status": "Pending – In Review"
             },
             {
               "date": "2026-12-15",
@@ -619,11 +619,11 @@
           "slug": "fort-worth",
           "name": "Fort Worth",
           "label": "Fort Worth (Tarrant County)",
-          "count": 28,
+          "count": 27,
           "permitTypes": [
             {
               "type": "MB",
-              "count": 10
+              "count": 9
             },
             {
               "type": "BG",
@@ -632,6 +632,10 @@
             {
               "type": "BQ",
               "count": 4
+            },
+            {
+              "type": "Q",
+              "count": 2
             },
             {
               "type": "BE",
@@ -648,13 +652,17 @@
             {
               "type": "FB",
               "count": 1
-            },
-            {
-              "type": "NT",
-              "count": 1
             }
           ],
           "samples": [
+            {
+              "date": "2026-12-29",
+              "name": "D•• St•• C-••••",
+              "permitType": "Q",
+              "city": "Forest Hill",
+              "area": "Tarrant",
+              "status": "Received"
+            },
             {
               "date": "2026-12-28",
               "name": "Re•••• I•• b•• Ma••••",
@@ -686,27 +694,19 @@
               "city": "Fort Worth",
               "area": "Tarrant",
               "status": "Pending – In Review"
-            },
-            {
-              "date": "2026-12-18",
-              "name": "Br••• Ti••",
-              "permitType": "BQ",
-              "city": "North Richland Hills",
-              "area": "Tarrant",
-              "status": "Pending – In Review"
             }
           ],
-          "freshestDate": "2026-12-28"
+          "freshestDate": "2026-12-29"
         },
         "el-paso": {
           "slug": "el-paso",
           "name": "El Paso",
           "label": "El Paso County",
-          "count": 14,
+          "count": 13,
           "permitTypes": [
             {
               "type": "MB",
-              "count": 9
+              "count": 8
             },
             {
               "type": "BG",
@@ -751,18 +751,18 @@
               "status": "Pending – In Review"
             },
             {
-              "date": "2026-12-10",
-              "name": "Su•••• Tw•• Re•••• Su•••• Pa•• L••",
-              "permitType": "MB",
-              "city": "El Paso",
-              "area": "El Paso",
-              "status": "Pending – In Review"
-            },
-            {
               "date": "2026-12-09",
               "name": "Ci•••• K•• #•••",
               "permitType": "BQ",
               "city": "Horizon City",
+              "area": "El Paso",
+              "status": "Pending – In Review"
+            },
+            {
+              "date": "2026-12-08",
+              "name": "Ta••• To•• Br•••• •••",
+              "permitType": "MB",
+              "city": "El Paso",
               "area": "El Paso",
               "status": "Pending – In Review"
             }
@@ -770,105 +770,105 @@
           "freshestDate": "2026-12-21"
         }
       },
-      "newLast7": 71,
-      "newLast30": 351,
+      "newLast7": 54,
+      "newLast30": 336,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:46:28.810676+00:00"
+      "lastGoodAt": "2026-12-31T12:34:38.462652+00:00"
     },
     "CA": {
       "code": "CA",
       "slug": "california",
       "name": "California",
       "feedKind": "pending",
-      "count": 5433,
+      "count": 5429,
       "freshestDate": "",
-      "fetchedAt": "2026-12-29T20:46:40.041361+00:00",
+      "fetchedAt": "2026-12-31T12:34:45.625288+00:00",
       "sourceMeta": {
-        "rawRows": 129422,
-        "pendingTypeRows": 7059,
-        "uniqueApplications": 5594,
-        "fileHeader": "\"Updated Tuesday 29th of December 2026 02:50:20 AM\"",
-        "lastModified": "Tue, 29 Dec 2026 10:50:25 GMT"
+        "rawRows": 129464,
+        "pendingTypeRows": 7058,
+        "uniqueApplications": 5589,
+        "fileHeader": "\"Updated Thursday 31st of December 2026 02:50:25 AM\"",
+        "lastModified": "Thu, 31 Dec 2026 10:50:30 GMT"
       },
       "areaCount": 57,
       "topAreas": [
         {
           "name": "Los Angeles",
-          "count": 1142
+          "count": 1136
         },
         {
           "name": "No premises county",
-          "count": 506
+          "count": 491
         },
         {
           "name": "San Diego",
-          "count": 459
+          "count": 457
         },
         {
           "name": "Orange",
-          "count": 315
+          "count": 323
         },
         {
           "name": "Santa Clara",
-          "count": 262
+          "count": 263
         },
         {
           "name": "Riverside",
-          "count": 246
+          "count": 247
         },
         {
           "name": "San Bernardino",
-          "count": 197
+          "count": 201
         },
         {
           "name": "Alameda",
-          "count": 180
+          "count": 179
         },
         {
           "name": "San Francisco",
-          "count": 172
-        },
-        {
-          "name": "Sacramento",
-          "count": 163
+          "count": 175
         },
         {
           "name": "Napa",
-          "count": 161
+          "count": 162
+        },
+        {
+          "name": "Sacramento",
+          "count": 162
         },
         {
           "name": "Sonoma",
-          "count": 156
+          "count": 157
         }
       ],
       "permitTypes": [
         {
           "type": "Type 41",
-          "count": 1402
+          "count": 1405
         },
         {
           "type": "Type 47",
-          "count": 1060
+          "count": 1057
         },
         {
           "type": "Type 21",
-          "count": 731
+          "count": 730
         },
         {
           "type": "Type 20",
-          "count": 580
+          "count": 582
         },
         {
           "type": "Type 02",
-          "count": 279
+          "count": 281
         },
         {
           "type": "Type 47 + 58",
-          "count": 128
+          "count": 131
         },
         {
           "type": "Type 48",
-          "count": 108
+          "count": 107
         },
         {
           "type": "Type 21 + 86",
@@ -876,11 +876,11 @@
         },
         {
           "type": "Type 23",
-          "count": 64
+          "count": 63
         },
         {
           "type": "Type 42",
-          "count": 59
+          "count": 60
         },
         {
           "type": "Type 40",
@@ -888,7 +888,7 @@
         },
         {
           "type": "Type 41 + 58",
-          "count": 52
+          "count": 50
         },
         {
           "type": "Type 17 + 20",
@@ -900,69 +900,69 @@
         },
         {
           "type": "Type 12 + 18",
-          "count": 38
+          "count": 37
         }
       ],
       "statuses": {
-        "Pending application": 5433
+        "Pending application": 5429
       },
       "venueCategories": {
         "Restaurant": 2462,
-        "Other / unclassified": 1149,
-        "Liquor / package store": 731,
-        "Retail (off-premise)": 580,
-        "Producer (brewery/winery/distillery)": 343,
+        "Other / unclassified": 1143,
+        "Liquor / package store": 730,
+        "Retail (off-premise)": 582,
+        "Producer (brewery/winery/distillery)": 344,
         "Bar / on-premise": 167,
         "Caterer / event venue": 1
       },
-      "pendingCount": 5433,
+      "pendingCount": 5429,
       "issuedCount": 0,
       "statusStages": {
-        "in_review": 5433
+        "in_review": 5429
       },
       "eventTypes": {
-        "new_application": 5433
+        "new_application": 5429
       },
-      "queueOpen": 5433,
+      "queueOpen": 5429,
       "samples": [
         {
           "date": "",
-          "name": "CO•••• PE••• IN••",
-          "permitType": "Type 20",
-          "city": "Colfax",
-          "area": "Placer",
-          "status": "Pending application"
-        },
-        {
-          "date": "",
-          "name": "T.••• SU••••",
-          "permitType": "Type 20",
-          "city": "Temple City",
-          "area": "Los Angeles",
-          "status": "Pending application"
-        },
-        {
-          "date": "",
-          "name": "DU•• FR•• CA•••• S•• L••",
-          "permitType": "Type 21 + 86",
-          "city": "San Francisco",
-          "area": "San Mateo",
-          "status": "Pending application"
-        },
-        {
-          "date": "",
-          "name": "BA••• DA•••• MA••••",
-          "permitType": "Type 42",
-          "city": "Avery",
-          "area": "Calaveras",
-          "status": "Pending application"
-        },
-        {
-          "date": "",
-          "name": "CL•••• L••",
-          "permitType": "Type 26",
-          "city": "Seattle",
+          "name": "PE••• SN•• HO•••• L••",
+          "permitType": "Type 82",
+          "city": "Prosser",
           "area": "No premises county",
+          "status": "Pending application"
+        },
+        {
+          "date": "",
+          "name": "CE••• TR••• ST•••• L.••",
+          "permitType": "Type 47",
+          "city": "Oxnard",
+          "area": "Ventura",
+          "status": "Pending application"
+        },
+        {
+          "date": "",
+          "name": "NU••• IN•••• GR••• L••",
+          "permitType": "Type 47",
+          "city": "San Francisco",
+          "area": "San Francisco",
+          "status": "Pending application"
+        },
+        {
+          "date": "",
+          "name": "BI•••• DI•••• L••",
+          "permitType": "Type 28",
+          "city": "Creal Springs",
+          "area": "No premises county",
+          "status": "Pending application"
+        },
+        {
+          "date": "",
+          "name": "MA•••• WI•••• MI••••",
+          "permitType": "Type 47 + 58 + 77",
+          "city": "Fountain Valley",
+          "area": "Orange",
           "status": "Pending application"
         }
       ],
@@ -971,7 +971,7 @@
           "slug": "los-angeles",
           "name": "Los Angeles",
           "label": "Los Angeles County",
-          "count": 1142,
+          "count": 1136,
           "permitTypes": [
             {
               "type": "Type 41",
@@ -979,15 +979,15 @@
             },
             {
               "type": "Type 47",
-              "count": 205
+              "count": 206
             },
             {
               "type": "Type 21",
-              "count": 135
+              "count": 134
             },
             {
               "type": "Type 20",
-              "count": 127
+              "count": 128
             },
             {
               "type": "Type 47 + 58",
@@ -1002,48 +1002,48 @@
               "count": 18
             },
             {
-              "type": "Type 09 + 17",
+              "type": "Type 12 + 18",
               "count": 16
             }
           ],
           "samples": [
             {
               "date": "",
-              "name": "T.••• SU••••",
-              "permitType": "Type 20",
-              "city": "Temple City",
-              "area": "Los Angeles",
-              "status": "Pending application"
-            },
-            {
-              "date": "",
-              "name": "PA•••• B•• I••",
-              "permitType": "Type 21",
-              "city": "Inglewood",
-              "area": "Los Angeles",
-              "status": "Pending application"
-            },
-            {
-              "date": "",
-              "name": "••• EL•••• I••",
-              "permitType": "Type 20",
+              "name": "FO•••• HO•••• GR••• L••",
+              "permitType": "Type 41",
               "city": "Los Angeles",
               "area": "Los Angeles",
               "status": "Pending application"
             },
             {
               "date": "",
-              "name": "OP•••• L•• AS•••• L••",
-              "permitType": "Type 47",
+              "name": "UM••• CO••••",
+              "permitType": "Type 41",
+              "city": "Los Angeles",
+              "area": "Los Angeles",
+              "status": "Pending application"
+            },
+            {
+              "date": "",
+              "name": "MO•••• RE•••• GR••• I••",
+              "permitType": "Type 20",
               "city": "West Hollywood",
               "area": "Los Angeles",
               "status": "Pending application"
             },
             {
               "date": "",
-              "name": "HA•••• FO••• IN••",
+              "name": "GR••• WH••• PA•••• SI•••• L••",
+              "permitType": "Type 47",
+              "city": "Los Angeles",
+              "area": "Los Angeles",
+              "status": "Pending application"
+            },
+            {
+              "date": "",
+              "name": "SC•••• L•• AN•••• L••",
               "permitType": "Type 41",
-              "city": "Bellflower",
+              "city": "Los Angeles",
               "area": "Los Angeles",
               "status": "Pending application"
             }
@@ -1054,7 +1054,7 @@
           "slug": "san-diego",
           "name": "San Diego",
           "label": "San Diego County",
-          "count": 459,
+          "count": 457,
           "permitTypes": [
             {
               "type": "Type 41",
@@ -1066,11 +1066,11 @@
             },
             {
               "type": "Type 21",
-              "count": 59
+              "count": 61
             },
             {
               "type": "Type 20",
-              "count": 43
+              "count": 41
             },
             {
               "type": "Type 23",
@@ -1081,15 +1081,23 @@
               "count": 10
             },
             {
-              "type": "Type 47 + 58",
-              "count": 10
+              "type": "Type 42",
+              "count": 9
             },
             {
-              "type": "Type 42",
+              "type": "Type 47 + 58",
               "count": 9
             }
           ],
           "samples": [
+            {
+              "date": "",
+              "name": "CH•••• CA•••• S•• DI••• L••",
+              "permitType": "Type 41",
+              "city": "San Diego",
+              "area": "San Diego",
+              "status": "Pending application"
+            },
             {
               "date": "",
               "name": "ME•••• L••",
@@ -1121,14 +1129,6 @@
               "city": "Poway",
               "area": "San Diego",
               "status": "Pending application"
-            },
-            {
-              "date": "",
-              "name": "U•• MI•••• MU••••",
-              "permitType": "Type 47 + 58",
-              "city": "San Diego",
-              "area": "San Diego",
-              "status": "Pending application"
             }
           ],
           "freshestDate": ""
@@ -1137,31 +1137,31 @@
           "slug": "orange-county",
           "name": "Orange County",
           "label": "Orange County",
-          "count": 315,
+          "count": 323,
           "permitTypes": [
             {
               "type": "Type 41",
-              "count": 130
+              "count": 134
             },
             {
               "type": "Type 47",
-              "count": 77
+              "count": 75
             },
             {
               "type": "Type 21",
-              "count": 30
+              "count": 31
             },
             {
               "type": "Type 20",
-              "count": 19
+              "count": 20
+            },
+            {
+              "type": "Type 47 + 58",
+              "count": 8
             },
             {
               "type": "Type 42",
               "count": 7
-            },
-            {
-              "type": "Type 47 + 58",
-              "count": 6
             },
             {
               "type": "Type 48",
@@ -1175,41 +1175,41 @@
           "samples": [
             {
               "date": "",
-              "name": "Y•• MA•• L••",
-              "permitType": "Type 20",
-              "city": "Anaheim",
+              "name": "MA•••• WI•••• MI••••",
+              "permitType": "Type 47 + 58 + 77",
+              "city": "Fountain Valley",
               "area": "Orange",
               "status": "Pending application"
             },
             {
               "date": "",
-              "name": "LA•• UR••• KI•••• BR•• I••",
-              "permitType": "Type 47",
-              "city": "Brea",
-              "area": "Orange",
-              "status": "Pending application"
-            },
-            {
-              "date": "",
-              "name": "K•• C•• AN•••• IN••",
+              "name": "GA••••",
               "permitType": "Type 41",
-              "city": "Anaheim",
+              "city": "Buena Park",
               "area": "Orange",
               "status": "Pending application"
             },
             {
               "date": "",
-              "name": "NG•••• SI•• HO•••• L••",
+              "name": "NG•••• M•• HO••",
               "permitType": "Type 41",
-              "city": "Garden Grove",
+              "city": "Westminster",
               "area": "Orange",
               "status": "Pending application"
             },
             {
               "date": "",
-              "name": "L•• RI•• PA•••• L••",
-              "permitType": "Type 47",
-              "city": "San Juan Capistrano",
+              "name": "DI•••• HO•••• IN••••",
+              "permitType": "Type 47 + 58",
+              "city": "Stanton",
+              "area": "Orange",
+              "status": "Pending application"
+            },
+            {
+              "date": "",
+              "name": "ZO•• LI•••• IN••",
+              "permitType": "Type 21",
+              "city": "Fullerton",
               "area": "Orange",
               "status": "Pending application"
             }
@@ -1220,11 +1220,11 @@
           "slug": "bay-area",
           "name": "Bay Area",
           "label": "Bay Area (Santa Clara, San Francisco, Alameda, San Mateo, Contra Costa)",
-          "count": 808,
+          "count": 810,
           "permitTypes": [
             {
               "type": "Type 41",
-              "count": 298
+              "count": 300
             },
             {
               "type": "Type 47",
@@ -1232,11 +1232,11 @@
             },
             {
               "type": "Type 21",
-              "count": 87
+              "count": 89
             },
             {
               "type": "Type 20",
-              "count": 52
+              "count": 49
             },
             {
               "type": "Type 21 + 86",
@@ -1244,7 +1244,7 @@
             },
             {
               "type": "Type 48",
-              "count": 25
+              "count": 24
             },
             {
               "type": "Type 47 + 58",
@@ -1258,105 +1258,105 @@
           "samples": [
             {
               "date": "",
-              "name": "DU•• FR•• CA•••• S•• L••",
-              "permitType": "Type 21 + 86",
-              "city": "San Francisco",
-              "area": "San Mateo",
-              "status": "Pending application"
-            },
-            {
-              "date": "",
-              "name": "CH•••• ST•••• I••",
-              "permitType": "Type 20",
-              "city": "Hayward",
-              "area": "Alameda",
-              "status": "Pending application"
-            },
-            {
-              "date": "",
-              "name": "ME••• PA•• CU•••• I••",
-              "permitType": "Type 41",
-              "city": "Menlo Park",
-              "area": "San Mateo",
-              "status": "Pending application"
-            },
-            {
-              "date": "",
-              "name": "FL•••• FO•• GR••• L••",
-              "permitType": "Type 41",
+              "name": "NU••• IN•••• GR••• L••",
+              "permitType": "Type 47",
               "city": "San Francisco",
               "area": "San Francisco",
               "status": "Pending application"
             },
             {
               "date": "",
-              "name": "OU•••• ST•••• O•• FL•••• L••",
-              "permitType": "Type 47",
-              "city": "Dublin",
-              "area": "Alameda",
+              "name": "MI•••• ••• IN••",
+              "permitType": "Type 21",
+              "city": "San Francisco",
+              "area": "San Francisco",
+              "status": "Pending application"
+            },
+            {
+              "date": "",
+              "name": "RE•••• L••",
+              "permitType": "Type 48 + 77",
+              "city": "Danville",
+              "area": "Contra Costa",
+              "status": "Pending application"
+            },
+            {
+              "date": "",
+              "name": "S•• SA•••• I••",
+              "permitType": "Type 41",
+              "city": "San Jose",
+              "area": "Santa Clara",
+              "status": "Pending application"
+            },
+            {
+              "date": "",
+              "name": "S•• SO•• HO••• BE•••• L••",
+              "permitType": "Type 47 + 66 + 68",
+              "city": "San Francisco",
+              "area": "San Francisco",
               "status": "Pending application"
             }
           ],
           "freshestDate": ""
         }
       },
-      "newLast7": 77,
-      "newLast30": 77,
+      "newLast7": 141,
+      "newLast30": 141,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:46:40.041361+00:00"
+      "lastGoodAt": "2026-12-31T12:34:45.625288+00:00"
     },
     "NY": {
       "code": "NY",
       "slug": "new-york",
       "name": "New York",
       "feedKind": "pending",
-      "count": 2888,
-      "freshestDate": "2026-12-28",
-      "fetchedAt": "2026-12-29T20:46:30.369862+00:00",
+      "count": 2920,
+      "freshestDate": "2026-12-30",
+      "fetchedAt": "2026-12-31T12:34:39.871655+00:00",
       "sourceMeta": {
-        "rawRows": 2960
+        "rawRows": 2993
       },
       "areaCount": 62,
       "topAreas": [
         {
           "name": "New York",
-          "count": 594
+          "count": 596
         },
         {
           "name": "Kings",
-          "count": 437
+          "count": 449
         },
         {
           "name": "Queens",
-          "count": 327
+          "count": 335
         },
         {
           "name": "Suffolk",
-          "count": 180
+          "count": 183
         },
         {
           "name": "Nassau",
-          "count": 172
+          "count": 174
         },
         {
           "name": "Bronx",
-          "count": 153
+          "count": 155
         },
         {
           "name": "Westchester",
-          "count": 134
+          "count": 135
         },
         {
           "name": "Erie",
-          "count": 100
+          "count": 101
         },
         {
           "name": "Monroe",
-          "count": 93
+          "count": 94
         },
         {
           "name": "Orange",
-          "count": 55
+          "count": 57
         },
         {
           "name": "Onondaga",
@@ -1364,21 +1364,21 @@
         },
         {
           "name": "Richmond",
-          "count": 50
+          "count": 51
         }
       ],
       "permitTypes": [
         {
           "type": "340 – Restaurant",
-          "count": 779
+          "count": 785
         },
         {
           "type": "81 – Grocery Store",
-          "count": 695
+          "count": 704
         },
         {
           "type": "240 – Restaurant",
-          "count": 321
+          "count": 327
         },
         {
           "type": "370 – Food & Beverage Business",
@@ -1386,11 +1386,11 @@
         },
         {
           "type": "100 – Liquor Store",
-          "count": 175
+          "count": 181
         },
         {
           "type": "71 – Grocery Store",
-          "count": 163
+          "count": 168
         },
         {
           "type": "267 – Food & Beverage Business",
@@ -1398,7 +1398,7 @@
         },
         {
           "type": "346 – Catering Establishment",
-          "count": 54
+          "count": 55
         },
         {
           "type": "343 – Hotel",
@@ -1406,7 +1406,7 @@
         },
         {
           "type": "138 – Food & Beverage Business",
-          "count": 17
+          "count": 16
         },
         {
           "type": "341 – Summer Restaurant",
@@ -1426,78 +1426,78 @@
         },
         {
           "type": "417 – Cabaret",
-          "count": 11
+          "count": 10
         }
       ],
       "statuses": {
-        "IntakeComplete": 1090,
-        "Under Review": 989,
-        "Conditionally Approved": 753,
-        "Reconsideration": 56
+        "IntakeComplete": 1119,
+        "Under Review": 1008,
+        "Conditionally Approved": 735,
+        "Reconsideration": 58
       },
       "venueCategories": {
-        "Restaurant": 1590,
-        "Grocery": 871,
-        "Liquor / package store": 175,
-        "Caterer / event venue": 68,
+        "Restaurant": 1601,
+        "Grocery": 885,
+        "Liquor / package store": 181,
+        "Caterer / event venue": 69,
         "Hotel": 51,
         "Producer (brewery/winery/distillery)": 39,
         "Other / unclassified": 36,
         "Distributor / wholesale": 24,
-        "Private club": 21,
-        "Bar / on-premise": 13
+        "Private club": 22,
+        "Bar / on-premise": 12
       },
-      "pendingCount": 2888,
+      "pendingCount": 2920,
       "issuedCount": 0,
       "statusStages": {
-        "intake": 1090,
-        "in_review": 989,
-        "conditionally_approved": 753,
-        "hearing": 56
+        "intake": 1119,
+        "in_review": 1008,
+        "conditionally_approved": 735,
+        "hearing": 58
       },
       "eventTypes": {
-        "new_application": 2888
+        "new_application": 2920
       },
-      "queueOpen": 2888,
+      "queueOpen": 2920,
       "samples": [
         {
-          "date": "2026-12-28",
-          "name": "PA••• HO•••• L••",
-          "permitType": "370 – Food & Beverage Business",
-          "city": "Eastchester",
-          "area": "Westchester",
+          "date": "2026-12-30",
+          "name": "Le•••• Fr••••",
+          "permitType": "349 – Club",
+          "city": "Brooklyn",
+          "area": "Kings",
           "status": "IntakeComplete"
         },
         {
-          "date": "2026-12-28",
-          "name": "••• SE•••• L••",
-          "permitType": "340 – Restaurant",
-          "city": "Buffalo",
-          "area": "Erie",
+          "date": "2026-12-30",
+          "name": "Al•••• Fo•• Ma•••• Se•••• L••",
+          "permitType": "346 – Catering Establishment",
+          "city": "New York",
+          "area": "New York",
           "status": "IntakeComplete"
         },
         {
-          "date": "2026-12-28",
-          "name": "WO•••• HO•••• L••",
+          "date": "2026-12-30",
+          "name": "Te•••• Ca•• Az•• L••",
           "permitType": "340 – Restaurant",
-          "city": "Woodstock",
-          "area": "Ulster",
+          "city": "Amsterdam",
+          "area": "Montgomery",
           "status": "IntakeComplete"
         },
         {
-          "date": "2026-12-28",
-          "name": "TU•• TA••• HO•••• CO•••• IN••",
+          "date": "2026-12-30",
+          "name": "CA••• HO•••• L••",
           "permitType": "340 – Restaurant",
-          "city": "Port Jervis",
-          "area": "Orange",
+          "city": "Brooklyn",
+          "area": "Kings",
           "status": "IntakeComplete"
         },
         {
-          "date": "2026-12-28",
-          "name": "Ma•• i•• Co•••• L••",
+          "date": "2026-12-30",
+          "name": "LI•••• SZ•••• IN••",
           "permitType": "340 – Restaurant",
-          "city": "Albany",
-          "area": "Albany",
+          "city": "Brooklyn",
+          "area": "Kings",
           "status": "IntakeComplete"
         }
       ],
@@ -1506,11 +1506,11 @@
           "slug": "manhattan",
           "name": "Manhattan",
           "label": "Manhattan (New York County)",
-          "count": 594,
+          "count": 596,
           "permitTypes": [
             {
               "type": "340 – Restaurant",
-              "count": 234
+              "count": 233
             },
             {
               "type": "240 – Restaurant",
@@ -1518,7 +1518,7 @@
             },
             {
               "type": "81 – Grocery Store",
-              "count": 73
+              "count": 75
             },
             {
               "type": "370 – Food & Beverage Business",
@@ -1530,7 +1530,7 @@
             },
             {
               "type": "346 – Catering Establishment",
-              "count": 20
+              "count": 21
             },
             {
               "type": "343 – Hotel",
@@ -1538,70 +1538,70 @@
             },
             {
               "type": "71 – Grocery Store",
-              "count": 16
+              "count": 17
             }
           ],
           "samples": [
             {
-              "date": "2026-12-28",
-              "name": "••• RE•••• L••",
-              "permitType": "340 – Restaurant",
+              "date": "2026-12-30",
+              "name": "Al•••• Fo•• Ma•••• Se•••• L••",
+              "permitType": "346 – Catering Establishment",
               "city": "New York",
               "area": "New York",
               "status": "IntakeComplete"
             },
             {
-              "date": "2026-12-28",
-              "name": "K•• HE•••• EA•• CO••••",
-              "permitType": "340 – Restaurant",
+              "date": "2026-12-30",
+              "name": "SH••• RA•••• CO•••",
+              "permitType": "81 – Grocery Store",
               "city": "New York",
               "area": "New York",
               "status": "IntakeComplete"
             },
             {
-              "date": "2026-12-28",
-              "name": "Sr•••• I••",
-              "permitType": "340 – Restaurant",
+              "date": "2026-12-30",
+              "name": "QU••• BA•••• IN••",
+              "permitType": "81 – Grocery Store",
               "city": "New York",
               "area": "New York",
               "status": "IntakeComplete"
             },
             {
-              "date": "2026-12-28",
-              "name": "Fo•••• B•• L••",
-              "permitType": "240 – Restaurant",
+              "date": "2026-12-30",
+              "name": "F•• & V•• FO•• CO•••",
+              "permitType": "81 – Grocery Store",
               "city": "New York",
               "area": "New York",
               "status": "IntakeComplete"
             },
             {
-              "date": "2026-12-24",
-              "name": "SE•••• A•• CA••• & GR•••• CO•••",
-              "permitType": "71 – Grocery Store",
+              "date": "2026-12-29",
+              "name": "Fe•••• Le•••• Co••",
+              "permitType": "370 – Food & Beverage Business",
               "city": "New York",
               "area": "New York",
-              "status": "IntakeComplete"
+              "status": "Under Review"
             }
           ],
-          "freshestDate": "2026-12-28"
+          "freshestDate": "2026-12-30"
         },
         "brooklyn": {
           "slug": "brooklyn",
           "name": "Brooklyn",
           "label": "Brooklyn (Kings County)",
-          "count": 437,
+          "count": 449,
           "permitTypes": [
             {
               "type": "340 – Restaurant",
-              "count": 103
+              "count": 106
             },
             {
               "type": "81 – Grocery Store",
-              "count": 98
+              "count": 100
             },
             {
               "type": "240 – Restaurant",
-              "count": 57
+              "count": 61
             },
             {
               "type": "370 – Food & Beverage Business",
@@ -1609,7 +1609,7 @@
             },
             {
               "type": "71 – Grocery Store",
-              "count": 47
+              "count": 49
             },
             {
               "type": "100 – Liquor Store",
@@ -1626,61 +1626,61 @@
           ],
           "samples": [
             {
-              "date": "2026-12-28",
-              "name": "T•• Hu•••• Bk••• Co••",
+              "date": "2026-12-30",
+              "name": "Le•••• Fr••••",
+              "permitType": "349 – Club",
+              "city": "Brooklyn",
+              "area": "Kings",
+              "status": "IntakeComplete"
+            },
+            {
+              "date": "2026-12-30",
+              "name": "CA••• HO•••• L••",
               "permitType": "340 – Restaurant",
               "city": "Brooklyn",
               "area": "Kings",
               "status": "IntakeComplete"
             },
             {
-              "date": "2026-12-28",
-              "name": "Ka•••• ••• Re•••• I••",
+              "date": "2026-12-30",
+              "name": "LI•••• SZ•••• IN••",
+              "permitType": "340 – Restaurant",
+              "city": "Brooklyn",
+              "area": "Kings",
+              "status": "IntakeComplete"
+            },
+            {
+              "date": "2026-12-30",
+              "name": "••• Su••• In••",
               "permitType": "240 – Restaurant",
               "city": "Brooklyn",
               "area": "Kings",
               "status": "IntakeComplete"
             },
             {
-              "date": "2026-12-28",
-              "name": "••• Sa•• Go•••• De•• I•• co••",
-              "permitType": "81 – Grocery Store",
+              "date": "2026-12-30",
+              "name": "So••• Sl••• Ra••• I••",
+              "permitType": "240 – Restaurant",
               "city": "Brooklyn",
               "area": "Kings",
-              "status": "IntakeComplete"
-            },
-            {
-              "date": "2026-12-28",
-              "name": "GR•••• T•• PE•••• IN••",
-              "permitType": "71 – Grocery Store",
-              "city": "Brooklyn",
-              "area": "Kings",
-              "status": "IntakeComplete"
-            },
-            {
-              "date": "2026-12-28",
-              "name": "M•• F•• GR•••• CO•••",
-              "permitType": "71 – Grocery Store",
-              "city": "Brooklyn",
-              "area": "Kings",
-              "status": "IntakeComplete"
+              "status": "Under Review"
             }
           ],
-          "freshestDate": "2026-12-28"
+          "freshestDate": "2026-12-30"
         },
         "queens": {
           "slug": "queens",
           "name": "Queens",
           "label": "Queens County",
-          "count": 327,
+          "count": 335,
           "permitTypes": [
             {
               "type": "81 – Grocery Store",
-              "count": 79
+              "count": 81
             },
             {
               "type": "340 – Restaurant",
-              "count": 66
+              "count": 67
             },
             {
               "type": "240 – Restaurant",
@@ -1692,15 +1692,15 @@
             },
             {
               "type": "71 – Grocery Store",
-              "count": 27
+              "count": 29
             },
             {
               "type": "100 – Liquor Store",
-              "count": 23
+              "count": 25
             },
             {
               "type": "267 – Food & Beverage Business",
-              "count": 17
+              "count": 18
             },
             {
               "type": "111 – Restaurant",
@@ -1709,73 +1709,73 @@
           ],
           "samples": [
             {
-              "date": "2026-12-28",
-              "name": "J•• FO•• O•• T•• G•• L••",
-              "permitType": "81 – Grocery Store",
-              "city": "Jamaica",
-              "area": "Queens",
-              "status": "IntakeComplete"
-            },
-            {
-              "date": "2026-12-22",
-              "name": "J•• MA•••• FR••• IN••",
-              "permitType": "81 – Grocery Store",
-              "city": "Jamaica",
-              "area": "Queens",
-              "status": "IntakeComplete"
-            },
-            {
-              "date": "2026-12-18",
-              "name": "Ru•• o•• Th••• Gr••• L••",
+              "date": "2026-12-30",
+              "name": "E•• RI•••• PA••• RE•••• & BA•••• ••• CO•••",
               "permitType": "340 – Restaurant",
-              "city": "Ridgewood",
-              "area": "Queens",
-              "status": "Under Review"
-            },
-            {
-              "date": "2026-12-17",
-              "name": "E•• Ch•••• Fo•• Ma•• Co••",
-              "permitType": "71 – Grocery Store",
-              "city": "Jackson Heights",
+              "city": "Astoria",
               "area": "Queens",
               "status": "IntakeComplete"
             },
             {
-              "date": "2026-12-15",
-              "name": "••• S•• WI•• & LI•••• IN••",
-              "permitType": "100 – Liquor Store",
-              "city": "Middle Village",
+              "date": "2026-12-30",
+              "name": "C•• CR•••• ••• L••",
+              "permitType": "240 – Restaurant",
+              "city": "Long Island City",
               "area": "Queens",
-              "status": "Under Review"
+              "status": "IntakeComplete"
+            },
+            {
+              "date": "2026-12-30",
+              "name": "••• DI•••• LI•••• IN••",
+              "permitType": "100 – Liquor Store",
+              "city": "South Ozone Park",
+              "area": "Queens",
+              "status": "IntakeComplete"
+            },
+            {
+              "date": "2026-12-30",
+              "name": "L•• IS•• PR•••• I••",
+              "permitType": "71 – Grocery Store",
+              "city": "Jamaica",
+              "area": "Queens",
+              "status": "IntakeComplete"
+            },
+            {
+              "date": "2026-12-30",
+              "name": "At•••• Mi•• Ma•• Co••",
+              "permitType": "71 – Grocery Store",
+              "city": "Ozone Park",
+              "area": "Queens",
+              "status": "IntakeComplete"
             }
           ],
-          "freshestDate": "2026-12-28"
+          "freshestDate": "2026-12-30"
         },
         "long-island": {
           "slug": "long-island",
           "name": "Long Island",
           "label": "Long Island (Nassau & Suffolk Counties)",
-          "count": 352,
+          "count": 357,
           "permitTypes": [
             {
               "type": "340 – Restaurant",
-              "count": 116
+              "count": 119
             },
             {
               "type": "81 – Grocery Store",
-              "count": 89
+              "count": 90
             },
             {
               "type": "240 – Restaurant",
-              "count": 34
+              "count": 33
             },
             {
               "type": "370 – Food & Beverage Business",
-              "count": 28
+              "count": 29
             },
             {
               "type": "100 – Liquor Store",
-              "count": 26
+              "count": 28
             },
             {
               "type": "267 – Food & Beverage Business",
@@ -1783,7 +1783,7 @@
             },
             {
               "type": "71 – Grocery Store",
-              "count": 7
+              "count": 6
             },
             {
               "type": "2 – Wholesale Beer",
@@ -1792,135 +1792,135 @@
           ],
           "samples": [
             {
-              "date": "2026-12-28",
-              "name": "RA•• HO•••• IN•••• I••",
-              "permitType": "340 – Restaurant",
-              "city": "Lake Grove",
-              "area": "Suffolk",
-              "status": "IntakeComplete"
-            },
-            {
-              "date": "2026-12-28",
-              "name": "An•••• Ne•••• De•• L••",
-              "permitType": "111 – Restaurant",
-              "city": "Uniondale",
+              "date": "2026-12-30",
+              "name": "GA••• CR••",
+              "permitType": "240 – Restaurant",
+              "city": "Glen Head",
               "area": "Nassau",
               "status": "IntakeComplete"
             },
             {
-              "date": "2026-12-28",
-              "name": "SF•• L••",
+              "date": "2026-12-30",
+              "name": "H•• & E•• Ex•••• Ma•• I••",
               "permitType": "81 – Grocery Store",
-              "city": "Smithtown",
+              "city": "Bay Shore",
               "area": "Suffolk",
               "status": "IntakeComplete"
             },
             {
-              "date": "2026-12-22",
-              "name": "Cr•••• Ho•• Co•••• L••",
-              "permitType": "341 – Summer Restaurant",
-              "city": "Amagansett",
+              "date": "2026-12-30",
+              "name": "NO••• CL••• VI•••• L••",
+              "permitType": "32 – Farm winery",
+              "city": "Mattituck",
               "area": "Suffolk",
               "status": "IntakeComplete"
             },
             {
-              "date": "2026-12-17",
-              "name": "Fr•••• o•• Sa•••• L••",
+              "date": "2026-12-29",
+              "name": "OV•••• HO•••• L••",
+              "permitType": "370 – Food & Beverage Business",
+              "city": "Coram",
+              "area": "Suffolk",
+              "status": "IntakeComplete"
+            },
+            {
+              "date": "2026-12-29",
+              "name": "T•• O•• Su••• ••• I••",
               "permitType": "340 – Restaurant",
-              "city": "Sayville",
+              "city": "Amityville",
               "area": "Suffolk",
               "status": "IntakeComplete"
             }
           ],
-          "freshestDate": "2026-12-28"
+          "freshestDate": "2026-12-30"
         }
       },
-      "newLast7": 36,
-      "newLast30": 218,
+      "newLast7": 97,
+      "newLast30": 261,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:46:30.369862+00:00"
+      "lastGoodAt": "2026-12-31T12:34:39.871655+00:00"
     },
     "VA": {
       "code": "VA",
       "slug": "virginia",
       "name": "Virginia",
       "feedKind": "pending",
-      "count": 1010,
+      "count": 987,
       "freshestDate": "",
-      "fetchedAt": "2026-12-29T20:46:59.965866+00:00",
+      "fetchedAt": "2026-12-31T12:35:07.383682+00:00",
       "sourceMeta": {
-        "rawRows": 68406,
-        "applicationRows": 1730,
-        "runAs": "Run As of 12/29/2026 12:19:12 PM",
-        "lastModified": "Tue, 29 Dec 2026 12:23:01 GMT"
+        "rawRows": 68378,
+        "applicationRows": 1688,
+        "runAs": "Run As of 12/31/2026 12:19:14 PM",
+        "lastModified": "Thu, 31 Dec 2026 12:23:00 GMT"
       },
-      "areaCount": 112,
+      "areaCount": 113,
       "topAreas": [
         {
           "name": "Fairfax County",
-          "count": 110
+          "count": 106
         },
         {
           "name": "Loudoun County",
-          "count": 60
-        },
-        {
-          "name": "Richmond City",
-          "count": 50
+          "count": 57
         },
         {
           "name": "Virginia Beach City",
           "count": 50
         },
         {
+          "name": "Richmond City",
+          "count": 49
+        },
+        {
           "name": "Prince William County",
-          "count": 44
+          "count": 47
         },
         {
           "name": "Henrico County",
-          "count": 42
-        },
-        {
-          "name": "Arlington County",
-          "count": 36
+          "count": 37
         },
         {
           "name": "Norfolk City",
-          "count": 33
+          "count": 35
         },
         {
-          "name": "Unknown / out of state",
-          "count": 30
-        },
-        {
-          "name": "Chesterfield County",
-          "count": 28
+          "name": "Arlington County",
+          "count": 34
         },
         {
           "name": "Alexandria City",
           "count": 27
         },
         {
-          "name": "Hanover County",
-          "count": 19
+          "name": "Unknown / out of state",
+          "count": 26
+        },
+        {
+          "name": "Chesterfield County",
+          "count": 25
+        },
+        {
+          "name": "Chesapeake City",
+          "count": 20
         }
       ],
       "permitTypes": [
         {
           "type": "Retail Restaurant or Caterer",
-          "count": 460
+          "count": 454
         },
         {
           "type": "Retail Specialty Establishment",
-          "count": 185
+          "count": 186
         },
         {
           "type": "Banquet",
-          "count": 105
+          "count": 79
         },
         {
           "type": "Banquet Special Event",
-          "count": 40
+          "count": 44
         },
         {
           "type": "Retail Marketplace",
@@ -1928,19 +1928,19 @@
         },
         {
           "type": "Industry Wholesaler",
-          "count": 19
+          "count": 18
         },
         {
           "type": "Retail Hotel",
           "count": 17
         },
         {
-          "type": "Industrial Alcohol",
+          "type": "Banquet Mixed Beverage Special Event",
           "count": 16
         },
         {
-          "type": "Banquet Mixed Beverage Special Event",
-          "count": 13
+          "type": "Industrial Alcohol",
+          "count": 16
         },
         {
           "type": "Industry Farm Winery",
@@ -1968,67 +1968,67 @@
         }
       ],
       "statuses": {
-        "Pending": 1010
+        "Pending": 987
       },
       "venueCategories": {
-        "Caterer / event venue": 460,
-        "Retail (off-premise)": 185,
-        "Event venue": 158,
-        "Other / unclassified": 121,
+        "Caterer / event venue": 454,
+        "Retail (off-premise)": 186,
+        "Event venue": 139,
+        "Other / unclassified": 123,
         "Producer (brewery/winery/distillery)": 41,
-        "Distributor / wholesale": 19,
+        "Distributor / wholesale": 18,
         "Hotel": 17,
         "Bar / on-premise": 6,
         "Private club": 3
       },
-      "pendingCount": 1010,
+      "pendingCount": 987,
       "issuedCount": 0,
       "statusStages": {
-        "in_review": 1010
+        "in_review": 987
       },
       "eventTypes": {
-        "new_application": 1010
+        "new_application": 987
       },
-      "queueOpen": 1010,
+      "queueOpen": 987,
       "samples": [
         {
           "date": "",
-          "name": "Do•••• Pe•••",
+          "name": "Ja••• Wi••••",
           "permitType": "Banquet",
-          "city": "Disputanta",
-          "area": "Unknown / out of state",
+          "city": "Timberville",
+          "area": "Rockingham County",
           "status": "Pending"
         },
         {
           "date": "",
-          "name": "Qu•••• I•• Ri•••• No•••",
+          "name": "Ol•••• Ve•••",
           "permitType": "Banquet",
           "city": "Richmond",
-          "area": "Henrico County",
+          "area": "Richmond City",
           "status": "Pending"
         },
         {
           "date": "",
-          "name": "In••• Ri••••",
+          "name": "ni•• br•••",
+          "permitType": "Banquet Mixed Beverage Special Event",
+          "city": "Roanoke",
+          "area": "Roanoke City",
+          "status": "Pending"
+        },
+        {
+          "date": "",
+          "name": "T•• Fr••• La•• Ve•••",
+          "permitType": "Banquet",
+          "city": "North Chesterfield",
+          "area": "Chesterfield",
+          "status": "Pending"
+        },
+        {
+          "date": "",
+          "name": "Da•• Ru•••• Fo••••",
           "permitType": "Banquet",
           "city": "Richmond",
-          "area": "Unknown / out of state",
-          "status": "Pending"
-        },
-        {
-          "date": "",
-          "name": "Ch••• Sh••••",
-          "permitType": "Banquet",
-          "city": "Strasburg",
-          "area": "Unknown / out of state",
-          "status": "Pending"
-        },
-        {
-          "date": "",
-          "name": "Ha•••• Cr••• Fa••• a•• Ve•••",
-          "permitType": "Banquet",
-          "city": "Salem",
-          "area": "Salem City",
+          "area": "Richmond City",
           "status": "Pending"
         }
       ],
@@ -2037,31 +2037,31 @@
           "slug": "northern-virginia",
           "name": "Northern Virginia",
           "label": "Northern Virginia (Fairfax, Loudoun, Prince William, Arlington)",
-          "count": 250,
+          "count": 244,
           "permitTypes": [
             {
               "type": "Retail Restaurant or Caterer",
-              "count": 136
+              "count": 135
             },
             {
               "type": "Retail Specialty Establishment",
-              "count": 34
+              "count": 35
             },
             {
               "type": "Banquet",
-              "count": 27
+              "count": 21
             },
             {
               "type": "Industry Wholesaler",
               "count": 11
             },
             {
-              "type": "Banquet Special Event",
+              "type": "Retail Marketplace",
               "count": 7
             },
             {
-              "type": "Retail Marketplace",
-              "count": 7
+              "type": "Banquet Special Event",
+              "count": 6
             },
             {
               "type": "Industry Brewery",
@@ -2075,42 +2075,42 @@
           "samples": [
             {
               "date": "",
-              "name": "Ho•••• i•• ex••••",
+              "name": "Wa•• •••",
+              "permitType": "Retail Specialty Establishment",
+              "city": "Haymarket",
+              "area": "Prince William County",
+              "status": "Pending"
+            },
+            {
+              "date": "",
+              "name": "Au•••• Ke••••",
               "permitType": "Banquet",
-              "city": "Springfield",
+              "city": "Gainesville",
+              "area": "Prince William County",
+              "status": "Pending"
+            },
+            {
+              "date": "",
+              "name": "Be••• Je••••",
+              "permitType": "Banquet",
+              "city": "Woodbridge",
+              "area": "Prince William County",
+              "status": "Pending"
+            },
+            {
+              "date": "",
+              "name": "Da•••• Ha••••",
+              "permitType": "Banquet",
+              "city": "Reson",
               "area": "Fairfax County",
               "status": "Pending"
             },
             {
               "date": "",
-              "name": "Sa••• Jo•• Ne•••• Ca•••• Ch••••",
-              "permitType": "Banquet Special Event",
-              "city": "Reston",
-              "area": "Fairfax County",
-              "status": "Pending"
-            },
-            {
-              "date": "",
-              "name": "PA••••",
-              "permitType": "Retail Restaurant or Caterer",
-              "city": "Centreville",
-              "area": "Fairfax County",
-              "status": "Pending"
-            },
-            {
-              "date": "",
-              "name": "St••• To••• Wi••••",
+              "name": "Sa•••• Ev••• Ce••••",
               "permitType": "Banquet",
-              "city": "Leesburg",
-              "area": "Loudoun County",
-              "status": "Pending"
-            },
-            {
-              "date": "",
-              "name": "Ge•••• Ma••• Am•••• I•• o•• Co•••",
-              "permitType": "Banquet",
-              "city": "Arlington",
-              "area": "Arlington County",
+              "city": "Woodbridge",
+              "area": "Prince William County",
               "status": "Pending"
             }
           ],
@@ -2120,11 +2120,11 @@
           "slug": "richmond",
           "name": "Richmond",
           "label": "Richmond (Richmond City, Henrico, Chesterfield)",
-          "count": 120,
+          "count": 111,
           "permitTypes": [
             {
               "type": "Retail Restaurant or Caterer",
-              "count": 59
+              "count": 55
             },
             {
               "type": "Retail Specialty Establishment",
@@ -2133,10 +2133,6 @@
             {
               "type": "Retail Marketplace",
               "count": 8
-            },
-            {
-              "type": "Banquet",
-              "count": 5
             },
             {
               "type": "Banquet Special Event",
@@ -2151,24 +2147,28 @@
               "count": 3
             },
             {
-              "type": "Banquet Mixed Beverage Special Event",
+              "type": "Banquet",
+              "count": 2
+            },
+            {
+              "type": "Continuance of Operation (COOP)",
               "count": 2
             }
           ],
           "samples": [
             {
               "date": "",
-              "name": "Qu•••• I•• Ri•••• No•••",
+              "name": "Ol•••• Ve•••",
               "permitType": "Banquet",
               "city": "Richmond",
-              "area": "Henrico County",
+              "area": "Richmond City",
               "status": "Pending"
             },
             {
               "date": "",
-              "name": "Cl•• o•• Ho••• Me•••• Po••",
+              "name": "Da•• Ru•••• Fo••••",
               "permitType": "Banquet",
-              "city": "Mechaniocsville",
+              "city": "Richmond",
               "area": "Richmond City",
               "status": "Pending"
             },
@@ -2182,18 +2182,18 @@
             },
             {
               "date": "",
-              "name": "Le••• Su••••",
-              "permitType": "Banquet",
-              "city": "North Chesterfield",
-              "area": "Chesterfield County",
-              "status": "Pending"
-            },
-            {
-              "date": "",
               "name": "••• El•••• #•••",
               "permitType": "Retail Specialty Establishment",
               "city": "Henrico",
               "area": "Henrico County",
+              "status": "Pending"
+            },
+            {
+              "date": "",
+              "name": "Ri•••• Br••••",
+              "permitType": "Retail Restaurant or Caterer",
+              "city": "Richmond",
+              "area": "Richmond City",
               "status": "Pending"
             }
           ],
@@ -2211,19 +2211,19 @@
             },
             {
               "type": "Banquet",
-              "count": 8
+              "count": 6
+            },
+            {
+              "type": "Banquet Special Event",
+              "count": 4
             },
             {
               "type": "Retail Specialty Establishment",
               "count": 4
             },
             {
-              "type": "Banquet Special Event",
-              "count": 3
-            },
-            {
               "type": "Banquet Mixed Beverage Special Event",
-              "count": 2
+              "count": 3
             },
             {
               "type": "Retail Marketplace",
@@ -2241,7 +2241,7 @@
           "samples": [
             {
               "date": "",
-              "name": "Kr•••• Ro•••• Ba••••",
+              "name": "HK•• L•• D•• H•• o•• t•• B••",
               "permitType": "Retail Restaurant or Caterer",
               "city": "Virginia Beach",
               "area": "Virginia Beach City",
@@ -2249,15 +2249,15 @@
             },
             {
               "date": "",
-              "name": "D•• Ga••••",
-              "permitType": "Banquet",
-              "city": "Virgnia Beach",
+              "name": "Ca•••• Ch•••• O•• S•• Ma••",
+              "permitType": "Banquet Special Event",
+              "city": "Virginia Beach",
               "area": "Virginia Beach City",
               "status": "Pending"
             },
             {
               "date": "",
-              "name": "In•••• La••• AS•••",
+              "name": "DE•••• JE••",
               "permitType": "Banquet",
               "city": "Virginia Beach",
               "area": "Virginia Beach City",
@@ -2265,17 +2265,17 @@
             },
             {
               "date": "",
-              "name": "De••• Vi•••• Be••• Wa••••",
-              "permitType": "Banquet",
+              "name": "V•• Vi••••",
+              "permitType": "Banquet Mixed Beverage Special Event",
               "city": "Virginia Beach",
               "area": "Virginia Beach City",
               "status": "Pending"
             },
             {
               "date": "",
-              "name": "CO•••• VI••• WE••••",
-              "permitType": "Banquet",
-              "city": "Virgina Beach",
+              "name": "Kr•••• Ro•••• Ba••••",
+              "permitType": "Retail Restaurant or Caterer",
+              "city": "Virginia Beach",
               "area": "Virginia Beach City",
               "status": "Pending"
             }
@@ -2283,59 +2283,55 @@
           "freshestDate": ""
         }
       },
-      "newLast7": 78,
-      "newLast30": 78,
+      "newLast7": 94,
+      "newLast30": 94,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:46:59.965866+00:00"
+      "lastGoodAt": "2026-12-31T12:35:07.383682+00:00"
     },
     "PA": {
       "code": "PA",
       "slug": "pennsylvania",
       "name": "Pennsylvania",
       "feedKind": "pending",
-      "count": 717,
+      "count": 714,
       "freshestDate": "",
-      "fetchedAt": "2026-12-29T20:47:11.306949+00:00",
+      "fetchedAt": "2026-12-31T12:35:19.067108+00:00",
       "sourceMeta": {
-        "rawRows": 61526
+        "rawRows": 61525
       },
       "areaCount": 60,
       "topAreas": [
         {
           "name": "Philadelphia",
-          "count": 101
+          "count": 99
         },
         {
           "name": "Allegheny",
-          "count": 88
+          "count": 87
         },
         {
           "name": "York",
           "count": 49
         },
         {
-          "name": "Bucks",
-          "count": 25
-        },
-        {
           "name": "Lancaster",
-          "count": 24
+          "count": 26
         },
         {
           "name": "Luzerne",
           "count": 24
         },
         {
+          "name": "Bucks",
+          "count": 23
+        },
+        {
           "name": "Lackawanna",
-          "count": 22
+          "count": 23
         },
         {
           "name": "Berks",
-          "count": 21
-        },
-        {
-          "name": "Chester",
-          "count": 19
+          "count": 20
         },
         {
           "name": "Northampton",
@@ -2346,6 +2342,10 @@
           "count": 19
         },
         {
+          "name": "Chester",
+          "count": 18
+        },
+        {
           "name": "Erie",
           "count": 18
         }
@@ -2353,15 +2353,15 @@
       "permitTypes": [
         {
           "type": "Restaurant (Liquor)",
-          "count": 384
+          "count": 382
         },
         {
           "type": "Limited Distillery",
-          "count": 92
+          "count": 93
         },
         {
           "type": "Hotel (Liquor)",
-          "count": 56
+          "count": 55
         },
         {
           "type": "Limited Winery",
@@ -2369,7 +2369,7 @@
         },
         {
           "type": "Distributor (Malt)",
-          "count": 25
+          "count": 26
         },
         {
           "type": "Brewery",
@@ -2380,15 +2380,15 @@
           "count": 19
         },
         {
-          "type": "Special Occasion Permit",
-          "count": 19
-        },
-        {
           "type": "Eating Place Retail Dispenser (Malt)",
           "count": 18
         },
         {
-          "type": "Bailee For Hire",
+          "type": "Special Occasion Permit",
+          "count": 18
+        },
+        {
+          "type": "Club (Liquor)",
           "count": 5
         },
         {
@@ -2396,11 +2396,11 @@
           "count": 5
         },
         {
-          "type": "Catering Club (Liquor)",
+          "type": "Bailee For Hire",
           "count": 4
         },
         {
-          "type": "Club (Liquor)",
+          "type": "Catering Club (Liquor)",
           "count": 4
         },
         {
@@ -2413,66 +2413,66 @@
         }
       ],
       "statuses": {
-        "Pending": 717
+        "Pending": 714
       },
       "venueCategories": {
-        "Restaurant": 412,
-        "Producer (brewery/winery/distillery)": 173,
-        "Hotel": 56,
-        "Other / unclassified": 37,
-        "Distributor / wholesale": 27,
+        "Restaurant": 410,
+        "Producer (brewery/winery/distillery)": 174,
+        "Hotel": 55,
+        "Other / unclassified": 34,
+        "Distributor / wholesale": 28,
+        "Private club": 5,
         "Bar / on-premise": 4,
-        "Caterer / event venue": 4,
-        "Private club": 4
+        "Caterer / event venue": 4
       },
-      "pendingCount": 717,
+      "pendingCount": 714,
       "issuedCount": 0,
       "statusStages": {
-        "in_review": 717
+        "in_review": 714
       },
       "eventTypes": {
-        "new_application": 717
+        "new_application": 714
       },
-      "queueOpen": 717,
+      "queueOpen": 714,
       "samples": [
         {
           "date": "",
           "name": "Not listed",
-          "permitType": "Limited Distillery",
-          "city": "Pittsburgh",
-          "area": "Allegheny",
+          "permitType": "Club (Liquor)",
+          "city": "Elizabethtown",
+          "area": "Lancaster",
           "status": "Pending"
         },
         {
           "date": "",
           "name": "Not listed",
+          "permitType": "Limited Distillery",
+          "city": "Carbondale",
+          "area": "Lackawanna",
+          "status": "Pending"
+        },
+        {
+          "date": "",
+          "name": "PE•• MA••• BE••••",
+          "permitType": "Distributor (Malt)",
+          "city": "Millersville",
+          "area": "Lancaster",
+          "status": "Pending"
+        },
+        {
+          "date": "",
+          "name": "FO•• PI••• D••",
           "permitType": "Restaurant (Liquor)",
-          "city": "Philadelphia",
-          "area": "Philadelphia",
+          "city": "Wharton",
+          "area": "Fayette",
           "status": "Pending"
         },
         {
           "date": "",
-          "name": "CO•••• #•••",
+          "name": "RO••• SP•••• EN•••• CE••••",
           "permitType": "Restaurant (Liquor)",
-          "city": "Montgomery",
-          "area": "Montgomery",
-          "status": "Pending"
-        },
-        {
-          "date": "",
-          "name": "CI•••• HO•• CO•••• N•• •••",
-          "permitType": "Special Occasion Permit",
-          "city": "Castanea",
-          "area": "Clinton",
-          "status": "Pending"
-        },
-        {
-          "date": "",
-          "name": "BO•••• ME•••• HO•• AS••••",
-          "permitType": "Catering Club (Liquor)",
-          "city": "Lebanon",
-          "area": "Lebanon",
+          "city": "West Lampeter",
+          "area": "Lancaster",
           "status": "Pending"
         }
       ],
@@ -2481,11 +2481,11 @@
           "slug": "philadelphia",
           "name": "Philadelphia",
           "label": "Philadelphia County",
-          "count": 101,
+          "count": 99,
           "permitTypes": [
             {
               "type": "Restaurant (Liquor)",
-              "count": 72
+              "count": 70
             },
             {
               "type": "Eating Place Retail Dispenser (Malt)",
@@ -2501,18 +2501,18 @@
             },
             {
               "type": "Hotel (Liquor)",
-              "count": 3
+              "count": 2
             },
             {
               "type": "Performing Arts Facility",
               "count": 2
             },
             {
-              "type": "Airport Restaurant (Liquor)",
-              "count": 1
+              "type": "Special Occasion Permit",
+              "count": 2
             },
             {
-              "type": "Club (Liquor)",
+              "type": "Airport Restaurant (Liquor)",
               "count": 1
             }
           ],
@@ -2564,11 +2564,11 @@
           "slug": "pittsburgh",
           "name": "Pittsburgh",
           "label": "Pittsburgh (Allegheny County)",
-          "count": 88,
+          "count": 87,
           "permitTypes": [
             {
               "type": "Restaurant (Liquor)",
-              "count": 59
+              "count": 58
             },
             {
               "type": "Hotel (Liquor)",
@@ -2602,7 +2602,7 @@
           "samples": [
             {
               "date": "",
-              "name": "Not listed",
+              "name": "JA•••• GI•••• BE••",
               "permitType": "Limited Distillery",
               "city": "Pittsburgh",
               "area": "Allegheny",
@@ -2644,27 +2644,27 @@
           "freshestDate": ""
         }
       },
-      "newLast7": 12,
-      "newLast30": 12,
+      "newLast7": 15,
+      "newLast30": 15,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:47:11.306949+00:00"
+      "lastGoodAt": "2026-12-31T12:35:19.067108+00:00"
     },
     "CT": {
       "code": "CT",
       "slug": "connecticut",
       "name": "Connecticut",
       "feedKind": "pending",
-      "count": 178,
+      "count": 181,
       "freshestDate": "",
-      "fetchedAt": "2026-12-29T20:47:11.765297+00:00",
+      "fetchedAt": "2026-12-31T12:35:20.243096+00:00",
       "sourceMeta": {
-        "rawRows": 356
+        "rawRows": 369
       },
-      "areaCount": 75,
+      "areaCount": 77,
       "topAreas": [
         {
           "name": "Out of state / not listed",
-          "count": 37
+          "count": 36
         },
         {
           "name": "Hartford",
@@ -2675,16 +2675,16 @@
           "count": 9
         },
         {
-          "name": "Bridgeport",
+          "name": "New Haven",
           "count": 7
         },
         {
-          "name": "New Haven",
+          "name": "Bridgeport",
           "count": 6
         },
         {
           "name": "Waterbury",
-          "count": 5
+          "count": 6
         },
         {
           "name": "Fairfield",
@@ -2707,34 +2707,34 @@
           "count": 3
         },
         {
-          "name": "Shelton",
+          "name": "Norwalk",
           "count": 3
         }
       ],
       "permitTypes": [
         {
           "type": "LIR",
-          "count": 43
+          "count": 44
         },
         {
           "type": "LIQF",
-          "count": 20
+          "count": 21
+        },
+        {
+          "type": "LCA",
+          "count": 14
         },
         {
           "type": "LGB",
-          "count": 16
+          "count": 14
         },
         {
           "type": "LIP",
           "count": 14
         },
         {
-          "type": "LCA",
-          "count": 13
-        },
-        {
           "type": "LIQ-ON",
-          "count": 10
+          "count": 11
         },
         {
           "type": "LSL",
@@ -2757,8 +2757,8 @@
           "count": 4
         },
         {
-          "type": "LBD",
-          "count": 3
+          "type": "LTN",
+          "count": 4
         },
         {
           "type": "LCW",
@@ -2774,35 +2774,35 @@
         }
       ],
       "statuses": {
-        "INCOMPLETE NEW APPLICATION; DEFICIENCY NOTICE SENT": 72,
+        "INCOMPLETE NEW APPLICATION; DEFICIENCY NOTICE SENT": 70,
         "NEW APPLICATION REVIEW REQUIRED": 37,
-        "FINAL INSPECTION REQUIRED": 20,
+        "FINAL INSPECTION REQUIRED": 17,
+        "PLACARD SENT": 17,
         "COMMISSION TAKES NO ACTION ON PROVISIONAL REQUEST": 16,
-        "APPROVED FOR PROVISIONAL WITH REQUIREMENTS": 14,
+        "APPROVED FOR PROVISIONAL WITH REQUIREMENTS": 12,
         "DIVISION APPROVAL NEEDED": 9,
-        "PLACARD SENT": 9,
-        "COMMISSION PROVISIONAL APPROVAL REQUIRED": 1
+        "COMMISSION FINAL APPROVAL REQUIRED": 3
       },
       "venueCategories": {
-        "Other / unclassified": 84,
-        "Restaurant": 56,
-        "Grocery": 16,
+        "Other / unclassified": 87,
+        "Restaurant": 58,
+        "Grocery": 14,
         "Liquor / package store": 14,
         "Caterer / event venue": 6,
         "Hotel": 2
       },
-      "pendingCount": 178,
+      "pendingCount": 181,
       "issuedCount": 0,
       "statusStages": {
-        "intake": 109,
-        "conditionally_approved": 31,
-        "final_inspection": 20,
-        "in_review": 18
+        "intake": 107,
+        "in_review": 29,
+        "conditionally_approved": 28,
+        "final_inspection": 17
       },
       "eventTypes": {
-        "new_application": 178
+        "new_application": 181
       },
-      "queueOpen": 178,
+      "queueOpen": 181,
       "samples": [
         {
           "date": "",
@@ -2822,27 +2822,27 @@
         },
         {
           "date": "",
+          "name": "OC••• CO•••• CH•••• O•• CO••••",
+          "permitType": "LTN",
+          "city": "Stonington",
+          "area": "Stonington",
+          "status": "NEW APPLICATION REVIEW REQUIRED"
+        },
+        {
+          "date": "",
+          "name": "T•• DI•••• BA•• O•• CO•••• I••",
+          "permitType": "LTN",
+          "city": "New Haven",
+          "area": "New Haven",
+          "status": "DIVISION APPROVAL NEEDED"
+        },
+        {
+          "date": "",
           "name": "No•••• Fr•• Ac••••",
           "permitType": "LTN",
           "city": "Norwich",
           "area": "Norwich",
           "status": "INCOMPLETE NEW APPLICATION; DEFICIENCY NOTICE SENT"
-        },
-        {
-          "date": "",
-          "name": "EA•• HA•••• LA•• TR••• IN••",
-          "permitType": "LTN",
-          "city": "East Haddam",
-          "area": "East Haddam",
-          "status": "INCOMPLETE NEW APPLICATION; DEFICIENCY NOTICE SENT"
-        },
-        {
-          "date": "",
-          "name": "CI••••",
-          "permitType": "LTH",
-          "city": "Hartford",
-          "area": "Hartford",
-          "status": "FINAL INSPECTION REQUIRED"
         }
       ],
       "metros": {
@@ -2951,7 +2951,7 @@
               "permitType": "LIR",
               "city": "Stamford",
               "area": "Stamford",
-              "status": "INCOMPLETE NEW APPLICATION; DEFICIENCY NOTICE SENT"
+              "status": "PLACARD SENT"
             },
             {
               "date": "",
@@ -2989,10 +2989,10 @@
           "freshestDate": ""
         }
       },
-      "newLast7": 7,
-      "newLast30": 7,
+      "newLast7": 12,
+      "newLast30": 12,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:47:11.765297+00:00"
+      "lastGoodAt": "2026-12-31T12:35:20.243096+00:00"
     },
     "IN": {
       "code": "IN",
@@ -3000,10 +3000,10 @@
       "name": "Indiana",
       "feedKind": "pending",
       "count": 209,
-      "freshestDate": "2026-12-18",
-      "fetchedAt": "2026-12-29T20:47:20.525047+00:00",
+      "freshestDate": "2026-12-23",
+      "fetchedAt": "2026-12-31T12:35:30.665154+00:00",
       "sourceMeta": {
-        "rawRows": 17083
+        "rawRows": 17078
       },
       "areaCount": 69,
       "topAreas": [
@@ -3013,7 +3013,7 @@
         },
         {
           "name": "Allen",
-          "count": 13
+          "count": 12
         },
         {
           "name": "Lake",
@@ -3021,14 +3021,14 @@
         },
         {
           "name": "Hamilton",
-          "count": 9
-        },
-        {
-          "name": "Tippecanoe",
-          "count": 9
+          "count": 10
         },
         {
           "name": "Vanderburgh",
+          "count": 10
+        },
+        {
+          "name": "Tippecanoe",
           "count": 9
         },
         {
@@ -3036,11 +3036,15 @@
           "count": 8
         },
         {
-          "name": "LaPorte",
-          "count": 6
+          "name": "Clark",
+          "count": 5
         },
         {
-          "name": "Clark",
+          "name": "Hendricks",
+          "count": 5
+        },
+        {
+          "name": "LaPorte",
           "count": 5
         },
         {
@@ -3050,10 +3054,6 @@
         {
           "name": "Saint Joseph",
           "count": 5
-        },
-        {
-          "name": "Bartholomew",
-          "count": 4
         }
       ],
       "permitTypes": [
@@ -3144,6 +3144,22 @@
       "queueOpen": 209,
       "samples": [
         {
+          "date": "2026-12-23",
+          "name": "No••• Sa••• Fo•• Pl•••",
+          "permitType": "Beer & Wine Dealer - Grocery Store",
+          "city": "North Salem",
+          "area": "Hendricks",
+          "status": "Pending Application"
+        },
+        {
+          "date": "2026-12-18",
+          "name": "Bo••• & Br•••",
+          "permitType": "Beer & Wine Retailer - Restaurant",
+          "city": "Brownsburg",
+          "area": "Hendricks",
+          "status": "Transfer Pending"
+        },
+        {
           "date": "2026-12-18",
           "name": "L•• Co••••",
           "permitType": "Beer Wine & Liquor - Restaurant (210)",
@@ -3166,22 +3182,6 @@
           "city": "La Porte",
           "area": "LaPorte",
           "status": "Transfer Pending"
-        },
-        {
-          "date": "2026-12-16",
-          "name": "Fa•••• Do•••• #•••",
-          "permitType": "Beer & Wine Dealer - Grocery Store",
-          "city": "Knox",
-          "area": "Starke",
-          "status": "Pending Application"
-        },
-        {
-          "date": "2026-12-16",
-          "name": "Fa•••• Do•••• #•••",
-          "permitType": "Beer & Wine Dealer - Grocery Store",
-          "city": "Winamac",
-          "area": "Pulaski",
-          "status": "Pending Application"
         }
       ],
       "metros": {
@@ -3268,11 +3268,11 @@
           "slug": "fort-wayne",
           "name": "Fort Wayne",
           "label": "Fort Wayne (Allen County)",
-          "count": 13,
+          "count": 12,
           "permitTypes": [
             {
               "type": "Beer & Wine Retailer - Restaurant",
-              "count": 5
+              "count": 4
             },
             {
               "type": "Beer & Wine Dealer - Grocery Store",
@@ -3341,24 +3341,24 @@
         }
       },
       "newLast7": 0,
-      "newLast30": 38,
+      "newLast30": 39,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:47:20.525047+00:00"
+      "lastGoodAt": "2026-12-31T12:35:30.665154+00:00"
     },
     "WA": {
       "code": "WA",
       "slug": "washington",
       "name": "Washington",
       "feedKind": "pending",
-      "count": 117,
-      "freshestDate": "2026-12-29",
-      "fetchedAt": "2026-12-29T20:47:22.286968+00:00",
+      "count": 115,
+      "freshestDate": "2026-12-30",
+      "fetchedAt": "2026-12-31T12:35:32.022090+00:00",
       "sourceMeta": {
-        "sectionRecords": 2161,
-        "cannabisExcluded": 15,
+        "sectionRecords": 1987,
+        "cannabisExcluded": 13,
         "errorBanner": true
       },
-      "areaCount": 64,
+      "areaCount": 65,
       "topAreas": [
         {
           "name": "Seattle",
@@ -3374,18 +3374,18 @@
         },
         {
           "name": "Tacoma",
-          "count": 7
+          "count": 6
         },
         {
           "name": "Vancouver",
-          "count": 4
+          "count": 3
         },
         {
           "name": "Wenatchee",
           "count": 3
         },
         {
-          "name": "Bellingham",
+          "name": "Bellevue",
           "count": 2
         },
         {
@@ -3393,34 +3393,34 @@
           "count": 2
         },
         {
+          "name": "La Center",
+          "count": 2
+        },
+        {
           "name": "Lynnwood",
           "count": 2
         },
         {
-          "name": "Mount Vernon",
-          "count": 2
-        },
-        {
-          "name": "Redmond",
-          "count": 2
-        },
-        {
           "name": "Renton",
+          "count": 2
+        },
+        {
+          "name": "Snohomish",
           "count": 2
         }
       ],
       "permitTypes": [
         {
           "type": "BEER/WINE REST - BEER/WINE",
-          "count": 22
+          "count": 21
         },
         {
           "type": "GROCERY STORE - BEER/WINE",
-          "count": 16
+          "count": 15
         },
         {
           "type": "SPIRITS/BR/WN REST LOUNGE +",
-          "count": 16
+          "count": 15
         },
         {
           "type": "CATERING",
@@ -3435,11 +3435,15 @@
           "count": 5
         },
         {
-          "type": "AUTH REP US SPIRITS COA",
-          "count": 3
+          "type": "GROWLERS TAKEOUT/DELIVERY",
+          "count": 4
         },
         {
-          "type": "GROWLERS TAKEOUT/DELIVERY",
+          "type": "SPIRITS/BR/WN REST LOUNGE -",
+          "count": 4
+        },
+        {
+          "type": "AUTH REP US SPIRITS COA",
           "count": 3
         },
         {
@@ -3447,7 +3451,7 @@
           "count": 3
         },
         {
-          "type": "SPIRITS/BR/WN REST LOUNGE -",
+          "type": "SOJU SERVICE",
           "count": 3
         },
         {
@@ -3459,26 +3463,22 @@
           "count": 2
         },
         {
-          "type": "BEER/WINE REST - BEER",
-          "count": 2
-        },
-        {
           "type": "SHIP TO RETAILER",
           "count": 2
         },
         {
-          "type": "SOJU SERVICE",
+          "type": "SPIRITS/BR/WN REST SERVICE BAR",
           "count": 2
         }
       ],
       "statuses": {
-        "NEW APPLICATION": 87,
-        "ASSUMPTION": 30
+        "NEW APPLICATION": 84,
+        "ASSUMPTION": 31
       },
       "venueCategories": {
-        "Other / unclassified": 45,
-        "Restaurant": 30,
-        "Grocery": 17,
+        "Other / unclassified": 43,
+        "Restaurant": 31,
+        "Grocery": 16,
         "Caterer / event venue": 11,
         "Private club": 5,
         "Producer (brewery/winery/distillery)": 5,
@@ -3486,57 +3486,57 @@
         "Hotel": 1,
         "Retail (off-premise)": 1
       },
-      "pendingCount": 117,
+      "pendingCount": 115,
       "issuedCount": 0,
       "statusStages": {
-        "intake": 87,
-        "transfer": 30
+        "intake": 84,
+        "transfer": 31
       },
       "eventTypes": {
-        "new_application": 87,
-        "transfer": 30
+        "new_application": 84,
+        "transfer": 31
       },
-      "queueOpen": 117,
+      "queueOpen": 115,
       "samples": [
         {
-          "date": "2026-12-29",
-          "name": "EV•••• PI••• & B••",
-          "permitType": "BEER/WINE REST - BEER/WINE",
-          "city": "Vancouver",
-          "area": "Vancouver",
-          "status": "NEW APPLICATION"
-        },
-        {
-          "date": "2026-12-29",
-          "name": "DR•••• GR•••• & HA••••",
-          "permitType": "GROCERY STORE - BEER/WINE",
-          "city": "Dryden",
-          "area": "Dryden",
-          "status": "ASSUMPTION"
-        },
-        {
-          "date": "2026-12-29",
-          "name": "DI••• PE•••• A•• ME•••• RE••••",
-          "permitType": "CATERING",
-          "city": "Sammamish",
-          "area": "Sammamish",
-          "status": "NEW APPLICATION"
-        },
-        {
-          "date": "2026-12-29",
-          "name": "FR•••• FA••••",
+          "date": "2026-12-30",
+          "name": "GA•••• GA••••",
           "permitType": "SNACK BAR",
-          "city": "Enumclaw",
-          "area": "Enumclaw",
+          "city": "Seattle",
+          "area": "Seattle",
           "status": "NEW APPLICATION"
         },
         {
-          "date": "2026-12-29",
-          "name": "T•• CR••• A•• QU••••",
-          "permitType": "SPIRITS/BR/WN REST LOUNGE +",
-          "city": "Spokane",
-          "area": "Spokane",
+          "date": "2026-12-30",
+          "name": "WA••• HO•••",
+          "permitType": "SOJU SERVICE",
+          "city": "Bellevue",
+          "area": "Bellevue",
+          "status": "NEW APPLICATION"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "CR••• CA•••• L•• CE••••",
+          "permitType": "SPIRITS/BR/WN REST LOUNGE -",
+          "city": "La Center",
+          "area": "La Center",
           "status": "ASSUMPTION"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "FO•••• PO••• L•• CE••••",
+          "permitType": "GROWLERS TAKEOUT/DELIVERY",
+          "city": "La Center",
+          "area": "La Center",
+          "status": "ASSUMPTION"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "BE••• ST••• CA••",
+          "permitType": "BEER/WINE REST - BEER/WINE",
+          "city": "Lummi Island",
+          "area": "Lummi Island",
+          "status": "NEW APPLICATION"
         }
       ],
       "metros": {
@@ -3547,19 +3547,19 @@
           "count": 16,
           "permitTypes": [
             {
-              "type": "SPIRITS/BR/WN REST LOUNGE +",
-              "count": 5
-            },
-            {
               "type": "CATERING",
               "count": 4
             },
             {
-              "type": "BEER/WINE REST - BEER/WINE",
-              "count": 2
+              "type": "SPIRITS/BR/WN REST LOUNGE +",
+              "count": 4
             },
             {
               "type": "SNACK BAR",
+              "count": 3
+            },
+            {
+              "type": "BEER/WINE REST - BEER/WINE",
               "count": 2
             },
             {
@@ -3576,6 +3576,14 @@
             }
           ],
           "samples": [
+            {
+              "date": "2026-12-30",
+              "name": "GA•••• GA••••",
+              "permitType": "SNACK BAR",
+              "city": "Seattle",
+              "area": "Seattle",
+              "status": "NEW APPLICATION"
+            },
             {
               "date": "2026-12-29",
               "name": "BE•••• BO•••",
@@ -3607,23 +3615,15 @@
               "city": "Seattle",
               "area": "Seattle",
               "status": "NEW APPLICATION"
-            },
-            {
-              "date": "2026-12-18",
-              "name": "BO••• HO••• NO•••• SO•• FO••",
-              "permitType": "CATERING",
-              "city": "Seattle",
-              "area": "Seattle",
-              "status": "NEW APPLICATION"
             }
           ],
-          "freshestDate": "2026-12-29"
+          "freshestDate": "2026-12-30"
         },
         "tacoma-spokane": {
           "slug": "tacoma-spokane",
           "name": "Tacoma & Spokane",
           "label": "Tacoma and Spokane",
-          "count": 17,
+          "count": 16,
           "permitTypes": [
             {
               "type": "GROCERY STORE - BEER/WINE",
@@ -3646,15 +3646,15 @@
               "count": 1
             },
             {
-              "type": "BEER/WINE REST - BEER/WINE",
-              "count": 1
-            },
-            {
               "type": "KEGS TO GO",
               "count": 1
             },
             {
               "type": "MICROBREWERY",
+              "count": 1
+            },
+            {
+              "type": "SNACK BAR",
               "count": 1
             }
           ],
@@ -3703,10 +3703,10 @@
           "freshestDate": "2026-12-29"
         }
       },
-      "newLast7": 25,
-      "newLast30": 117,
+      "newLast7": 23,
+      "newLast30": 115,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:47:22.286968+00:00"
+      "lastGoodAt": "2026-12-31T12:35:32.022090+00:00"
     },
     "CO": {
       "code": "CO",
@@ -3715,7 +3715,7 @@
       "feedKind": "newly-issued",
       "count": 375,
       "freshestDate": "2026-11-30",
-      "fetchedAt": "2026-12-29T20:47:22.852735+00:00",
+      "fetchedAt": "2026-12-31T12:35:32.722555+00:00",
       "sourceMeta": {
         "rawRows": 527,
         "tobaccoOrEventExcluded": 97
@@ -4065,31 +4065,31 @@
         }
       },
       "newLast7": 0,
-      "newLast30": 9,
+      "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:47:22.852735+00:00"
+      "lastGoodAt": "2026-12-31T12:35:32.722555+00:00"
     },
     "MO": {
       "code": "MO",
       "slug": "missouri",
       "name": "Missouri",
       "feedKind": "newly-issued",
-      "count": 135,
-      "freshestDate": "2026-12-28",
-      "fetchedAt": "2026-12-29T20:47:23.484181+00:00",
+      "count": 186,
+      "freshestDate": "2026-12-30",
+      "fetchedAt": "2026-12-31T12:35:33.702091+00:00",
       "sourceMeta": {
-        "rawRows": 251,
-        "closedOrInactiveExcluded": 42
+        "rawRows": 332,
+        "closedOrInactiveExcluded": 37
       },
-      "areaCount": 50,
+      "areaCount": 55,
       "topAreas": [
         {
           "name": "St. Louis City",
-          "count": 17
+          "count": 48
         },
         {
           "name": "Jackson County",
-          "count": 15
+          "count": 19
         },
         {
           "name": "St. Louis County",
@@ -4105,7 +4105,7 @@
         },
         {
           "name": "Greene County",
-          "count": 5
+          "count": 6
         },
         {
           "name": "00 - Out Of State",
@@ -4116,54 +4116,54 @@
           "count": 4
         },
         {
+          "name": "Cape Girardeau County",
+          "count": 4
+        },
+        {
           "name": "Clay County",
           "count": 4
         },
         {
-          "name": "Franklin County",
+          "name": "Bates County",
           "count": 3
         },
         {
-          "name": "Henry County",
-          "count": 3
-        },
-        {
-          "name": "Jefferson County",
+          "name": "Christian County",
           "count": 3
         }
       ],
       "permitTypes": [
         {
-          "type": "Retail by Drink",
-          "count": 31
+          "type": "Picnic - Retail by Drink",
+          "count": 35
         },
         {
-          "type": "Caterer - Retail by Drink",
-          "count": 24
+          "type": "Retail by Drink",
+          "count": 35
         },
         {
           "type": "Original Package Liquor",
-          "count": 24
+          "count": 30
+        },
+        {
+          "type": "Caterer - Retail by Drink",
+          "count": 27
         },
         {
           "type": "Retail by Drink - Resort",
-          "count": 11
-        },
-        {
-          "type": "Beer & Light Wine by Drink",
-          "count": 9
-        },
-        {
-          "type": "Picnic - Retail by Drink",
-          "count": 6
+          "count": 12
         },
         {
           "type": "RDC1 Event Permit - Retail by Drink",
-          "count": 6
+          "count": 10
         },
         {
           "type": "Retail by Drink - Resort Temporary",
-          "count": 6
+          "count": 10
+        },
+        {
+          "type": "Beer & Light Wine by Drink",
+          "count": 8
         },
         {
           "type": "Caterer - Beer & Light Wine by Drink",
@@ -4174,15 +4174,15 @@
           "count": 3
         },
         {
-          "type": "RDC5 Event Permit - Retail by Drink",
-          "count": 3
-        },
-        {
           "type": "22% Manufacturer Solicitor",
           "count": 2
         },
         {
           "type": "Beer by Drink",
+          "count": 2
+        },
+        {
+          "type": "RDC5 Event Permit - Retail by Drink",
           "count": 2
         },
         {
@@ -4195,63 +4195,64 @@
         }
       ],
       "statuses": {
-        "Active": 135
+        "Active": 186
       },
       "venueCategories": {
-        "Bar / on-premise": 65,
-        "Caterer / event venue": 27,
-        "Liquor / package store": 24,
-        "Other / unclassified": 16,
-        "Producer (brewery/winery/distillery)": 3
+        "Bar / on-premise": 106,
+        "Liquor / package store": 31,
+        "Caterer / event venue": 30,
+        "Other / unclassified": 15,
+        "Producer (brewery/winery/distillery)": 3,
+        "Distributor / wholesale": 1
       },
       "pendingCount": 0,
-      "issuedCount": 135,
+      "issuedCount": 186,
       "statusStages": {
-        "issued": 135
+        "issued": 186
       },
       "eventTypes": {
-        "newly_issued": 135
+        "newly_issued": 186
       },
       "queueOpen": 0,
       "samples": [
         {
-          "date": "2026-12-28",
-          "name": "CO•••• CA•••• L••",
+          "date": "2026-12-30",
+          "name": "SO•••• ST••",
+          "permitType": "Original Package Liquor",
+          "city": "Cape Girardeau",
+          "area": "Cape Girardeau County",
+          "status": "Active"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "E•• DO•••• SP•••• LI•••• & SM•••",
+          "permitType": "Original Package Liquor",
+          "city": "El Dorado Spring",
+          "area": "Cedar County",
+          "status": "Active"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "T•• CO•••• ET•••",
+          "permitType": "Retail by Drink",
+          "city": "Springfield",
+          "area": "Greene County",
+          "status": "Active"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "GR•••• MA••••",
+          "permitType": "22% Wholesale Solicitor",
+          "city": "Wentzville",
+          "area": "St. Charles County",
+          "status": "Active"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "TA•••• L•• LE••••",
           "permitType": "Caterer - Retail by Drink",
-          "city": "Fredericktown",
-          "area": "Madison County",
-          "status": "Active"
-        },
-        {
-          "date": "2026-12-28",
-          "name": "S•• JO•••• CI••• AR•••",
-          "permitType": "Caterer - Retail by Drink",
-          "city": "Saint Joseph",
-          "area": "Buchanan County",
-          "status": "Active"
-        },
-        {
-          "date": "2026-12-28",
-          "name": "BL•• SP•••• KN•••• O•• CO•••• CO•••• •••",
-          "permitType": "Picnic - Retail by Drink",
-          "city": "Blue Springs",
-          "area": "Jackson County",
-          "status": "Active"
-        },
-        {
-          "date": "2026-12-28",
-          "name": "BA•••• & BO•••• L••",
-          "permitType": "Retail by Drink - Resort Temporary",
-          "city": "Pleasant Hope",
-          "area": "Polk County",
-          "status": "Active"
-        },
-        {
-          "date": "2026-12-28",
-          "name": "LO•••• B•• B•• A•• GR••• LL•• T••",
-          "permitType": "Caterer - Retail by Drink",
-          "city": "Higginsville",
-          "area": "Lafayette County",
+          "city": "Macon",
+          "area": "Macon County",
           "status": "Active"
         }
       ],
@@ -4260,23 +4261,23 @@
           "slug": "kansas-city",
           "name": "Kansas City",
           "label": "Kansas City area (Jackson County)",
-          "count": 15,
+          "count": 19,
           "permitTypes": [
             {
+              "type": "RDC1 Event Permit - Retail by Drink",
+              "count": 5
+            },
+            {
               "type": "Retail by Drink",
-              "count": 4
+              "count": 5
             },
             {
               "type": "Caterer - Retail by Drink",
               "count": 3
             },
             {
-              "type": "RDC1 Event Permit - Retail by Drink",
-              "count": 3
-            },
-            {
               "type": "Original Package Liquor",
-              "count": 2
+              "count": 3
             },
             {
               "type": "22% Manufacturer Solicitor",
@@ -4293,77 +4294,77 @@
           ],
           "samples": [
             {
-              "date": "2026-12-28",
-              "name": "BL•• SP•••• KN•••• O•• CO•••• CO•••• •••",
-              "permitType": "Picnic - Retail by Drink",
-              "city": "Blue Springs",
-              "area": "Jackson County",
-              "status": "Active"
-            },
-            {
-              "date": "2026-12-22",
-              "name": "TO•• TR•••• L••",
-              "permitType": "Caterer - Retail by Drink",
+              "date": "2026-12-30",
+              "name": "UP•••• OP•••• L••",
+              "permitType": "RDC1 Event Permit - Retail by Drink",
               "city": "Kansas City",
               "area": "Jackson County",
               "status": "Active"
             },
             {
-              "date": "2026-12-22",
-              "name": "CA•••• L••",
-              "permitType": "Caterer - Retail by Drink",
+              "date": "2026-12-30",
+              "name": "BO••• TH••••",
+              "permitType": "Retail by Drink",
               "city": "Kansas City",
               "area": "Jackson County",
               "status": "Active"
             },
             {
-              "date": "2026-12-21",
-              "name": "SU•••• LI•••• & BE••",
+              "date": "2026-12-29",
+              "name": "BA•••• MA••",
               "permitType": "Original Package Liquor",
               "city": "Kansas City",
               "area": "Jackson County",
               "status": "Active"
             },
             {
-              "date": "2026-12-21",
-              "name": "EA•• FO••• BR••••",
-              "permitType": "22% Manufacturer Solicitor",
+              "date": "2026-12-29",
+              "name": "RO•••• CA•••• IN••",
+              "permitType": "RDC1 Event Permit - Retail by Drink",
+              "city": "Kansas City",
+              "area": "Jackson County",
+              "status": "Active"
+            },
+            {
+              "date": "2026-12-28",
+              "name": "BL•• SP•••• KN•••• O•• CO•••• CO•••• •••",
+              "permitType": "Picnic - Retail by Drink",
               "city": "Blue Springs",
               "area": "Jackson County",
               "status": "Active"
             }
           ],
-          "freshestDate": "2026-12-28"
+          "freshestDate": "2026-12-30"
         },
         "st-louis": {
           "slug": "st-louis",
           "name": "St. Louis",
           "label": "St. Louis (St. Louis City & County)",
-          "count": 28,
+          "count": 59,
           "permitTypes": [
             {
+              "type": "Picnic - Retail by Drink",
+              "count": 30
+            },
+            {
               "type": "Retail by Drink",
-              "count": 11
+              "count": 10
             },
             {
               "type": "Caterer - Retail by Drink",
-              "count": 6
+              "count": 7
             },
             {
               "type": "Original Package Liquor",
               "count": 5
             },
             {
+              "type": "RDC1 Event Permit - Retail by Drink",
+              "count": 3
+            },
+            {
               "type": "Caterer - Beer & Light Wine by Drink",
               "count": 2
-            },
-            {
-              "type": "Picnic - Retail by Drink",
-              "count": 1
-            },
-            {
-              "type": "RDC1 Event Permit - Retail by Drink",
-              "count": 1
             },
             {
               "type": "RDC5 Event Permit - Retail by Drink",
@@ -4376,71 +4377,71 @@
           ],
           "samples": [
             {
-              "date": "2026-12-28",
-              "name": "MA•••• S•• F••",
+              "date": "2026-12-30",
+              "name": "CI•••• PR•••",
               "permitType": "Retail by Drink",
+              "city": "Clayton",
+              "area": "St. Louis County",
+              "status": "Active"
+            },
+            {
+              "date": "2026-12-30",
+              "name": "••• MI•• GA•••• L••",
+              "permitType": "RDC1 Event Permit - Retail by Drink",
+              "city": "Affton",
+              "area": "St. Louis County",
+              "status": "Active"
+            },
+            {
+              "date": "2026-12-30",
+              "name": "MA••• GR•• IN••",
+              "permitType": "Picnic - Retail by Drink",
               "city": "Saint Louis",
               "area": "St. Louis City",
               "status": "Active"
             },
             {
-              "date": "2026-12-28",
-              "name": "ME•••• MA••••",
-              "permitType": "Original Package Liquor",
-              "city": "Saint Louis",
-              "area": "St. Louis County",
+              "date": "2026-12-30",
+              "name": "MA••• GR•• IN••",
+              "permitType": "Picnic - Retail by Drink",
+              "city": "",
+              "area": "St. Louis City",
               "status": "Active"
             },
             {
-              "date": "2026-12-25",
-              "name": "RA•••• WI•• A•• SP••••",
-              "permitType": "Original Package Liquor",
-              "city": "St Louis",
-              "area": "St. Louis County",
-              "status": "Active"
-            },
-            {
-              "date": "2026-12-23",
-              "name": "S•• MA•• CA•••• CH•••• AF••••",
-              "permitType": "Retail by Drink - Tax Exempt",
-              "city": "St Louis",
-              "area": "St. Louis County",
-              "status": "Active"
-            },
-            {
-              "date": "2026-12-23",
-              "name": "SO•••• OP•••• L••",
+              "date": "2026-12-29",
+              "name": "WI••• L••",
               "permitType": "RDC1 Event Permit - Retail by Drink",
               "city": "St. Louis",
               "area": "St. Louis City",
               "status": "Active"
             }
           ],
-          "freshestDate": "2026-12-28"
+          "freshestDate": "2026-12-30"
         }
       },
-      "newLast7": 40,
-      "newLast30": 135,
+      "newLast7": 76,
+      "newLast30": 186,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:47:23.484181+00:00"
+      "lastGoodAt": "2026-12-31T12:35:33.702091+00:00"
     },
     "FL": {
       "code": "FL",
       "slug": "florida",
       "name": "Florida",
       "feedKind": "newly-issued",
-      "count": 1100,
-      "freshestDate": "2026-12-29",
-      "fetchedAt": "2026-12-29T20:47:24.350056+00:00",
+      "count": 1098,
+      "freshestDate": "2026-12-30",
+      "fetchedAt": "2026-12-31T12:35:34.475011+00:00",
       "sourceMeta": {
-        "rawRows": 52592,
+        "rawRows": 52631,
         "windowDays": 90,
-        "cutoff": "2026-09-30",
+        "cutoff": "2026-10-02",
         "excluded": {
           "noOriginalDate": 3920,
-          "outsideWindow": 47384,
-          "notCurrentOrTemp": 35,
-          "notActiveSecondary": 147
+          "outsideWindow": 47415,
+          "notCurrentOrTemp": 36,
+          "notActiveSecondary": 155
         },
         "lastModified": "",
         "cadence": "DBPR extract refreshed weekly"
@@ -4449,35 +4450,35 @@
       "topAreas": [
         {
           "name": "Miami-Dade",
-          "count": 132
+          "count": 122
         },
         {
           "name": "Broward",
-          "count": 92
+          "count": 90
         },
         {
           "name": "Orange",
-          "count": 76
-        },
-        {
-          "name": "Pinellas",
-          "count": 62
+          "count": 78
         },
         {
           "name": "Palm Beach",
-          "count": 59
+          "count": 65
+        },
+        {
+          "name": "Pinellas",
+          "count": 60
         },
         {
           "name": "Hillsborough",
-          "count": 54
+          "count": 55
         },
         {
           "name": "Duval",
-          "count": 48
+          "count": 50
         },
         {
           "name": "Lee",
-          "count": 45
+          "count": 43
         },
         {
           "name": "Sarasota",
@@ -4489,33 +4490,33 @@
         },
         {
           "name": "Collier",
-          "count": 33
+          "count": 32
         },
         {
-          "name": "Brevard",
+          "name": "Manatee",
           "count": 31
         }
       ],
       "permitTypes": [
         {
           "type": "2COP",
-          "count": 394
+          "count": 386
         },
         {
           "type": "2APS",
-          "count": 318
+          "count": 308
         },
         {
           "type": "4COP SFS",
-          "count": 218
+          "count": 235
         },
         {
           "type": "13CT",
-          "count": 38
+          "count": 39
         },
         {
           "type": "4COP",
-          "count": 27
+          "count": 24
         },
         {
           "type": "4COP S",
@@ -4523,11 +4524,15 @@
         },
         {
           "type": "1APS",
-          "count": 19
+          "count": 18
         },
         {
           "type": "3PS",
-          "count": 13
+          "count": 14
+        },
+        {
+          "type": "11C",
+          "count": 9
         },
         {
           "type": "4COP SAL",
@@ -4538,87 +4543,83 @@
           "count": 8
         },
         {
-          "type": "11C",
-          "count": 7
-        },
-        {
           "type": "11CG",
-          "count": 5
-        },
-        {
-          "type": "4COP SH",
-          "count": 4
-        },
-        {
-          "type": "5COP",
-          "count": 4
+          "count": 6
         },
         {
           "type": "1COP",
           "count": 3
+        },
+        {
+          "type": "4COP SPX",
+          "count": 3
+        },
+        {
+          "type": "5COP",
+          "count": 3
         }
       ],
       "statuses": {
-        "Recently issued": 983,
-        "Recently issued (temporary)": 117
+        "Recently issued": 971,
+        "Recently issued (temporary)": 127
       },
       "venueCategories": {
-        "Restaurant": 683,
-        "Grocery": 337,
-        "Caterer / event venue": 38,
-        "Hotel": 14,
-        "Liquor / package store": 13,
-        "Private club": 12,
+        "Restaurant": 688,
+        "Grocery": 326,
+        "Caterer / event venue": 39,
+        "Private club": 15,
+        "Liquor / package store": 14,
+        "Hotel": 13,
         "Other / unclassified": 3
       },
       "pendingCount": 0,
-      "issuedCount": 1100,
+      "issuedCount": 1098,
       "statusStages": {
-        "issued": 1100
+        "issued": 1098
       },
       "eventTypes": {
-        "newly_issued": 1100
+        "newly_issued": 1098
       },
       "queueOpen": 0,
       "samples": [
         {
-          "date": "2026-12-29",
-          "name": "Ha•••• St••• Br••••",
-          "permitType": "2COP",
-          "city": "Titusville",
-          "area": "Brevard",
-          "status": "Recently issued (temporary)"
-        },
-        {
-          "date": "2026-12-28",
-          "name": "Do•• Ra••• A•• Gr•••",
-          "permitType": "2COP",
-          "city": "Palm Harbor",
-          "area": "Pinellas",
-          "status": "Recently issued (temporary)"
-        },
-        {
-          "date": "2026-12-28",
-          "name": "Mi•••• Re•••• S•• Pe•• Be•••",
-          "permitType": "4COP SFS",
-          "city": "St.Pete Beach",
-          "area": "Pinellas",
-          "status": "Recently issued (temporary)"
-        },
-        {
-          "date": "2026-12-28",
-          "name": "Ha••• Ma••••",
-          "permitType": "2COP",
-          "city": "Anna Maria",
-          "area": "Manatee",
-          "status": "Recently issued (temporary)"
-        },
-        {
-          "date": "2026-12-28",
-          "name": "Ch••••",
+          "date": "2026-12-30",
+          "name": "Co•••• Sh•••",
           "permitType": "2APS",
-          "city": "Tallahassee",
-          "area": "Leon",
+          "city": "Lakeland",
+          "area": "Polk",
+          "status": "Recently issued (temporary)"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "L•• Mo•••• Re•••• B•• & Gr•••",
+          "permitType": "4COP SFS",
+          "city": "Clearwater",
+          "area": "Pinellas",
+          "status": "Recently issued (temporary)"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "Sa••• Me••••",
+          "permitType": "2COP",
+          "city": "Clearwater Beach",
+          "area": "Pinellas",
+          "status": "Recently issued (temporary)"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "Wi•••• B•• A•• Gr•••",
+          "permitType": "4COP SFS",
+          "city": "New Port Richey",
+          "area": "Pasco",
+          "status": "Recently issued (temporary)"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "La•••• B•• Ea••• Gr•••",
+          "permitType": "4COP SFS",
+          "city": "Boca Raton",
+          "area": "Palm Beach",
           "status": "Recently issued (temporary)"
         }
       ],
@@ -4627,19 +4628,19 @@
           "slug": "miami",
           "name": "Miami",
           "label": "Miami-Dade & Broward Counties",
-          "count": 224,
+          "count": 212,
           "permitTypes": [
             {
               "type": "2COP",
-              "count": 86
+              "count": 80
             },
             {
               "type": "2APS",
-              "count": 67
+              "count": 62
             },
             {
               "type": "4COP SFS",
-              "count": 40
+              "count": 41
             },
             {
               "type": "13CT",
@@ -4654,71 +4655,71 @@
               "count": 4
             },
             {
-              "type": "4COP SH",
-              "count": 4
-            },
-            {
               "type": "1APS",
               "count": 3
+            },
+            {
+              "type": "1COP",
+              "count": 2
             }
           ],
           "samples": [
             {
-              "date": "2026-12-28",
-              "name": "Ha•••• Me•••• Gr•••",
+              "date": "2026-12-30",
+              "name": "M•• Ti•••• As•••• L••",
               "permitType": "2COP",
-              "city": "Aventura",
-              "area": "Miami-Dade",
-              "status": "Recently issued (temporary)"
-            },
-            {
-              "date": "2026-12-28",
-              "name": "Ha•••• Ni•••• B•• Sa••••",
-              "permitType": "2COP",
-              "city": "Hialeah",
-              "area": "Miami-Dade",
-              "status": "Recently issued (temporary)"
-            },
-            {
-              "date": "2026-12-28",
-              "name": "D•• To•• Y•• M•• Do•••• Di••••",
-              "permitType": "2APS",
               "city": "Miami",
               "area": "Miami-Dade",
               "status": "Recently issued (temporary)"
             },
             {
-              "date": "2026-12-22",
-              "name": "Ca•• D•• Mi•• #•••",
+              "date": "2026-12-30",
+              "name": "Ci•• O•• Su•••• Te•••• Cl••",
+              "permitType": "2COP",
+              "city": "Sunrise",
+              "area": "Broward",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-30",
+              "name": "Ho•••• Fo•• Ma••",
               "permitType": "2APS",
+              "city": "Hollywood",
+              "area": "Broward",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-29",
+              "name": "Tr•••• Ti••••",
+              "permitType": "2COP",
               "city": "Hialeah",
               "area": "Miami-Dade",
               "status": "Recently issued (temporary)"
             },
             {
-              "date": "2026-12-22",
-              "name": "Fl••• Tr•••• It••••",
+              "date": "2026-12-29",
+              "name": "Co••••",
               "permitType": "4COP SFS",
-              "city": "Fort Lauderdale",
-              "area": "Broward",
+              "city": "Miami",
+              "area": "Miami-Dade",
               "status": "Recently issued (temporary)"
             }
           ],
-          "freshestDate": "2026-12-28"
+          "freshestDate": "2026-12-30"
         },
         "orlando": {
           "slug": "orlando",
           "name": "Orlando",
           "label": "Orlando (Orange County)",
-          "count": 76,
+          "count": 78,
           "permitTypes": [
             {
               "type": "2COP",
-              "count": 29
+              "count": 28
             },
             {
               "type": "4COP SFS",
-              "count": 18
+              "count": 20
             },
             {
               "type": "2APS",
@@ -4729,12 +4730,12 @@
               "count": 7
             },
             {
-              "type": "4COP S",
+              "type": "13CT",
               "count": 2
             },
             {
-              "type": "13CT",
-              "count": 1
+              "type": "4COP S",
+              "count": 2
             },
             {
               "type": "3PS",
@@ -4747,61 +4748,61 @@
           ],
           "samples": [
             {
+              "date": "2026-12-30",
+              "name": "Br•••• Ba•• Co•••• Ki••••",
+              "permitType": "2COP",
+              "city": "Zellwood",
+              "area": "Orange",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-30",
+              "name": "Sw•• B••",
+              "permitType": "4COP SFS",
+              "city": "Orlando",
+              "area": "Orange",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-30",
+              "name": "Bo•••• A•• Bo•••• Or•••• Ca••••",
+              "permitType": "13CT",
+              "city": "Orlando",
+              "area": "Orange",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-30",
+              "name": "••• Hi•••• Ta•••• L••",
+              "permitType": "2COP",
+              "city": "Zellwood",
+              "area": "Orange",
+              "status": "Recently issued (temporary)"
+            },
+            {
               "date": "2026-12-23",
               "name": "Du•• D••",
               "permitType": "4COP SFS",
               "city": "Orlando",
               "area": "Orange",
               "status": "Recently issued (temporary)"
-            },
-            {
-              "date": "2026-12-21",
-              "name": "Da•• Pi•••",
-              "permitType": "2COP",
-              "city": "Orlando",
-              "area": "Orange",
-              "status": "Recently issued"
-            },
-            {
-              "date": "2026-12-21",
-              "name": "P•• ••• T••",
-              "permitType": "2COP",
-              "city": "Orlando",
-              "area": "Orange",
-              "status": "Recently issued"
-            },
-            {
-              "date": "2026-12-17",
-              "name": "La•••• Ba•• Gr•••",
-              "permitType": "4COP SFS",
-              "city": "Maitland",
-              "area": "Orange",
-              "status": "Recently issued (temporary)"
-            },
-            {
-              "date": "2026-12-17",
-              "name": "Ya•••• Su•••",
-              "permitType": "2COP",
-              "city": "Orlando",
-              "area": "Orange",
-              "status": "Recently issued"
             }
           ],
-          "freshestDate": "2026-12-23"
+          "freshestDate": "2026-12-30"
         },
         "tampa": {
           "slug": "tampa",
           "name": "Tampa",
           "label": "Tampa Bay (Hillsborough & Pinellas Counties)",
-          "count": 116,
+          "count": 115,
           "permitTypes": [
             {
               "type": "2COP",
-              "count": 45
+              "count": 47
             },
             {
               "type": "2APS",
-              "count": 33
+              "count": 30
             },
             {
               "type": "4COP SFS",
@@ -4830,57 +4831,57 @@
           ],
           "samples": [
             {
-              "date": "2026-12-28",
-              "name": "Do•• Ra••• A•• Gr•••",
-              "permitType": "2COP",
-              "city": "Palm Harbor",
-              "area": "Pinellas",
-              "status": "Recently issued (temporary)"
-            },
-            {
-              "date": "2026-12-28",
-              "name": "Mi•••• Re•••• S•• Pe•• Be•••",
+              "date": "2026-12-30",
+              "name": "L•• Mo•••• Re•••• B•• & Gr•••",
               "permitType": "4COP SFS",
-              "city": "St.Pete Beach",
+              "city": "Clearwater",
               "area": "Pinellas",
               "status": "Recently issued (temporary)"
             },
             {
-              "date": "2026-12-28",
-              "name": "Ca••••",
-              "permitType": "4COP S",
-              "city": "Tampa",
+              "date": "2026-12-30",
+              "name": "Sa••• Me••••",
+              "permitType": "2COP",
+              "city": "Clearwater Beach",
+              "area": "Pinellas",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-29",
+              "name": "Z•• Bu••••",
+              "permitType": "2COP",
+              "city": "Largo",
+              "area": "Pinellas",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-29",
+              "name": "Wo•••• Sp•••",
+              "permitType": "2COP",
+              "city": "Brandon",
               "area": "Hillsborough",
               "status": "Recently issued (temporary)"
             },
             {
-              "date": "2026-12-22",
-              "name": "Ki•••• Ho••• O•• Pi•••",
+              "date": "2026-12-29",
+              "name": "Fo•• Ha•••• Is••••",
               "permitType": "2COP",
-              "city": "St. Petersburg",
-              "area": "Pinellas",
-              "status": "Recently issued (temporary)"
-            },
-            {
-              "date": "2026-12-22",
-              "name": "Ch•••• Me•••• Gr•••",
-              "permitType": "2COP",
-              "city": "South Pasadena",
-              "area": "Pinellas",
+              "city": "Tampa",
+              "area": "Hillsborough",
               "status": "Recently issued (temporary)"
             }
           ],
-          "freshestDate": "2026-12-28"
+          "freshestDate": "2026-12-30"
         },
         "jacksonville": {
           "slug": "jacksonville",
           "name": "Jacksonville",
           "label": "Jacksonville (Duval County)",
-          "count": 48,
+          "count": 50,
           "permitTypes": [
             {
               "type": "2COP",
-              "count": 25
+              "count": 24
             },
             {
               "type": "2APS",
@@ -4888,7 +4889,7 @@
             },
             {
               "type": "4COP SFS",
-              "count": 7
+              "count": 10
             },
             {
               "type": "13CT",
@@ -4901,9 +4902,17 @@
           ],
           "samples": [
             {
-              "date": "2026-12-28",
-              "name": "Al•••• Ki•••• A•• Ca••••",
-              "permitType": "2COP",
+              "date": "2026-12-29",
+              "name": "Ic••",
+              "permitType": "4COP SFS",
+              "city": "Jacksonville",
+              "area": "Duval",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-29",
+              "name": "Qu•••• Ma••••",
+              "permitType": "2APS",
               "city": "Jacksonville",
               "area": "Duval",
               "status": "Recently issued (temporary)"
@@ -4931,39 +4940,31 @@
               "city": "Jacksonville",
               "area": "Duval",
               "status": "Recently issued (temporary)"
-            },
-            {
-              "date": "2026-12-10",
-              "name": "Mi•••• Su••• Bi••••",
-              "permitType": "2COP",
-              "city": "Jacksonville",
-              "area": "Duval",
-              "status": "Recently issued"
             }
           ],
-          "freshestDate": "2026-12-28"
+          "freshestDate": "2026-12-29"
         },
         "palm-beach": {
           "slug": "palm-beach",
           "name": "Palm Beach",
           "label": "Palm Beach County",
-          "count": 59,
+          "count": 65,
           "permitTypes": [
             {
               "type": "2COP",
-              "count": 19
+              "count": 20
+            },
+            {
+              "type": "4COP SFS",
+              "count": 18
             },
             {
               "type": "2APS",
               "count": 17
             },
             {
-              "type": "4COP SFS",
-              "count": 14
-            },
-            {
               "type": "4COP",
-              "count": 4
+              "count": 3
             },
             {
               "type": "13CT",
@@ -4971,18 +4972,42 @@
             },
             {
               "type": "3PS",
+              "count": 2
+            },
+            {
+              "type": "11C",
               "count": 1
             },
             {
               "type": "4COP S",
               "count": 1
-            },
-            {
-              "type": "4COP SAL",
-              "count": 1
             }
           ],
           "samples": [
+            {
+              "date": "2026-12-30",
+              "name": "La•••• B•• Ea••• Gr•••",
+              "permitType": "4COP SFS",
+              "city": "Boca Raton",
+              "area": "Palm Beach",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-30",
+              "name": "Ro•• Hu•• Ju••••",
+              "permitType": "4COP SFS",
+              "city": "Jupiter",
+              "area": "Palm Beach",
+              "status": "Recently issued (temporary)"
+            },
+            {
+              "date": "2026-12-30",
+              "name": "C•• So•••• Cl••• I••",
+              "permitType": "11C",
+              "city": "Palm Beach Gardens",
+              "area": "Palm Beach",
+              "status": "Recently issued (temporary)"
+            },
             {
               "date": "2026-12-18",
               "name": "We•••• Pa••••",
@@ -4998,85 +5023,61 @@
               "city": "Delray Beach",
               "area": "Palm Beach",
               "status": "Recently issued (temporary)"
-            },
-            {
-              "date": "2026-12-09",
-              "name": "E•• Se••••",
-              "permitType": "4COP SFS",
-              "city": "Palm Beach Gardens",
-              "area": "Palm Beach",
-              "status": "Recently issued (temporary)"
-            },
-            {
-              "date": "2026-12-08",
-              "name": "Be••• Fi••",
-              "permitType": "2COP",
-              "city": "Boca Raton",
-              "area": "Palm Beach",
-              "status": "Recently issued"
-            },
-            {
-              "date": "2026-12-07",
-              "name": "Cr••• ••• Sm••• Sh•• In••",
-              "permitType": "2APS",
-              "city": "West Palm Beach",
-              "area": "Palm Beach",
-              "status": "Recently issued"
             }
           ],
-          "freshestDate": "2026-12-18"
+          "freshestDate": "2026-12-30"
         }
       },
-      "newLast7": 33,
-      "newLast30": 275,
+      "newLast7": 49,
+      "newLast30": 294,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:47:24.350056+00:00"
+      "lastGoodAt": "2026-12-31T12:35:34.475011+00:00"
     },
     "OH": {
       "code": "OH",
       "slug": "ohio",
       "name": "Ohio",
       "feedKind": "pending",
-      "count": 1542,
+      "count": 1533,
       "freshestDate": "2026-12-29",
-      "fetchedAt": "2026-12-29T20:48:26.792734+00:00",
+      "fetchedAt": "2026-12-31T12:36:45.587904+00:00",
       "sourceMeta": {
         "modelName": "DOLC Public Data Model",
-        "lastRefreshTime": "2026-12-29T13:06:45.077",
-        "nextRefreshTime": "2026-12-30T08:00:00",
+        "lastRefreshTime": "2026-12-30T13:07:02.17",
+        "nextRefreshTime": "2026-12-31T08:00:00",
         "resourceKeyDiscoveredLive": true,
         "modelId": 1603692,
         "sinceDays": 540,
         "pages": 22,
-        "rawPermitClassRows": 3851,
+        "rawPermitClassRows": 3837,
         "truncated": false,
         "excluded": {
-          "group:Solicitors": 36,
-          "group:Supplier": 117,
+          "group:Solicitors": 43,
+          "group:Supplier": 116,
           "group:Shipping": 38,
           "group:Transportation/Warehouse": 5,
           "group:Wholesale Distributor": 10,
           "group:Miscellaneous": 1
         },
-        "addonOnlyExcluded": 219
+        "addonOnlyExcluded": 218
       },
       "areaCount": 86,
       "topAreas": [
         {
           "name": "Franklin",
-          "count": 192
+          "count": 191
         },
         {
           "name": "Cuyahoga",
-          "count": 184
+          "count": 183
         },
         {
           "name": "Hamilton",
-          "count": 154
+          "count": 151
         },
         {
           "name": "Summit",
-          "count": 95
+          "count": 96
         },
         {
           "name": "Montgomery",
@@ -5084,7 +5085,7 @@
         },
         {
           "name": "Butler",
-          "count": 63
+          "count": 64
         },
         {
           "name": "Lucas",
@@ -5096,7 +5097,7 @@
         },
         {
           "name": "Lorain",
-          "count": 36
+          "count": 35
         },
         {
           "name": "Lake",
@@ -5118,11 +5119,11 @@
         },
         {
           "type": "D-5 + D-6",
-          "count": 176
+          "count": 174
         },
         {
           "type": "D-5",
-          "count": 150
+          "count": 148
         },
         {
           "type": "C-1 + C-2 + D-6",
@@ -5130,15 +5131,15 @@
         },
         {
           "type": "C-1",
-          "count": 96
+          "count": 93
         },
         {
           "type": "D-1 + D-2 + D-3 + D-6",
-          "count": 70
+          "count": 68
         },
         {
           "type": "D-1 + D-2 + D-3 + D-3A + D-6",
-          "count": 58
+          "count": 59
         },
         {
           "type": "D-1",
@@ -5146,7 +5147,7 @@
         },
         {
           "type": "D-1 + D-2 + D-3",
-          "count": 53
+          "count": 54
         },
         {
           "type": "D-5J + D-6",
@@ -5162,7 +5163,7 @@
         },
         {
           "type": "C-2",
-          "count": 26
+          "count": 25
         },
         {
           "type": "D-1 + D-2 + D-3 + D-3A",
@@ -5174,42 +5175,58 @@
         }
       ],
       "statuses": {
-        "Pending — new application (In Process / Under Review)": 485,
-        "Pending — transfer of owner (In Process / Under Review)": 412,
-        "Pending — new application (Waiting on Applicant)": 226,
+        "Pending — new application (In Process / Under Review)": 483,
+        "Pending — transfer of owner (In Process / Under Review)": 419,
+        "Pending — new application (Waiting on Applicant)": 225,
         "Pending — transfer of owner (Waiting on Applicant)": 189,
         "Pending — transfer of owner and location (In Process / Under Review)": 64,
-        "Pending — transfer of owner and location (Waiting on Applicant)": 35,
-        "Pending — new application": 30,
+        "Pending — transfer of owner and location (Waiting on Applicant)": 34,
+        "Pending — new application": 27,
         "Pending — transfer of location (In Process / Under Review)": 26,
-        "Pending — transfer of owner": 26,
-        "Pending — transfer of owner (Waiting on Other)": 15,
-        "Pending — new application (Waiting on Other)": 14,
+        "Pending — transfer of owner": 16,
+        "Pending — new application (Waiting on Other)": 15,
         "Pending — transfer of location (Waiting on Applicant)": 14,
+        "Pending — transfer of owner (Waiting on Other)": 14,
         "Pending — transfer of owner and location (Waiting on Other)": 4,
-        "Pending — transfer of location (Waiting on Other)": 1,
-        "Pending — transfer of owner and location": 1
+        "Pending — transfer of owner and location": 2,
+        "Pending — transfer of location (Waiting on Other)": 1
       },
       "venueCategories": {
-        "Bar / on-premise": 902,
-        "Retail (off-premise)": 536,
-        "Producer (brewery/winery/distillery)": 44,
-        "Restaurant": 29,
-        "Hotel": 24,
+        "Bar / on-premise": 896,
+        "Retail (off-premise)": 532,
+        "Producer (brewery/winery/distillery)": 45,
+        "Restaurant": 28,
+        "Hotel": 25,
         "Other / unclassified": 7
       },
-      "pendingCount": 1542,
+      "pendingCount": 1533,
       "issuedCount": 0,
       "statusStages": {
-        "transfer": 787,
-        "in_review": 755
+        "transfer": 783,
+        "in_review": 750
       },
       "eventTypes": {
-        "transfer": 787,
-        "new_application": 755
+        "transfer": 783,
+        "new_application": 750
       },
-      "queueOpen": 1542,
+      "queueOpen": 1533,
       "samples": [
+        {
+          "date": "2026-12-29",
+          "name": "O•• P••",
+          "permitType": "D-5B + D-6",
+          "city": "North Olmsted",
+          "area": "Cuyahoga",
+          "status": "Pending — new application"
+        },
+        {
+          "date": "2026-12-29",
+          "name": "••• Ea•• Li•••• St•••• Wo•••• O••",
+          "permitType": "D-5L",
+          "city": "Wooster",
+          "area": "Wayne",
+          "status": "Pending — transfer of owner"
+        },
         {
           "date": "2026-12-29",
           "name": "Li••••",
@@ -5219,35 +5236,19 @@
           "status": "Pending — new application"
         },
         {
-          "date": "2026-12-28",
-          "name": "••• Na•••• Bl•• W•• Co•••• O•• ••• Be•••• B••",
-          "permitType": "D-2 + D-2X + D-3 + D-3A + D-6",
+          "date": "2026-12-29",
+          "name": "Ro••••",
+          "permitType": "D-1 + D-2 + D-3 + D-3A + D-6",
           "city": "Columbus",
           "area": "Franklin",
-          "status": "Pending — transfer of owner"
+          "status": "Pending — transfer of owner and location"
         },
         {
-          "date": "2026-12-28",
-          "name": "Al••• •••",
-          "permitType": "C-1 + C-2 + D-6",
-          "city": "Cincinnati",
-          "area": "Hamilton",
-          "status": "Pending — new application"
-        },
-        {
-          "date": "2026-12-28",
-          "name": "Re•••• Di•••",
-          "permitType": "D-5 + D-6",
-          "city": "Brooklyn",
-          "area": "Cuyahoga",
-          "status": "Pending — transfer of owner"
-        },
-        {
-          "date": "2026-12-28",
-          "name": "Li••••",
-          "permitType": "D-5",
-          "city": "Lancaster",
-          "area": "Fairfield",
+          "date": "2026-12-29",
+          "name": "D•• Vi•• Ma•• L••",
+          "permitType": "C-1 + C-2",
+          "city": "Hamilton",
+          "area": "Butler",
           "status": "Pending — transfer of owner"
         }
       ],
@@ -5256,15 +5257,15 @@
           "slug": "columbus",
           "name": "Columbus",
           "label": "Columbus (Franklin County)",
-          "count": 192,
+          "count": 191,
           "permitTypes": [
             {
               "type": "D-5 + D-6",
-              "count": 29
+              "count": 28
             },
             {
               "type": "C-1 + C-2",
-              "count": 22
+              "count": 21
             },
             {
               "type": "C-1 + C-2 + D-6",
@@ -5276,7 +5277,7 @@
             },
             {
               "type": "D-1 + D-2 + D-3 + D-3A + D-6",
-              "count": 13
+              "count": 14
             },
             {
               "type": "D-1 + D-2 + D-3 + D-6",
@@ -5292,6 +5293,14 @@
             }
           ],
           "samples": [
+            {
+              "date": "2026-12-29",
+              "name": "Ro••••",
+              "permitType": "D-1 + D-2 + D-3 + D-3A + D-6",
+              "city": "Columbus",
+              "area": "Franklin",
+              "status": "Pending — transfer of owner and location"
+            },
             {
               "date": "2026-12-28",
               "name": "••• Na•••• Bl•• W•• Co•••• O•• ••• Be•••• B••",
@@ -5323,23 +5332,15 @@
               "city": "Columbus",
               "area": "Franklin",
               "status": "Pending — transfer of owner (In Process / Under Review)"
-            },
-            {
-              "date": "2026-12-17",
-              "name": "Ea•••• Ma••••",
-              "permitType": "C-1 + C-2 + D-6",
-              "city": "Columbus",
-              "area": "Franklin",
-              "status": "Pending — transfer of owner"
             }
           ],
-          "freshestDate": "2026-12-28"
+          "freshestDate": "2026-12-29"
         },
         "cleveland": {
           "slug": "cleveland",
           "name": "Cleveland",
           "label": "Cleveland (Cuyahoga County)",
-          "count": 184,
+          "count": 183,
           "permitTypes": [
             {
               "type": "D-5 + D-6",
@@ -5367,7 +5368,7 @@
             },
             {
               "type": "C-2",
-              "count": 7
+              "count": 6
             },
             {
               "type": "D-1 + D-2 + D-3",
@@ -5376,12 +5377,28 @@
           ],
           "samples": [
             {
+              "date": "2026-12-29",
+              "name": "O•• P••",
+              "permitType": "D-5B + D-6",
+              "city": "North Olmsted",
+              "area": "Cuyahoga",
+              "status": "Pending — new application"
+            },
+            {
+              "date": "2026-12-29",
+              "name": "Co•••• Cl•••• In••••",
+              "permitType": "D-5A + D-6",
+              "city": "Independence",
+              "area": "Cuyahoga",
+              "status": "Pending — transfer of owner"
+            },
+            {
               "date": "2026-12-28",
               "name": "Re•••• Di•••",
               "permitType": "D-5 + D-6",
               "city": "Brooklyn",
               "area": "Cuyahoga",
-              "status": "Pending — transfer of owner"
+              "status": "Pending — transfer of owner (In Process / Under Review)"
             },
             {
               "date": "2026-12-23",
@@ -5389,7 +5406,7 @@
               "permitType": "C-1 + C-2",
               "city": "Cleveland",
               "area": "Cuyahoga",
-              "status": "Pending — transfer of owner"
+              "status": "Pending — transfer of owner (In Process / Under Review)"
             },
             {
               "date": "2026-12-22",
@@ -5397,32 +5414,16 @@
               "permitType": "C-1",
               "city": "Cleveland",
               "area": "Cuyahoga",
-              "status": "Pending — transfer of owner"
-            },
-            {
-              "date": "2026-12-20",
-              "name": "T•• Co•••• Pe•••",
-              "permitType": "D-5 + D-6",
-              "city": "Parma",
-              "area": "Cuyahoga",
-              "status": "Pending — transfer of owner (In Process / Under Review)"
-            },
-            {
-              "date": "2026-12-17",
-              "name": "Je•••• In••",
-              "permitType": "C-1 + C-2 + D-6",
-              "city": "Warrensville Heights",
-              "area": "Cuyahoga",
               "status": "Pending — transfer of owner (In Process / Under Review)"
             }
           ],
-          "freshestDate": "2026-12-28"
+          "freshestDate": "2026-12-29"
         },
         "cincinnati": {
           "slug": "cincinnati",
           "name": "Cincinnati",
           "label": "Cincinnati (Hamilton County)",
-          "count": 154,
+          "count": 151,
           "permitTypes": [
             {
               "type": "D-5 + D-6",
@@ -5434,7 +5435,7 @@
             },
             {
               "type": "D-5",
-              "count": 15
+              "count": 14
             },
             {
               "type": "C-1 + C-2 + D-6",
@@ -5480,7 +5481,7 @@
               "permitType": "C-1 + C-2 + D-6",
               "city": "Deer Park",
               "area": "Hamilton",
-              "status": "Pending — transfer of owner"
+              "status": "Pending — transfer of owner (In Process / Under Review)"
             },
             {
               "date": "2026-12-16",
@@ -5505,18 +5506,18 @@
           "slug": "akron",
           "name": "Akron",
           "label": "Akron (Summit County)",
-          "count": 95,
+          "count": 96,
           "permitTypes": [
             {
               "type": "C-1 + C-2",
               "count": 12
             },
             {
-              "type": "C-1",
-              "count": 9
+              "type": "D-5",
+              "count": 10
             },
             {
-              "type": "D-5",
+              "type": "C-1",
               "count": 9
             },
             {
@@ -5547,7 +5548,7 @@
               "permitType": "D-1 + D-3 + D-3A",
               "city": "Akron",
               "area": "Summit",
-              "status": "Pending — new application"
+              "status": "Pending — new application (In Process / Under Review)"
             },
             {
               "date": "2026-12-23",
@@ -5555,7 +5556,7 @@
               "permitType": "D-5",
               "city": "Barberton",
               "area": "Summit",
-              "status": "Pending — transfer of owner"
+              "status": "Pending — transfer of owner (In Process / Under Review)"
             },
             {
               "date": "2026-12-22",
@@ -5566,20 +5567,20 @@
               "status": "Pending — new application (In Process / Under Review)"
             },
             {
+              "date": "2026-12-22",
+              "name": "Th•••• Lo••••",
+              "permitType": "D-1 + D-3 + D-3A + D-6",
+              "city": "Akron",
+              "area": "Summit",
+              "status": "Pending — new application"
+            },
+            {
               "date": "2026-12-17",
               "name": "No••• Ho•••",
               "permitType": "D-5 + D-6",
               "city": "Hudson",
               "area": "Summit",
-              "status": "Pending — transfer of owner"
-            },
-            {
-              "date": "2026-12-16",
-              "name": "••• Br•••• Ro••",
-              "permitType": "C-1",
-              "city": "Akron",
-              "area": "Summit",
-              "status": "Pending — new application (In Process / Under Review)"
+              "status": "Pending — transfer of owner (Waiting on Applicant)"
             }
           ],
           "freshestDate": "2026-12-28"
@@ -5751,24 +5752,24 @@
           "freshestDate": "2026-12-23"
         }
       },
-      "newLast7": 26,
-      "newLast30": 165,
+      "newLast7": 15,
+      "newLast30": 169,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:48:26.792734+00:00"
+      "lastGoodAt": "2026-12-31T12:36:45.587904+00:00"
     },
     "NC": {
       "code": "NC",
       "slug": "north-carolina",
       "name": "North Carolina",
       "feedKind": "pending",
-      "count": 321,
-      "freshestDate": "2026-12-29",
-      "fetchedAt": "2026-12-29T20:51:22.153522+00:00",
+      "count": 316,
+      "freshestDate": "2026-12-30",
+      "fetchedAt": "2026-12-31T12:36:46.377765+00:00",
       "sourceMeta": {
-        "searchTotalVenuePending": 324,
-        "uniqueItemIds": 324,
-        "detailPagesFetched": 324,
-        "detailCacheHits": 0,
+        "searchTotalVenuePending": 319,
+        "uniqueItemIds": 319,
+        "detailPagesFetched": 0,
+        "detailCacheHits": 319,
         "excluded": {
           "stale_temp_expired": 1,
           "duplicate_dba_address": 2
@@ -5779,23 +5780,23 @@
       "topAreas": [
         {
           "name": "Wake",
-          "count": 39
+          "count": 37
         },
         {
           "name": "Mecklenburg",
-          "count": 36
+          "count": 35
         },
         {
           "name": "Guilford",
-          "count": 18
-        },
-        {
-          "name": "Buncombe",
-          "count": 13
+          "count": 17
         },
         {
           "name": "New Hanover",
-          "count": 12
+          "count": 13
+        },
+        {
+          "name": "Buncombe",
+          "count": 11
         },
         {
           "name": "Iredell",
@@ -5806,16 +5807,16 @@
           "count": 9
         },
         {
+          "name": "Alamance",
+          "count": 8
+        },
+        {
           "name": "Forsyth",
-          "count": 9
+          "count": 8
         },
         {
           "name": "Pitt",
           "count": 8
-        },
-        {
-          "name": "Alamance",
-          "count": 7
         },
         {
           "name": "Cumberland",
@@ -5829,19 +5830,19 @@
       "permitTypes": [
         {
           "type": "AY",
-          "count": 110
+          "count": 106
         },
         {
           "type": "AK",
-          "count": 98
+          "count": 99
         },
         {
           "type": "AJ",
-          "count": 60
+          "count": 59
         },
         {
           "type": "DZ",
-          "count": 34
+          "count": 33
         },
         {
           "type": "CY",
@@ -5873,64 +5874,64 @@
         }
       ],
       "statuses": {
-        "Pending-Temporary": 321
+        "Pending-Temporary": 316
       },
       "venueCategories": {
-        "Restaurant": 110,
-        "Grocery": 100,
-        "Bar / on-premise": 99,
+        "Restaurant": 106,
+        "Grocery": 101,
+        "Bar / on-premise": 97,
         "Hotel": 7,
         "Caterer / event venue": 3,
         "Producer (brewery/winery/distillery)": 2
       },
-      "pendingCount": 321,
+      "pendingCount": 316,
       "issuedCount": 0,
       "statusStages": {
-        "in_review": 321
+        "in_review": 316
       },
       "eventTypes": {
-        "new_application": 321
+        "new_application": 316
       },
-      "queueOpen": 321,
+      "queueOpen": 316,
       "samples": [
         {
-          "date": "2026-12-29",
-          "name": "BA••• I••",
-          "permitType": "AY",
-          "city": "Apex",
-          "area": "Wake",
-          "status": "Pending-Temporary"
-        },
-        {
-          "date": "2026-12-29",
-          "name": "Na•••• Re•••• L••",
-          "permitType": "AY",
-          "city": "Durham",
-          "area": "Durham",
-          "status": "Pending-Temporary"
-        },
-        {
-          "date": "2026-12-29",
-          "name": "No••• St•• ••• L••",
+          "date": "2026-12-30",
+          "name": "Gr•••• C•• St••• L••",
           "permitType": "AK",
-          "city": "Roanoke Rapids",
-          "area": "Halifax",
+          "city": "Graham",
+          "area": "Alamance",
           "status": "Pending-Temporary"
         },
         {
-          "date": "2026-12-29",
-          "name": "W•• ••• L••",
-          "permitType": "AK",
-          "city": "Sylva",
-          "area": "Jackson",
+          "date": "2026-12-30",
+          "name": "Ma••• Ca•••• Gr••• L••",
+          "permitType": "AY",
+          "city": "Charlotte",
+          "area": "Mecklenburg",
           "status": "Pending-Temporary"
         },
         {
-          "date": "2026-12-29",
-          "name": "L•• Ta•••• D•• Ro•••• I••",
+          "date": "2026-12-30",
+          "name": "Br••• Po•• Ha•• a•• B•• L••",
           "permitType": "AJ",
-          "city": "Saint Pauls",
-          "area": "Robeson",
+          "city": "Erwin",
+          "area": "Harnett",
+          "status": "Pending-Temporary"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "Pl•• B•• No••• Ca•••• L••",
+          "permitType": "DZ",
+          "city": "Smithfield",
+          "area": "Johnston",
+          "status": "Pending-Temporary"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "L•• Es•••• L••",
+          "permitType": "AK",
+          "city": "Hillsborough",
+          "area": "Orange",
           "status": "Pending-Temporary"
         }
       ],
@@ -5939,7 +5940,7 @@
           "slug": "charlotte",
           "name": "Charlotte",
           "label": "Charlotte (Mecklenburg County)",
-          "count": 36,
+          "count": 35,
           "permitTypes": [
             {
               "type": "AY",
@@ -5954,11 +5955,11 @@
               "count": 6
             },
             {
-              "type": "DZ",
-              "count": 3
+              "type": "CY",
+              "count": 2
             },
             {
-              "type": "CY",
+              "type": "DZ",
               "count": 2
             },
             {
@@ -5967,6 +5968,14 @@
             }
           ],
           "samples": [
+            {
+              "date": "2026-12-30",
+              "name": "Ma••• Ca•••• Gr••• L••",
+              "permitType": "AY",
+              "city": "Charlotte",
+              "area": "Mecklenburg",
+              "status": "Pending-Temporary"
+            },
             {
               "date": "2026-12-22",
               "name": "Si•• F•• Ko•• L••",
@@ -5980,14 +5989,6 @@
               "name": "N•• C•• V•• S•• Ph•••• L••",
               "permitType": "AK",
               "city": "Pineville",
-              "area": "Mecklenburg",
-              "status": "Pending-Temporary"
-            },
-            {
-              "date": "2026-12-17",
-              "name": "Lo•••• P•• a•• Gr•• ••• L••",
-              "permitType": "AY",
-              "city": "Charlotte",
               "area": "Mecklenburg",
               "status": "Pending-Temporary"
             },
@@ -6008,17 +6009,17 @@
               "status": "Pending-Temporary"
             }
           ],
-          "freshestDate": "2026-12-22"
+          "freshestDate": "2026-12-30"
         },
         "raleigh": {
           "slug": "raleigh",
           "name": "Raleigh",
           "label": "Raleigh (Wake County)",
-          "count": 39,
+          "count": 37,
           "permitTypes": [
             {
               "type": "AY",
-              "count": 19
+              "count": 17
             },
             {
               "type": "DZ",
@@ -6089,14 +6090,14 @@
           "slug": "triad",
           "name": "Triad",
           "label": "Triad (Guilford & Forsyth Counties)",
-          "count": 27,
+          "count": 25,
           "permitTypes": [
             {
-              "type": "AY",
-              "count": 7
+              "type": "AK",
+              "count": 6
             },
             {
-              "type": "AK",
+              "type": "AY",
               "count": 6
             },
             {
@@ -6105,7 +6106,7 @@
             },
             {
               "type": "AJ",
-              "count": 5
+              "count": 4
             },
             {
               "type": "AL",
@@ -6165,31 +6166,31 @@
           "freshestDate": "2026-12-17"
         }
       },
-      "newLast7": 19,
-      "newLast30": 158,
+      "newLast7": 12,
+      "newLast30": 162,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:51:22.153522+00:00"
+      "lastGoodAt": "2026-12-31T12:36:46.377765+00:00"
     },
     "AZ": {
       "code": "AZ",
       "slug": "arizona",
       "name": "Arizona",
       "feedKind": "mixed",
-      "count": 281,
-      "freshestDate": "2026-12-29",
-      "fetchedAt": "2026-12-29T20:53:21.785074+00:00",
+      "count": 273,
+      "freshestDate": "2026-12-30",
+      "fetchedAt": "2026-12-31T12:38:27.783335+00:00",
       "sourceMeta": {
-        "rawRows90d": 4487,
+        "rawRows90d": 3522,
         "classification": {
-          "excluded_nonvenue_addon": 2241,
-          "venue_renewal_transfer_amendment": 1837,
-          "venue_not_active": 121,
-          "new_venue_issued": 178,
-          "pending_interim": 109,
+          "excluded_nonvenue_addon": 2217,
+          "venue_renewal_transfer_amendment": 934,
+          "venue_not_active": 94,
+          "new_venue_issued": 173,
+          "pending_interim": 103,
           "interim_not_active": 1
         },
-        "inpRows120d": 133,
-        "inpActive": 114,
+        "inpRows120d": 128,
+        "inpActive": 111,
         "issuedWindowDays": 90,
         "inpWindowDays": 120,
         "cadence": "DLLC guest search live database; no pending feed published"
@@ -6198,31 +6199,31 @@
       "topAreas": [
         {
           "name": "Maricopa",
-          "count": 163
+          "count": 159
         },
         {
           "name": "Pima",
-          "count": 23
+          "count": 22
         },
         {
           "name": "Yuma",
           "count": 14
         },
         {
-          "name": "Cochise",
-          "count": 13
+          "name": "Pinal",
+          "count": 12
         },
         {
           "name": "Yavapai",
           "count": 12
         },
         {
-          "name": "Coconino",
-          "count": 11
+          "name": "Cochise",
+          "count": 10
         },
         {
-          "name": "Pinal",
-          "count": 11
+          "name": "Coconino",
+          "count": 10
         },
         {
           "name": "Mohave",
@@ -6248,23 +6249,19 @@
       "permitTypes": [
         {
           "type": "012 Restaurant",
-          "count": 110
-        },
-        {
-          "type": "INP Interim Permit",
           "count": 109
         },
         {
+          "type": "INP Interim Permit",
+          "count": 106
+        },
+        {
           "type": "010 Beer and Wine Store",
-          "count": 39
+          "count": 36
         },
         {
           "type": "007 Beer and Wine Bar",
           "count": 5
-        },
-        {
-          "type": "013 Farm Winery",
-          "count": 4
         },
         {
           "type": "006 Bar",
@@ -6272,6 +6269,10 @@
         },
         {
           "type": "011 Hotel / Motel",
+          "count": 3
+        },
+        {
+          "type": "013 Farm Winery",
           "count": 3
         },
         {
@@ -6296,31 +6297,55 @@
         }
       ],
       "statuses": {
-        "Issued (new)": 172,
-        "Pending (Interim Permit)": 109
+        "Issued (new)": 167,
+        "Pending (Interim Permit)": 106
       },
       "venueCategories": {
-        "Bar / on-premise": 117,
-        "Restaurant": 110,
-        "Grocery": 39,
-        "Producer (brewery/winery/distillery)": 8,
+        "Bar / on-premise": 114,
+        "Restaurant": 109,
+        "Grocery": 36,
+        "Producer (brewery/winery/distillery)": 7,
         "Hotel": 3,
         "Liquor / package store": 2,
         "Other / unclassified": 1,
         "Private club": 1
       },
-      "pendingCount": 109,
-      "issuedCount": 172,
+      "pendingCount": 106,
+      "issuedCount": 167,
       "statusStages": {
-        "issued": 172,
-        "in_review": 109
+        "issued": 167,
+        "in_review": 106
       },
       "eventTypes": {
-        "newly_issued": 172,
-        "new_application": 109
+        "newly_issued": 167,
+        "new_application": 106
       },
-      "queueOpen": 109,
+      "queueOpen": 106,
       "samples": [
+        {
+          "date": "2026-12-30",
+          "name": "ME•••• L••",
+          "permitType": "INP Interim Permit",
+          "city": "Mesa",
+          "area": "Maricopa",
+          "status": "Pending (Interim Permit)"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "TA•••• AR•••• PI••• C•• I••",
+          "permitType": "012 Restaurant",
+          "city": "Tucson",
+          "area": "Pima",
+          "status": "Issued (new)"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "MA•••• M•• LI••• GU•••• A•• GL•••• L••",
+          "permitType": "012 Restaurant",
+          "city": "Glendale",
+          "area": "Maricopa",
+          "status": "Issued (new)"
+        },
         {
           "date": "2026-12-29",
           "name": "SH•••• HO•••• L••",
@@ -6336,30 +6361,6 @@
           "city": "Phoenix",
           "area": "Maricopa",
           "status": "Pending (Interim Permit)"
-        },
-        {
-          "date": "2026-12-29",
-          "name": "I•• SA••• L••",
-          "permitType": "012 Restaurant",
-          "city": "Tucson",
-          "area": "Pima",
-          "status": "Issued (new)"
-        },
-        {
-          "date": "2026-12-29",
-          "name": "RE•••• SE•••• VE•••• L••",
-          "permitType": "012 Restaurant",
-          "city": "Scottsdale",
-          "area": "Maricopa",
-          "status": "Issued (new)"
-        },
-        {
-          "date": "2026-12-29",
-          "name": "AK•••• ••• L••",
-          "permitType": "012 Restaurant",
-          "city": "Peoria",
-          "area": "Maricopa",
-          "status": "Issued (new)"
         }
       ],
       "metros": {
@@ -6367,19 +6368,19 @@
           "slug": "phoenix",
           "name": "Phoenix",
           "label": "Phoenix (Maricopa County)",
-          "count": 163,
+          "count": 159,
           "permitTypes": [
             {
               "type": "012 Restaurant",
-              "count": 73
+              "count": 72
             },
             {
               "type": "INP Interim Permit",
-              "count": 69
+              "count": 67
             },
             {
               "type": "010 Beer and Wine Store",
-              "count": 16
+              "count": 15
             },
             {
               "type": "007 Beer and Wine Bar",
@@ -6404,6 +6405,22 @@
           ],
           "samples": [
             {
+              "date": "2026-12-30",
+              "name": "ME•••• L••",
+              "permitType": "INP Interim Permit",
+              "city": "Mesa",
+              "area": "Maricopa",
+              "status": "Pending (Interim Permit)"
+            },
+            {
+              "date": "2026-12-30",
+              "name": "MA•••• M•• LI••• GU•••• A•• GL•••• L••",
+              "permitType": "012 Restaurant",
+              "city": "Glendale",
+              "area": "Maricopa",
+              "status": "Issued (new)"
+            },
+            {
               "date": "2026-12-29",
               "name": "SH•••• HO•••• L••",
               "permitType": "INP Interim Permit",
@@ -6421,36 +6438,20 @@
             },
             {
               "date": "2026-12-29",
-              "name": "RE•••• SE•••• VE•••• L••",
+              "name": "RE•••• L•• MA•••• DO•••• L••",
               "permitType": "012 Restaurant",
-              "city": "Scottsdale",
+              "city": "Phoenix",
               "area": "Maricopa",
               "status": "Issued (new)"
-            },
-            {
-              "date": "2026-12-29",
-              "name": "AK•••• ••• L••",
-              "permitType": "012 Restaurant",
-              "city": "Peoria",
-              "area": "Maricopa",
-              "status": "Issued (new)"
-            },
-            {
-              "date": "2026-12-24",
-              "name": "OT•• TO•••• L••",
-              "permitType": "INP Interim Permit",
-              "city": "Scottsdale",
-              "area": "Maricopa",
-              "status": "Pending (Interim Permit)"
             }
           ],
-          "freshestDate": "2026-12-29"
+          "freshestDate": "2026-12-30"
         },
         "tucson": {
           "slug": "tucson",
           "name": "Tucson",
           "label": "Tucson (Pima County)",
-          "count": 23,
+          "count": 22,
           "permitTypes": [
             {
               "type": "012 Restaurant",
@@ -6458,7 +6459,7 @@
             },
             {
               "type": "INP Interim Permit",
-              "count": 7
+              "count": 6
             },
             {
               "type": "007 Beer and Wine Bar",
@@ -6474,6 +6475,14 @@
             }
           ],
           "samples": [
+            {
+              "date": "2026-12-30",
+              "name": "TA•••• AR•••• PI••• C•• I••",
+              "permitType": "012 Restaurant",
+              "city": "Tucson",
+              "area": "Pima",
+              "status": "Issued (new)"
+            },
             {
               "date": "2026-12-29",
               "name": "I•• SA••• L••",
@@ -6505,54 +6514,46 @@
               "city": "Tucson",
               "area": "Pima",
               "status": "Issued (new)"
-            },
-            {
-              "date": "2026-12-01",
-              "name": "CA•• RO•••• RE•••• & SU••• MA•••• L••",
-              "permitType": "012 Restaurant",
-              "city": "Marana",
-              "area": "Pima",
-              "status": "Issued (new)"
             }
           ],
-          "freshestDate": "2026-12-29"
+          "freshestDate": "2026-12-30"
         }
       },
-      "newLast7": 19,
-      "newLast30": 95,
+      "newLast7": 17,
+      "newLast30": 96,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:53:21.785074+00:00"
+      "lastGoodAt": "2026-12-31T12:38:27.783335+00:00"
     },
     "IL": {
       "code": "IL",
       "slug": "illinois",
       "name": "Illinois",
       "feedKind": "mixed",
-      "count": 87,
+      "count": 90,
       "freshestDate": "2026-12-29",
-      "fetchedAt": "2026-12-29T20:53:22.485474+00:00",
+      "fetchedAt": "2026-12-31T12:38:28.931217+00:00",
       "sourceMeta": {
-        "issuedRawRows": 67,
+        "issuedRawRows": 68,
         "issuedWindowDays": 90,
-        "cutoff": "2026-09-30",
+        "cutoff": "2026-10-02",
         "cadence": "Chicago Socrata updated daily; BACP pending list rolling 6 weeks",
-        "bacpPendingRows": 25
+        "bacpPendingRows": 27
       },
       "areaCount": 1,
       "topAreas": [
         {
           "name": "Chicago",
-          "count": 87
+          "count": 90
         }
       ],
       "permitTypes": [
         {
           "type": "1475",
-          "count": 64
+          "count": 66
         },
         {
           "type": "1474",
-          "count": 13
+          "count": 14
         },
         {
           "type": "1470",
@@ -6560,25 +6561,25 @@
         }
       ],
       "statuses": {
-        "Recently issued": 64,
-        "Pending application (Chicago BACP)": 23
+        "Recently issued": 65,
+        "Pending application (Chicago BACP)": 25
       },
       "venueCategories": {
-        "Restaurant": 64,
-        "Liquor / package store": 13,
+        "Restaurant": 66,
+        "Liquor / package store": 14,
         "Bar / on-premise": 10
       },
-      "pendingCount": 23,
-      "issuedCount": 64,
+      "pendingCount": 25,
+      "issuedCount": 65,
       "statusStages": {
-        "issued": 64,
-        "in_review": 23
+        "issued": 65,
+        "in_review": 25
       },
       "eventTypes": {
-        "newly_issued": 64,
-        "new_application": 23
+        "newly_issued": 65,
+        "new_application": 25
       },
-      "queueOpen": 23,
+      "queueOpen": 25,
       "samples": [
         {
           "date": "2026-12-29",
@@ -6589,36 +6590,36 @@
           "status": "Pending application (Chicago BACP)"
         },
         {
-          "date": "2026-12-23",
-          "name": "T•• Ba•••• Ob••• Fo••••",
-          "permitType": "1475",
-          "city": "Chicago",
-          "area": "Chicago",
-          "status": "Recently issued"
-        },
-        {
-          "date": "2026-12-21",
-          "name": "Tp•••• L••",
-          "permitType": "1470",
-          "city": "Chicago",
-          "area": "Chicago",
-          "status": "Pending application (Chicago BACP)"
-        },
-        {
-          "date": "2026-12-21",
-          "name": "Pr••• N•• L••",
+          "date": "2026-12-29",
+          "name": "Lu••• Be•••• Co•••• L••",
           "permitType": "1474",
           "city": "Chicago",
           "area": "Chicago",
           "status": "Pending application (Chicago BACP)"
         },
         {
-          "date": "2026-12-18",
-          "name": "Cl••• Sk••• Ho•••• L••",
+          "date": "2026-12-29",
+          "name": "As•••• Si•••• Cu•••• In••",
           "permitType": "1475",
           "city": "Chicago",
           "area": "Chicago",
           "status": "Pending application (Chicago BACP)"
+        },
+        {
+          "date": "2026-12-29",
+          "name": "Mo•••• L•• He•••• L••",
+          "permitType": "1475",
+          "city": "Chicago",
+          "area": "Chicago",
+          "status": "Recently issued"
+        },
+        {
+          "date": "2026-12-23",
+          "name": "T•• Ba•••• Ob••• Fo••••",
+          "permitType": "1475",
+          "city": "Chicago",
+          "area": "Chicago",
+          "status": "Recently issued"
         }
       ],
       "metros": {
@@ -6626,15 +6627,15 @@
           "slug": "chicago",
           "name": "Chicago",
           "label": "Chicago (Cook County)",
-          "count": 87,
+          "count": 90,
           "permitTypes": [
             {
               "type": "1475",
-              "count": 64
+              "count": 66
             },
             {
               "type": "1474",
-              "count": 13
+              "count": 14
             },
             {
               "type": "1470",
@@ -6651,45 +6652,45 @@
               "status": "Pending application (Chicago BACP)"
             },
             {
-              "date": "2026-12-23",
-              "name": "T•• Ba•••• Ob••• Fo••••",
-              "permitType": "1475",
-              "city": "Chicago",
-              "area": "Chicago",
-              "status": "Recently issued"
-            },
-            {
-              "date": "2026-12-21",
-              "name": "Tp•••• L••",
-              "permitType": "1470",
-              "city": "Chicago",
-              "area": "Chicago",
-              "status": "Pending application (Chicago BACP)"
-            },
-            {
-              "date": "2026-12-21",
-              "name": "Pr••• N•• L••",
+              "date": "2026-12-29",
+              "name": "Lu••• Be•••• Co•••• L••",
               "permitType": "1474",
               "city": "Chicago",
               "area": "Chicago",
               "status": "Pending application (Chicago BACP)"
             },
             {
-              "date": "2026-12-18",
-              "name": "Cl••• Sk••• Ho•••• L••",
+              "date": "2026-12-29",
+              "name": "As•••• Si•••• Cu•••• In••",
               "permitType": "1475",
               "city": "Chicago",
               "area": "Chicago",
               "status": "Pending application (Chicago BACP)"
+            },
+            {
+              "date": "2026-12-29",
+              "name": "Mo•••• L•• He•••• L••",
+              "permitType": "1475",
+              "city": "Chicago",
+              "area": "Chicago",
+              "status": "Recently issued"
+            },
+            {
+              "date": "2026-12-23",
+              "name": "T•• Ba•••• Ob••• Fo••••",
+              "permitType": "1475",
+              "city": "Chicago",
+              "area": "Chicago",
+              "status": "Recently issued"
             }
           ],
           "freshestDate": "2026-12-29"
         }
       },
-      "newLast7": 2,
-      "newLast30": 33,
+      "newLast7": 4,
+      "newLast30": 35,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:53:22.485474+00:00"
+      "lastGoodAt": "2026-12-31T12:38:28.931217+00:00"
     },
     "MI": {
       "code": "MI",
@@ -6698,12 +6699,12 @@
       "feedKind": "mixed",
       "count": 238,
       "freshestDate": "",
-      "fetchedAt": "2026-12-29T20:53:27.974516+00:00",
+      "fetchedAt": "2026-12-31T12:38:32.750302+00:00",
       "sourceMeta": {
         "rawVenueRows": 28013,
         "venueBusinesses": 17209,
         "conditionalBusinesses": 238,
-        "snapshotBaseline": true,
+        "snapshotBaseline": false,
         "rosterUpdated": "2026-12-22",
         "lastModified": "Tue, 22 Dec 2026 22:21:27 GMT",
         "cadence": "MLCC roster updated weekly; no issue dates published"
@@ -7028,24 +7029,24 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:53:27.974516+00:00"
+      "lastGoodAt": "2026-12-31T12:38:32.750302+00:00"
     },
     "TN": {
       "code": "TN",
       "slug": "tennessee",
       "name": "Tennessee",
       "feedKind": "newly-issued",
-      "count": 212,
-      "freshestDate": "2026-12-29",
-      "fetchedAt": "2026-12-29T20:53:40.185767+00:00",
+      "count": 213,
+      "freshestDate": "2026-12-30",
+      "fetchedAt": "2026-12-31T12:38:53.889786+00:00",
       "sourceMeta": {
-        "rawRows": 66305,
-        "uniqueLicenses": 14236,
+        "rawRows": 66318,
+        "uniqueLicenses": 14239,
         "issuedWindowDays": 90,
-        "cutoff": "2026-09-30",
+        "cutoff": "2026-10-02",
         "excluded": {
-          "not_active": 4629,
-          "outside_window": 6991,
+          "not_active": 4630,
+          "outside_window": 6992,
           "nonvenue": 2395,
           "duplicate_business_address": 1
         },
@@ -7055,11 +7056,11 @@
       "topAreas": [
         {
           "name": "Davidson",
-          "count": 48
+          "count": 49
         },
         {
           "name": "Shelby",
-          "count": 26
+          "count": 27
         },
         {
           "name": "Knox",
@@ -7067,11 +7068,11 @@
         },
         {
           "name": "Hamilton",
-          "count": 15
+          "count": 16
         },
         {
           "name": "Rutherford",
-          "count": 15
+          "count": 14
         },
         {
           "name": "Williamson",
@@ -7079,7 +7080,7 @@
         },
         {
           "name": "Montgomery",
-          "count": 7
+          "count": 6
         },
         {
           "name": "Sumner",
@@ -7109,7 +7110,7 @@
         },
         {
           "type": "LBD Limited Service",
-          "count": 28
+          "count": 29
         },
         {
           "type": "Retail Wine in Grocery Store",
@@ -7141,10 +7142,10 @@
         }
       ],
       "statuses": {
-        "Recently issued": 212
+        "Recently issued": 213
       },
       "venueCategories": {
-        "Restaurant": 135,
+        "Restaurant": 136,
         "Grocery": 20,
         "Caterer / event venue": 19,
         "Liquor / package store": 16,
@@ -7153,15 +7154,39 @@
         "Private club": 1
       },
       "pendingCount": 0,
-      "issuedCount": 212,
+      "issuedCount": 213,
       "statusStages": {
-        "issued": 212
+        "issued": 213
       },
       "eventTypes": {
-        "newly_issued": 212
+        "newly_issued": 213
       },
       "queueOpen": 0,
       "samples": [
+        {
+          "date": "2026-12-30",
+          "name": "Fe••• L••",
+          "permitType": "LBD Restaurant",
+          "city": "Barretville",
+          "area": "Shelby",
+          "status": "Recently issued"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "St••• Ha•• L••",
+          "permitType": "LBD Restaurant",
+          "city": "Nashville",
+          "area": "Davidson",
+          "status": "Recently issued"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "Jo•••• L••",
+          "permitType": "LBD Limited Service",
+          "city": "Chattanooga",
+          "area": "Hamilton",
+          "status": "Recently issued"
+        },
         {
           "date": "2026-12-29",
           "name": "K•• Bo•••• Li•••• L••",
@@ -7177,30 +7202,6 @@
           "city": "Signal Mountain",
           "area": "Sequatchie",
           "status": "Recently issued"
-        },
-        {
-          "date": "2026-12-29",
-          "name": "••• B•• & Gr••• I•• L••",
-          "permitType": "LBD Restaurant",
-          "city": "Jackson",
-          "area": "Madison",
-          "status": "Recently issued"
-        },
-        {
-          "date": "2026-12-29",
-          "name": "Cu•••• Ne••• L••",
-          "permitType": "LBD Restaurant",
-          "city": "Nashville",
-          "area": "Davidson",
-          "status": "Recently issued"
-        },
-        {
-          "date": "2026-12-26",
-          "name": "Ha•••• In•••• L••",
-          "permitType": "LBD Restaurant",
-          "city": "Harrogate",
-          "area": "Claiborne",
-          "status": "Recently issued"
         }
       ],
       "metros": {
@@ -7208,11 +7209,11 @@
           "slug": "nashville",
           "name": "Nashville",
           "label": "Nashville (Davidson County)",
-          "count": 48,
+          "count": 49,
           "permitTypes": [
             {
               "type": "LBD Restaurant",
-              "count": 19
+              "count": 20
             },
             {
               "type": "LBD Caterer",
@@ -7245,6 +7246,14 @@
           ],
           "samples": [
             {
+              "date": "2026-12-30",
+              "name": "St••• Ha•• L••",
+              "permitType": "LBD Restaurant",
+              "city": "Nashville",
+              "area": "Davidson",
+              "status": "Recently issued"
+            },
+            {
               "date": "2026-12-29",
               "name": "K•• Bo•••• Li•••• L••",
               "permitType": "Retail Package Store",
@@ -7275,27 +7284,19 @@
               "city": "Nashville",
               "area": "Davidson",
               "status": "Recently issued"
-            },
-            {
-              "date": "2026-12-18",
-              "name": "Na•• Ko•••• L••",
-              "permitType": "LBD Restaurant",
-              "city": "Madison",
-              "area": "Davidson",
-              "status": "Recently issued"
             }
           ],
-          "freshestDate": "2026-12-29"
+          "freshestDate": "2026-12-30"
         },
         "memphis": {
           "slug": "memphis",
           "name": "Memphis",
           "label": "Memphis (Shelby County)",
-          "count": 26,
+          "count": 27,
           "permitTypes": [
             {
               "type": "LBD Restaurant",
-              "count": 14
+              "count": 15
             },
             {
               "type": "LBD Caterer",
@@ -7323,6 +7324,14 @@
             }
           ],
           "samples": [
+            {
+              "date": "2026-12-30",
+              "name": "Fe••• L••",
+              "permitType": "LBD Restaurant",
+              "city": "Barretville",
+              "area": "Shelby",
+              "status": "Recently issued"
+            },
             {
               "date": "2026-12-17",
               "name": "Me•••• Br•••• Mu•••• O•• A•• In••",
@@ -7354,17 +7363,9 @@
               "city": "Memphis",
               "area": "Shelby",
               "status": "Recently issued"
-            },
-            {
-              "date": "2026-11-20",
-              "name": "Pa•••• Ca•••• & Co•••• L••",
-              "permitType": "LBD Caterer",
-              "city": "Memphis",
-              "area": "Shelby",
-              "status": "Recently issued"
             }
           ],
-          "freshestDate": "2026-12-17"
+          "freshestDate": "2026-12-30"
         },
         "knoxville": {
           "slug": "knoxville",
@@ -7433,18 +7434,18 @@
           "slug": "chattanooga",
           "name": "Chattanooga",
           "label": "Chattanooga (Hamilton County)",
-          "count": 15,
+          "count": 16,
           "permitTypes": [
             {
               "type": "LBD Restaurant",
               "count": 6
             },
             {
-              "type": "LBD Caterer",
-              "count": 3
+              "type": "LBD Limited Service",
+              "count": 4
             },
             {
-              "type": "LBD Limited Service",
+              "type": "LBD Caterer",
               "count": 3
             },
             {
@@ -7461,6 +7462,14 @@
             }
           ],
           "samples": [
+            {
+              "date": "2026-12-30",
+              "name": "Jo•••• L••",
+              "permitType": "LBD Limited Service",
+              "city": "Chattanooga",
+              "area": "Hamilton",
+              "status": "Recently issued"
+            },
             {
               "date": "2026-12-11",
               "name": "Ea•• Ha•••• Be••• I••",
@@ -7492,32 +7501,24 @@
               "city": "Chattanooga",
               "area": "Hamilton",
               "status": "Recently issued"
-            },
-            {
-              "date": "2026-11-09",
-              "name": "Ha•••• B•• O•• Ea•• T•• L••",
-              "permitType": "LBD Restaurant",
-              "city": "Chattanooga",
-              "area": "Hamilton",
-              "status": "Recently issued"
             }
           ],
-          "freshestDate": "2026-12-11"
+          "freshestDate": "2026-12-30"
         }
       },
-      "newLast7": 12,
-      "newLast30": 52,
+      "newLast7": 8,
+      "newLast30": 49,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:53:40.185767+00:00"
+      "lastGoodAt": "2026-12-31T12:38:53.889786+00:00"
     },
     "NJ": {
       "code": "NJ",
       "slug": "new-jersey",
       "name": "New Jersey",
       "feedKind": "newly-issued",
-      "count": 90,
+      "count": 62,
       "freshestDate": "2026-12-01",
-      "fetchedAt": "2026-12-29T20:53:43.366973+00:00",
+      "fetchedAt": "2026-12-31T12:38:58.650019+00:00",
       "sourceMeta": {
         "snapshots": [
           "2026-09-08",
@@ -7526,13 +7527,6 @@
           "2026-12-01"
         ],
         "diffs": [
-          {
-            "from": "2026-09-08",
-            "to": "2026-10-01",
-            "new": 1,
-            "newOperator": 19,
-            "rebrand": 8
-          },
           {
             "from": "2026-10-01",
             "to": "2026-11-04",
@@ -7549,41 +7543,25 @@
           }
         ],
         "windowDays": 90,
-        "cutoff": "2026-09-30",
+        "cutoff": "2026-10-02",
         "cadence": "NJ ABC retail roster published monthly; leads dated by roster month"
       },
-      "areaCount": 19,
+      "areaCount": 17,
       "topAreas": [
         {
-          "name": "Bergen",
-          "count": 12
-        },
-        {
           "name": "Hudson",
-          "count": 12
+          "count": 9
         },
         {
-          "name": "Middlesex",
-          "count": 10
-        },
-        {
-          "name": "Essex",
-          "count": 6
-        },
-        {
-          "name": "Passaic",
-          "count": 6
+          "name": "Bergen",
+          "count": 8
         },
         {
           "name": "Cape May",
           "count": 5
         },
         {
-          "name": "Mercer",
-          "count": 5
-        },
-        {
-          "name": "Monmouth",
+          "name": "Middlesex",
           "count": 5
         },
         {
@@ -7591,34 +7569,50 @@
           "count": 5
         },
         {
+          "name": "Passaic",
+          "count": 5
+        },
+        {
           "name": "Sussex",
           "count": 5
         },
         {
-          "name": "Camden",
-          "count": 3
+          "name": "Essex",
+          "count": 4
+        },
+        {
+          "name": "Monmouth",
+          "count": 4
+        },
+        {
+          "name": "Cumberland",
+          "count": 2
+        },
+        {
+          "name": "Mercer",
+          "count": 2
         },
         {
           "name": "Somerset",
-          "count": 3
+          "count": 2
         }
       ],
       "permitTypes": [
         {
           "type": "33",
-          "count": 54
-        },
-        {
-          "type": "44",
-          "count": 16
+          "count": 37
         },
         {
           "type": "36",
-          "count": 10
+          "count": 9
+        },
+        {
+          "type": "44",
+          "count": 7
         },
         {
           "type": "32",
-          "count": 6
+          "count": 5
         },
         {
           "type": "37",
@@ -7634,25 +7628,25 @@
         }
       ],
       "statuses": {
-        "Recently issued — new operator": 61,
-        "Recently issued — rebrand/relocation": 24,
-        "Recently issued (new license)": 5
+        "Recently issued — new operator": 42,
+        "Recently issued — rebrand/relocation": 16,
+        "Recently issued (new license)": 4
       },
       "venueCategories": {
-        "Restaurant": 60,
-        "Liquor / package store": 16,
-        "Hotel": 10,
+        "Restaurant": 42,
+        "Hotel": 9,
+        "Liquor / package store": 7,
         "Event venue": 2,
         "Other / unclassified": 1,
         "Private club": 1
       },
       "pendingCount": 0,
-      "issuedCount": 90,
+      "issuedCount": 62,
       "statusStages": {
-        "issued": 90
+        "issued": 62
       },
       "eventTypes": {
-        "newly_issued": 90
+        "newly_issued": 62
       },
       "queueOpen": 0,
       "samples": [
@@ -7702,18 +7696,14 @@
           "slug": "newark",
           "name": "Newark",
           "label": "Newark (Essex County)",
-          "count": 6,
+          "count": 4,
           "permitTypes": [
             {
               "type": "33",
-              "count": 4
+              "count": 3
             },
             {
               "type": "32",
-              "count": 1
-            },
-            {
-              "type": "44",
               "count": 1
             }
           ],
@@ -7749,14 +7739,6 @@
               "city": "Maplewood",
               "area": "Essex",
               "status": "Recently issued — new operator"
-            },
-            {
-              "date": "2026-10-01",
-              "name": "T•• Wi•• Ra••",
-              "permitType": "44",
-              "city": "North Caldwell",
-              "area": "Essex",
-              "status": "Recently issued — rebrand/relocation"
             }
           ],
           "freshestDate": "2026-12-01"
@@ -7765,15 +7747,15 @@
           "slug": "jersey-city",
           "name": "Jersey City",
           "label": "Jersey City (Hudson County)",
-          "count": 12,
+          "count": 9,
           "permitTypes": [
             {
               "type": "33",
-              "count": 7
+              "count": 5
             },
             {
               "type": "44",
-              "count": 4
+              "count": 3
             },
             {
               "type": "36",
@@ -7828,22 +7810,18 @@
           "slug": "new-brunswick",
           "name": "New Brunswick",
           "label": "New Brunswick (Middlesex County)",
-          "count": 10,
+          "count": 5,
           "permitTypes": [
             {
               "type": "33",
-              "count": 4
-            },
-            {
-              "type": "44",
-              "count": 3
+              "count": 2
             },
             {
               "type": "36",
               "count": 2
             },
             {
-              "type": "32",
+              "type": "44",
               "count": 1
             }
           ],
@@ -7895,11 +7873,11 @@
           "slug": "jersey-shore",
           "name": "Jersey Shore",
           "label": "Jersey Shore (Monmouth & Ocean Counties)",
-          "count": 7,
+          "count": 5,
           "permitTypes": [
             {
               "type": "33",
-              "count": 4
+              "count": 2
             },
             {
               "type": "32",
@@ -7962,7 +7940,7 @@
       "newLast7": 0,
       "newLast30": 34,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2026-12-29T20:53:43.366973+00:00"
+      "lastGoodAt": "2026-12-31T12:38:58.650019+00:00"
     }
   }
 }

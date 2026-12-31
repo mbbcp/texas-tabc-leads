@@ -15,7 +15,7 @@ export const STATES = [
     areaLabel: "County",
     cadence: "Refreshed daily",
     quirks: "Includes primary licenses and subordinate certificates (Food and Beverage, Late Hours). Owner is the legal entity; no separate trade name is listed.",
-    query: "Texas TABC Pending Liquor License Leads",
+    query: "Texas TABC Pending Liquor License Applications",
     decoder: [
       ["MB", "Mixed Beverage Permit", "Bars and restaurants serving liquor, wine, and beer for on-premise consumption."],
       ["FB", "Food and Beverage Certificate", "Subordinate certificate for mixed beverage holders whose food sales are a large share of revenue."],
@@ -49,7 +49,7 @@ export const STATES = [
     areaLabel: "County",
     cadence: "Refreshed each business day around 7 a.m. PT",
     quirks: "One row per license type; we count unique pending applications. No filing date is carried, so new applications are detected by comparing daily snapshots. Some non-premises license types have no premises county.",
-    query: "California ABC Pending Liquor Applications",
+    query: "California ABC License List: Pending Applications",
     decoder: [
       ["Type 41", "On-Sale Beer and Wine – Eating Place", "Restaurants serving beer and wine with meals."],
       ["Type 47", "On-Sale General – Eating Place", "Restaurants serving beer, wine, and distilled spirits with meals."],
@@ -80,7 +80,7 @@ export const STATES = [
     areaLabel: "County",
     cadence: "Refreshed daily",
     quirks: "Only the legal name is listed (no DBA). Some applications received in earlier years remain pending.",
-    query: "NY SLA Pending Liquor License List",
+    query: "New York NYSLA License Search & Pending Applications",
     decoder: [
       ["OP", "On-Premises Liquor License", "Restaurants, bars, taverns, hotels, and clubs serving liquor for on-premise consumption (class codes vary by premises type)."],
       ["RW / AX", "Retail Wine License", "Premises selling wine for on-premise consumption."],
@@ -215,7 +215,7 @@ export const STATES = [
     areaLabel: "City",
     cadence: "Report updated daily; covers the past 30 days",
     quirks: "We keep only Application Type 'NEW APPLICATION' and 'ASSUMPTION' (a new owner taking over a licensed business) and exclude renewals, changes, and cannabis licenses.",
-    query: "Washington LCB New Liquor License Applications",
+    query: "Washington Liquor License Applications (WSLCB)",
     decoder: [
       ["SPIRITS/BR/WN REST LOUNGE", "Spirits, Beer and Wine Restaurant – Lounge", "Full-service restaurants and lounges."],
       ["BEER/WINE REST", "Beer/Wine Restaurant", "Restaurants serving beer and wine."],
@@ -241,7 +241,7 @@ export const STATES = [
     areaLabel: "City",
     cadence: "Updated monthly",
     quirks: "This feed lists recently APPROVED (newly issued) licenses and is labeled newly issued everywhere. Tobacco and special-event permits are excluded. Some issue dates are corrupt future values and are ignored.",
-    query: "Colorado Recently Approved Liquor Licenses",
+    query: "Colorado Liquor License Search & New Licenses",
     decoder: [
       ["Hotel & Restaurant", "Hotel and Restaurant License", "Restaurants and hotels serving all alcohol types with meals."],
       ["Tavern", "Tavern License", "Taverns serving alcohol on premise."],
@@ -268,7 +268,7 @@ export const STATES = [
     areaLabel: "County",
     cadence: "Rolling window of roughly three weeks",
     quirks: "This feed is labeled newly issued everywhere. It covers a rolling window of about three weeks.",
-    query: "Missouri Newly Issued Liquor Licenses",
+    query: "Missouri Liquor License Lookup & New Licenses",
     decoder: [
       ["Retail by Drink", "Retail by the Drink", "Bars and restaurants selling alcohol by the drink."],
       ["Sunday by Drink", "Sunday Retail by the Drink", "Sunday sales by the drink."],

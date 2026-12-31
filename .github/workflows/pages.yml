@@ -27,6 +27,7 @@ jobs:
           SITE_URL: https://mbbcp.github.io/texas-tabc-leads
         run: |
           npm run build:local
+          find dist -name '*.html' -exec sed -i 's/<meta name="robots" content="[^"]*">/<meta name="robots" content="noindex,follow">/g' {} +
           node -e '
             const fs = require("fs");
             const path = require("path");

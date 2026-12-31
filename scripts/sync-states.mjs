@@ -255,7 +255,7 @@ const summary = {
     newLast30: have.reduce((a, s) => a + (s.newLast30 || 0), 0),
     trackingNote: "newLast7/newLast30 count records first seen in that window (filing date where published, else first daily snapshot containing the record). Backfilled undated records are excluded until observed turnover accumulates.",
   },
-  refreshLog: log,
+  refreshLog: log.map((l) => l.error ? { ...l, error: String(l.error).replace(/https?:\/\/\S+/g, "[url]") } : l),
   states,
 };
 

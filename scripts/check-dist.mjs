@@ -173,5 +173,17 @@ for (const f of ["llms.txt", "llms-full.txt"]) {
   for (const need of ["google_search_url", "google_maps_url", "entity_lookup_url", "Est. Project Budget", "not a disclosed budget", "$9.99", "$99.50", "$19.99", "$199", "TX", "MO"]) if (!t.includes(need)) errors.push(f + " missing " + need);
 }
 
+
+// Copy and template regressions
+for (const f of files) {
+  if (!/\.(html|txt)$/.test(f)) continue;
+  const txt = await readFile(f, "utf8");
+  const rel = path.relative(dist, f);
+  for (const bad of ["BUDGET_CAVEAT", "PENDING_STATE_COUNT", "STATE_COUNT", "countys", "countycounties", "1 metro pages", "Refreshed daily (about 8:15 a.m. Eastern). Refreshed daily."]) {
+    if (txt.includes(bad)) errors.push(rel + ": bad copy '" + bad + "'");
+  }
+  if (/delivered by email daily|Delivered by email daily|daily lead file/i.test(txt)) errors.push(rel + ": delivery copy still says daily for every plan");
+}
+
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
 console.log("dist OK: " + required.length + " required files present (" + statePages.length + " state hubs, " + metroPages.length + " metro pages), " + titles.size + " HTML pages with unique titles, " + links + " internal links checked, no protected data, " + portalHits + " government portal references.");
