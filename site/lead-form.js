@@ -11,7 +11,7 @@
     var metroSel=form.querySelector('select[name=metro]');
     var status=form.querySelector('.form-status');
     var src=form.querySelector('input[name=source_page]');
-    if(src) src.value=location.pathname+(plan?'?plan='+plan:'');
+    if(src) src.value=location.pathname+location.search;
     if(plan==='national'&&stateSel&&!form.getAttribute('data-state')) stateSel.value='ALL';
     function filterMetros(){
       if(!stateSel||!metroSel) return;
@@ -25,7 +25,28 @@
       });
       if(!keep) metroSel.value='statewide';
     }
+    var qState=(params.get('state')||'').trim();
+    var qVendor=(params.get('vendor')||params.get('vendor_type')||'').trim().toLowerCase();
+    var qMetro=(params.get('metro')||'').trim().toLowerCase();
+    if(qVendor==='trades'||qVendor==='build-out'||qVendor==='buildout') qVendor='construction';
+    if(stateSel&&qState){
+      var want=qState.toLowerCase();
+      Array.prototype.forEach.call(stateSel.options,function(o){
+        if(o.value.toLowerCase()===want) stateSel.value=o.value;
+      });
+      var slugMap={texas:'TX',california:'CA','new-york':'NY',virginia:'VA',pennsylvania:'PA',connecticut:'CT',indiana:'IN',washington:'WA',colorado:'CO',missouri:'MO',florida:'FL',ohio:'OH','north-carolina':'NC',arizona:'AZ',illinois:'IL',michigan:'MI',tennessee:'TN','new-jersey':'NJ',all:'ALL'};
+      if(slugMap[want]) stateSel.value=slugMap[want];
+    }
     if(stateSel){stateSel.addEventListener('change',filterMetros);filterMetros();}
+    if(metroSel&&qMetro){
+      Array.prototype.forEach.call(metroSel.options,function(o){
+        if(o.value===qMetro&&(!stateSel||!o.getAttribute('data-state')||o.getAttribute('data-state')===stateSel.value)) metroSel.value=qMetro;
+      });
+    }
+    var vendorSel=form.querySelector('select[name=vendor_type]');
+    if(vendorSel&&qVendor){
+      Array.prototype.forEach.call(vendorSel.options,function(o){ if(o.value===qVendor) vendorSel.value=qVendor; });
+    }
     form.addEventListener('submit',function(e){
       e.preventDefault();
       var email=(form.querySelector('input[name=email]')||{}).value||'';

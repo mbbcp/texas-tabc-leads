@@ -14,6 +14,7 @@ import type { Env as BaseEnv } from "../_lib/shared";
 import { lookupUrls } from "../../scripts/lib/lookup-urls.mjs";
 import { STATES } from "../../scripts/lib/states-meta.mjs";
 import { budgetForPermit } from "../../scripts/lib/budget.mjs";
+import { normalizeVendor, selectSampleRows } from "../../scripts/lib/sample-filter.mjs";
 
 interface Env extends BaseEnv {
   ASSETS?: { fetch: (req: Request) => Promise<Response> };
@@ -53,6 +54,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (state !== "ALL" && !STATE_ORDER.includes(state)) {
     return new Response("Unknown state. Use one of: " + STATE_ORDER.join(", ") + ", ALL.", { status: 400, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
+  const metroRaw = (url.searchParams.get("metro") || "statewide").toLowerCase();
+  const vendor = normalizeVendor(url.searchParams.get("vendor") || url.searchParams.get("vendor_type") || "");
   const assetUrl = new URL("/data/states-summary.json", request.url);
   const res = env.ASSETS ? await env.ASSETS.fetch(new Request(assetUrl.toString())) : await fetch(assetUrl.toString());
   if (!res.ok) return new Response("Sample data unavailable.", { status: 503 });
@@ -100,16 +103,18 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     return [name, role, mode === 3 ? "" : phone, mode === 2 ? "" : email, confidence, evidence];
   };
   const codes = state === "ALL" ? STATE_ORDER : [state];
+  const fallbackStates: string[] = [];
+  let filtered = false;
   for (const code of codes) {
     const d = summary?.states?.[code];
-    const seen = new Set<string>();
-    const rows: any[] = [];
-    for (const r of [...(d?.samples || []), ...Object.values(d?.metros || {}).flatMap((m: any) => m?.samples || [])]) {
-      const key = [r.name, r.permitType, r.city, r.area, r.status, r.date].join("|");
-      if (seen.has(key)) continue;
-      seen.add(key);
-      rows.push(r);
+    const metro = metroRaw && metroRaw !== "statewide" && metroRaw !== "all" ? metroRaw : "statewide";
+    if (metro !== "statewide" && state !== "ALL" && !d?.metros?.[metro]) {
+      return new Response("Unknown metro for " + code + ".", { status: 400, headers: { "Content-Type": "text/plain; charset=utf-8" } });
     }
+    const picked = selectSampleRows({ stateData: d, state: code, metro: state === "ALL" ? "statewide" : metro, vendor });
+    const rows: any[] = picked.rows;
+    if (picked.fallback) fallbackStates.push(code);
+    else if (picked.filtered) filtered = true;
     const feedKind = String((STATES.find((x: any) => x.code === code) as any)?.feedKind || "");
     for (const r of rows) {
       const look = lookupUrls(code, { city: r.city || r.area || "" }, { redacted: true });
@@ -130,6 +135,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       "Content-Disposition": 'attachment; filename="liquor-permit-leads-' + (enriched ? "enriched-" : "") + 'sample-' + tag + '.csv"',
       "Cache-Control": "public, max-age=300",
       "X-Robots-Tag": "noindex",
+      "X-Sample-Filter": fallbackStates.length ? "fallback-state" : filtered ? "filtered" : "unfiltered",
+      "X-Sample-Fallback-States": fallbackStates.join(","),
     },
   });
 };

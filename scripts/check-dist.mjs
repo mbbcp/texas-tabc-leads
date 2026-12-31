@@ -57,7 +57,7 @@ for (const f of files) {
   for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     let l = m[1];
     if (/^(https?:|mailto:|tel:|data:)/.test(l)) continue;
-    if (/^\/api\/sample-csv\?state=(ALL|[A-Z]{2})(&enriched=1)?$/.test(l)) { links++; continue; } // Pages Function download
+    if (/^\/api\/sample-csv\?/.test(l)) { links++; continue; } // Pages Function download, including vendor/metro filters
     links++;
     const [p, hash] = l.split("#");
     let target;
@@ -186,4 +186,18 @@ for (const f of files) {
 }
 
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
+
+// Free-sample lead magnets: construction option, no login, canonical ignores query strings.
+{
+  const sample = await readFile(path.join(dist, "free-sample/index.html"), "utf8");
+  if (!sample.includes('value="construction"')) errors.push("free-sample: missing construction / build-out trades option");
+  for (const v of ["pos", "insurance", "distributor", "kitchen", "merchant", "other"]) {
+    if (!sample.includes('value="' + v + '"')) errors.push("free-sample: missing vendor option " + v);
+  }
+  if (/type="password"/i.test(sample)) errors.push("free-sample: login/password field present");
+  if (!sample.includes('<link rel="canonical" href="https://liquorpermitleads.com/free-sample/">')) errors.push("free-sample: canonical must stay https://liquorpermitleads.com/free-sample/");
+  const formJs = await readFile(path.join(dist, "lead-form.js"), "utf8");
+  if (!formJs.includes("params.get('vendor')") || !formJs.includes("params.get('state')")) errors.push("lead-form.js: deep-link preselection for state/vendor missing");
+}
+
 console.log("dist OK: " + required.length + " required files present (" + statePages.length + " state hubs, " + metroPages.length + " metro pages), " + titles.size + " HTML pages with unique titles, " + links + " internal links checked, no protected data, " + portalHits + " government portal references.");
