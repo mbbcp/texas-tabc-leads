@@ -621,7 +621,7 @@ function howToFindSection(st, d) {
     "Download the free redacted sample, or request the free sample list, to see the columns before subscribing. Street addresses and full business names are withheld in public samples.",
     "Paid files arrive by email: Single State weekly on Mondays, National daily only when there are new names.",
   ];
-  return '<section><div class="wrap prose"><h2>' + esc(heading) + '</h2><p>The latest refresh lists <strong>' + fmt(d.count) + '</strong> ' + esc(nounFor(st)) + ' in ' + esc(st.name) + '. ' + esc(st.quirks) + '</p><ol>' + steps.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol><p>Guides: <a href="/how-to-find-new-restaurants-before-they-open/">How to find new restaurants before they open</a> · <a href="/for-pos-sales/">POS and merchant services</a> · <a href="/for-commercial-insurance/">commercial insurance</a> · <a href="/for-liquor-distributors/">liquor distributors</a> · <a href="/for-construction-trades/">construction trades</a> · <a href="/free-sample/">free sample</a>.</p></div></section>\n\n';
+  return '<section><div class="wrap prose"><h2>' + esc(heading) + '</h2><p>The latest refresh lists <strong>' + fmt(d.count) + '</strong> ' + esc(nounFor(st)) + ' in ' + esc(st.name) + '. ' + esc(st.quirks) + '</p><ol>' + steps.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol><p>Guides: <a href="/how-to-find-new-restaurants-before-they-open/">How to find new restaurants before they open</a> · <a href="/for-pos-sales/">POS and merchant services</a> · <a href="/for-commercial-insurance/">commercial insurance</a> · <a href="/for-liquor-distributors/">liquor distributors</a> · <a href="/for-construction-trades/">construction trades</a> · <a href="/free-sample/">free sample</a>' + (stateGuideFor(st.code) ? ' · <a href="' + stateGuideFor(st.code).path + '">' + esc(st.name) + ' new liquor license leads: outreach playbook</a>' : '') + '.</p></div></section>\n\n';
 }
 
 function statePage(st) {
@@ -784,6 +784,112 @@ function legacyRedirect(from, to, label) {
 }
 
 
+// ---------------- State playbook guides (content/guides/<state>.md) ----------------
+// Markdown subset: # H1, ## H2, ### H3, paragraphs, "- " bullets, "1. " numbered lists,
+// pipe tables, "> " quotes, [text](/internal/) links, **bold**,
+// CTA lines "[cta:/free-sample/?state=TX&vendor=pos|Label]" and a "[related]" block.
+const STATE_GUIDES = [
+  { file: "content/guides/texas.md", path: "/guides/texas-new-liquor-license-leads/", state: "TX",
+    title: "Texas New Liquor License Leads: Outreach Playbook",
+    description: "Turn Texas new liquor license leads into jobs: outreach plays for trades, POS, insurance and distributors, follow-up cadence, ROI math and a free sample.",
+    short: "Texas outreach playbook", label: "Texas new liquor license leads: outreach playbook" },
+];
+const inlineMd = (s) => esc(s)
+  .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+  .replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>');
+const guideCtaHtml = (href, label, primary = true) => '<div class="cta-row guide-cta"><a class="btn ' + (primary ? "btn-primary" : "btn-outline") + '" href="' + esc(href) + '">' + esc(label) + "</a></div>";
+function renderGuideMarkdown(md, relatedHtml) {
+  const lines = md.replace(/\r/g, "").split("\n");
+  const out = [];
+  const faqs = [];
+  let h1 = "";
+  let inFaq = false;
+  let faqCur = null;
+  let i = 0;
+  const flushFaq = () => { if (faqCur) { faqs.push([faqCur.q, faqCur.a.join(" ")]); faqCur = null; } };
+  while (i < lines.length) {
+    const l = lines[i].trim();
+    if (!l) { i++; continue; }
+    let m;
+    if ((m = l.match(/^# (.*)$/))) { h1 = m[1]; i++; continue; }
+    if ((m = l.match(/^## (.*)$/))) {
+      flushFaq();
+      inFaq = /^frequently asked questions$/i.test(m[1]);
+      out.push("<h2>" + inlineMd(m[1]) + "</h2>");
+      i++; continue;
+    }
+    if ((m = l.match(/^### (.*)$/))) {
+      if (inFaq) { flushFaq(); faqCur = { q: m[1], a: [] }; out.push("<h3>" + inlineMd(m[1]) + "</h3>"); }
+      else out.push("<h3>" + inlineMd(m[1]) + "</h3>");
+      i++; continue;
+    }
+    if ((m = l.match(/^\[cta:([^|\]]+)\|([^\]]+)\]$/))) { out.push(guideCtaHtml(m[1], m[2])); i++; continue; }
+    if (l === "[related]") { out.push(relatedHtml); i++; continue; }
+    if (l.startsWith("|")) {
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith("|")) {
+        const cells = lines[i].trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+        if (!cells.every((c) => /^:?-{3,}:?$/.test(c))) rows.push(cells);
+        i++;
+      }
+      out.push('<div class="table-wrap"><table><thead><tr>' + rows[0].map((c) => "<th>" + inlineMd(c) + "</th>").join("") + "</tr></thead><tbody>" +
+        rows.slice(1).map((r) => "<tr>" + r.map((c) => "<td>" + inlineMd(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>");
+      continue;
+    }
+    if (/^- /.test(l)) {
+      const items = [];
+      while (i < lines.length && /^- /.test(lines[i].trim())) { items.push(lines[i].trim().slice(2)); i++; }
+      out.push("<ul>" + items.map((x) => "<li>" + inlineMd(x) + "</li>").join("") + "</ul>");
+      continue;
+    }
+    if (/^\d+\. /.test(l)) {
+      const items = [];
+      while (i < lines.length && /^\d+\. /.test(lines[i].trim())) { items.push(lines[i].trim().replace(/^\d+\. /, "")); i++; }
+      out.push("<ol>" + items.map((x) => "<li>" + inlineMd(x) + "</li>").join("") + "</ol>");
+      continue;
+    }
+    if (l.startsWith("> ")) {
+      const q = [];
+      while (i < lines.length && lines[i].trim().startsWith("> ")) { q.push(lines[i].trim().slice(2)); i++; }
+      out.push("<blockquote><p>" + q.map(inlineMd).join("<br>") + "</p></blockquote>");
+      continue;
+    }
+    // paragraph: join consecutive plain lines
+    const para = [l];
+    i++;
+    while (i < lines.length) {
+      const n = lines[i].trim();
+      if (!n || /^(#|- |\d+\. |> |\||\[cta:|\[related\])/.test(n)) break;
+      para.push(n); i++;
+    }
+    const text = para.join(" ");
+    if (faqCur) faqCur.a.push(text);
+    const html = inlineMd(text);
+    out.push(/^Tip: /.test(text) ? '<p class="guide-tip">' + html.replace(/^Tip: /, "<strong>Tip:</strong> ") + "</p>" : "<p>" + html + "</p>");
+  }
+  flushFaq();
+  return { h1, html: out.join("\n"), faqs };
+}
+function stateGuideRelated(g) {
+  const st = STATES.find((s) => s.code === g.state);
+  return '<div class="callout guide-related"><p><strong>More ' + esc(st.name) + ' data:</strong> <a href="' + statePath(st) + '">' + esc(st.name) + " " + esc(nounFor(st)) + "</a> · " +
+    st.metros.map((m) => '<a href="' + metroPath(st, m) + '">' + esc(m.name) + "</a>").join(" · ") +
+    ' · <a href="/pricing/">Pricing</a> · <a href="/free-sample/">Get Free Sample List</a></p></div>';
+}
+function stateGuidePage(g, md) {
+  const st = STATES.find((s) => s.code === g.state);
+  const r = renderGuideMarkdown(md, stateGuideRelated(g));
+  const crumbs = [["Home", "/"], ["States", "/states/"], [st.name, statePath(st)], [g.short, g.path]];
+  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml(crumbs) +
+    '<div class="eyebrow"><span class="dot"></span> ' + esc(st.name) + " outreach playbook · " + esc(feedLabelFor(st)) + "</div>\n" +
+    "<h1>" + esc(r.h1) + "</h1></div></section>\n\n" +
+    '<section><div class="wrap prose guide">' + r.html + "</div></section>\n\n" +
+    otherGuides(g.path);
+  const schemas = guideSchemas({ path: g.path, title: r.h1, description: g.description, type: "Article", faqs: r.faqs, crumbs }).filter((s) => s["@type"] !== "WebPage");
+  return layout({ path: g.path, title: g.title, description: g.description, body, nav: "", schemas });
+}
+const stateGuideFor = (code) => STATE_GUIDES.find((g) => g.state === code);
+
 // ---------------- Buyer guides / high-intent landing pages (SEO + AI search) ----------------
 const GUIDE_PAGES = [
   { path: "/how-to-find-new-restaurants-before-they-open/", label: "How to find new restaurants before they open", short: "Find new restaurants before they open" },
@@ -791,6 +897,7 @@ const GUIDE_PAGES = [
   { path: "/for-pos-sales/", label: "Liquor license leads for POS &amp; merchant services reps", short: "For POS &amp; merchant services" },
   { path: "/for-commercial-insurance/", label: "Pre-opening leads for commercial &amp; liquor liability insurance", short: "For commercial insurance brokers" },
   { path: "/for-liquor-distributors/", label: "New account leads for liquor distributors &amp; foodservice vendors", short: "For liquor distributors &amp; vendors" },
+  ...STATE_GUIDES.map((g) => ({ path: g.path, label: g.label, short: g.short })),
 ];
 const guideLinksHtml = () => GUIDE_PAGES.map((g) => '<li><a href="' + g.path + '">' + g.short + "</a></li>").join("\n");
 
@@ -1062,6 +1169,7 @@ await write("for-construction-trades/index.html", constructionPage());
 await write("for-pos-sales/index.html", posPage());
 await write("for-commercial-insurance/index.html", insurancePage());
 await write("for-liquor-distributors/index.html", distributorPage());
+for (const g of STATE_GUIDES) await write(g.path.replace(/^\//, "") + "index.html", stateGuidePage(g, await readFile(path.join(root, g.file), "utf8")));
 await write("404.html", notFoundPage());
 
 // Backwards-compatible legacy Texas routes
