@@ -4,6 +4,7 @@
 // requester a redacted state/metro summary plus the agency permit-code cheat sheet
 // via Resend. Only public redacted data (dist/data/states-summary.json) is used.
 import type { Env as BaseEnv } from "../_lib/shared";
+import { normalizeVendor, selectSampleRows, VENDOR_LABELS, VENDOR_RULES } from "../../scripts/lib/sample-filter.mjs";
 
 interface Env extends BaseEnv {
   LEAD_NOTIFY_EMAIL?: string;
@@ -52,7 +53,7 @@ const METROS: Record<string, Record<string, string>> = {
   TN: { nashville: "Nashville (Davidson County)", memphis: "Memphis (Shelby County)", knoxville: "Knoxville (Knox County)", chattanooga: "Chattanooga (Hamilton County)" },
   NJ: { newark: "Newark (Essex County)", "jersey-city": "Jersey City (Hudson County)", "new-brunswick": "New Brunswick (Middlesex County)", "jersey-shore": "Jersey Shore (Monmouth & Ocean Counties)" },
 };
-const VENDORS = new Set(["pos", "insurance", "distributor", "kitchen", "merchant", "other"]);
+const VENDORS = new Set(["pos", "insurance", "distributor", "kitchen", "merchant", "construction", "other"]);
 const STATE_NAMES: Record<string, string> = Object.fromEntries(Object.entries(STATES).flatMap(([c, s]) => [[c.toLowerCase(), c], [s.name.toLowerCase(), c], [s.slug, c]]));
 
 const json = (body: unknown, status = 200) =>
@@ -91,14 +92,17 @@ async function loadSummary(env: Env, request: Request): Promise<any | null> {
   }
 }
 
-function summaryHtml(summary: any, state: string, metro: string, site: string): string {
+function summaryHtml(summary: any, state: string, metro: string, site: string, vendor: string | null = null): string {
   if (state === "ALL") {
     const n = summary?.national;
     const rows = Object.entries(STATES).map(([code, s]) => {
       const d = summary?.states?.[code];
       return "<tr><td>" + esc(s.name) + "</td><td>" + esc(s.acronym) + "</td><td>" + (s.feedKind === "newly-issued" ? "Newly issued" : s.feedKind === "mixed" ? "Pending interim + newly issued" : "Pending") + "</td><td>" + esc(d?.count ?? "–") + "</td></tr>";
     }).join("");
-    return "<p><strong>" + esc(n?.pendingTotal ?? "") + "</strong> pending applications across 8 states, plus <strong>" + esc(n?.newlyIssuedTotal ?? "") + "</strong> newly issued licenses in Colorado and Missouri.</p>" +
+    const vendorNote = vendor && vendor !== "other"
+      ? "<p>You chose " + esc((VENDOR_LABELS as Record<string, string>)[vendor] || vendor) + ". The all-states email is a count by state, so it is not filtered by business type. Choose one state to get a filtered masked sample.</p>"
+      : "";
+    return vendorNote + "<p><strong>" + esc(n?.pendingTotal ?? "") + "</strong> pending applications across 8 states, plus <strong>" + esc(n?.newlyIssuedTotal ?? "") + "</strong> newly issued licenses in Colorado and Missouri.</p>" +
       '<table cellpadding="6" style="border-collapse:collapse" border="1"><tr><th>State</th><th>Agency</th><th>Feed</th><th>Records</th></tr>' + rows + "</table>";
   }
   const st = STATES[state];
@@ -107,15 +111,26 @@ function summaryHtml(summary: any, state: string, metro: string, site: string): 
   const scope = m ? METROS[state][metro] : st.name + " statewide";
   const count = m ? m.count : d?.count;
   const types: any[] = (m ? m.permitTypes : d?.permitTypes) || [];
-  const samples: any[] = (m ? m.samples : d?.samples) || [];
+  const baseline: any[] = (m ? m.samples : d?.samples) || [];
+  const picked = selectSampleRows({ stateData: d, state, metro, vendor });
+  const samples: any[] = vendor && vendor !== "other" ? (picked.fallback ? ((d?.samples) || []) : picked.rows) : baseline;
   const noun = st.feedKind === "newly-issued" ? "newly issued licenses" : st.feedKind === "mixed" ? "pending interim permits and newly issued licenses" : "pending applications";
   let html = "<p><strong>" + esc(scope) + ":</strong> " + esc(count ?? "–") + " " + noun + " in the latest " + esc(st.acronym) + " refresh" + (st.feedKind === "newly-issued" ? " (newly issued, not pending applications)" : st.feedKind === "mixed" ? " (mixed feed: pending subset plus newly issued licenses, labeled by status)" : "") + ".</p>";
   if (types.length) {
     html += "<h3>Top permit types</h3><ul>" + types.slice(0, 6).map((t) => "<li>" + esc(t.type) + ": " + esc(t.count) + "</li>").join("") + "</ul>";
   }
+  if (vendor && vendor !== "other") {
+    const label = (VENDOR_LABELS as Record<string, string>)[vendor] || vendor;
+    const rule = (VENDOR_RULES as Record<string, string>)[vendor] || "";
+    if (picked.fallback) {
+      html += "<p>The " + esc(label) + " filter left too few masked rows" + (m ? " in " + esc(scope) : "") + " (" + esc(picked.matched) + "). This email uses the statewide " + esc(st.name) + " sample instead.</p>";
+    } else {
+      html += "<p>This sample is filtered for " + esc(label) + ". " + esc(rule) + " Business names stay masked.</p>";
+    }
+  }
   if (samples.length) {
     html += "<h3>Redacted sample rows</h3><table cellpadding=\"6\" style=\"border-collapse:collapse\" border=\"1\"><tr><th>Business (masked)</th><th>Permit type</th><th>City</th><th>Status</th></tr>" +
-      samples.slice(0, 5).map((r) => "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.permitType) + "</td><td>" + esc(r.city || r.area) + "</td><td>" + esc(r.status) + "</td></tr>").join("") + "</table>";
+      samples.slice(0, vendor && vendor !== "other" && !picked.fallback ? 12 : 5).map((r) => "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.permitType) + "</td><td>" + esc(r.city || r.area) + "</td><td>" + esc(r.status) + "</td></tr>").join("") + "</table>";
   }
   html += '<p>See the live page: <a href="' + site + "/states/" + st.slug + "/" + (m ? metro + "/" : "") + '">' + esc(scope) + " leads</a></p>";
   return html;
@@ -155,7 +170,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     if (state === "ALL" || !METROS[state]?.[metro]) return json({ error: "Please choose a valid metro for that state." }, 400);
   } else metro = "statewide";
   const vendorRaw = str(body.vendor_type, 40).toLowerCase();
-  const vendor = vendorRaw && VENDORS.has(vendorRaw) ? vendorRaw : vendorRaw ? "other" : null;
+  const vendor = vendorRaw ? normalizeVendor(vendorRaw) : null;
   const source = str(body.source_page, 200) || null;
   const plan = str(body.plan, 20) || null;
 
@@ -182,7 +197,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       const place = state === "ALL" ? "all 18 states" : metro !== "statewide" ? METROS[state][metro] : STATES[state].name;
       const notify = env.LEAD_NOTIFY_EMAIL || "breezelichen87@mail.grokbot.com";
       const html = '<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><h2>Your free ' + esc(place) + " sample list from " + BRAND + "</h2>" +
-        summaryHtml(summary, state, metro, site) + decoderHtml(state) +
+        summaryHtml(summary, state, metro, site, vendor) + decoderHtml(state) +
         "<p>Free sample lists are clean, deduplicated, and redacted, with license types shown in plain English. Subscribers receive every row with full business names, street addresses, and available contact details, delivered by email — Single State weekly Mondays, National daily only with new names. " +
         '<a href="' + site + '/pricing/">See plans</a>.</p><p>— ' + BRAND + "</p></div>";
       const payload: Record<string, unknown> = {

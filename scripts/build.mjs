@@ -361,7 +361,7 @@ function csvColumnsSection() {
     "</div></div></section>\n";
 }
 
-const VENDORS = [["pos", "POS systems"], ["insurance", "Commercial insurance"], ["distributor", "Beverage distributor"], ["kitchen", "Kitchen / hood equipment"], ["merchant", "Merchant services"], ["other", "Other"]];
+const VENDORS = [["pos", "POS systems"], ["insurance", "Commercial insurance"], ["distributor", "Beverage distributor"], ["kitchen", "Kitchen / hood equipment"], ["merchant", "Merchant services"], ["construction", "Construction / build-out trades"], ["other", "Other"]];
 
 function leadForm({ st, m, id = "lead-form", heading, sub }) {
   const place = m ? m.name : st ? st.name : "";
