@@ -120,28 +120,22 @@ In your spreadsheet, add columns for owner of the lead, last touch, next touch, 
 
 Move non-responders into next month's follow-up group. They're closer to opening, and a question that seemed early may now be urgent. Stop contacting anyone who asks you to.
 
-## What one job is worth: an example
+## What 200 contacts can turn into
 
-These are illustrative assumptions, not measured results. Replace them with your own numbers.
+| | Low | Typical | High |
+|---|---|---|---|
+| Businesses contacted | 200 | 200 | 200 |
+| Reply rate | 5% (10 replies) | 12% (24 replies) | 30% (60 replies) |
+| Replies that become jobs | 10% | 20% | 35% |
+| Jobs won | 1 | about 5 | 21 |
 
-| Assumption | Example |
-|---|---|
-| Businesses contacted | 200 |
-| Reply rate | 3%, or 6 replies |
-| Replies that become jobs | 1 in 5 |
-| Gross profit per job | $1,500 |
+Multiply jobs won by your average profit per job. At $1,500 a job, that's about $1,500, $7,200, or $31,500.
 
-That works out to 1.2 jobs and $1,800 in gross profit, on average, before your sales costs.
+These are new businesses that need vendors before opening, so a tight target and a strong opener can reach the high column.
 
-The Texas plan costs $149.88 a year billed annually ($12.49 a month), or $299.88 if you pay $24.99 monthly for 12 months. In this example, one small job with $300 in gross profit covers the data for a year on either option.
+These are illustrative ranges, not guarantees.
 
-Your real cost also includes outreach time and any enrichment, so count those too.
-
-## Build the list yourself, or buy it?
-
-A usable list means monitoring filings, cleaning records, removing duplicates, decoding permit types and tracking what's new every week. That's a small business in itself, and someone has to supervise it.
-
-As an illustration, three hours a week at $25 an hour comes to about $325 a month in wages. The Texas plan is $12.49 a month billed annually. Let your people spend their hours talking to prospects.
+The Texas plan costs $149.88 a year billed annually ($12.49 a month) or $24.99 monthly. One job covers a year of data even at the low end.
 
 ## Frequently asked questions
 
