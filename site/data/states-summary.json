@@ -1,16 +1,16 @@
 {
   "brand": "Liquor Permit Leads",
-  "generatedAt": "2027-01-01T01:21:48.958Z",
+  "generatedAt": "2027-01-01T01:48:29.057Z",
   "national": {
     "statesCovered": 18,
     "pendingStates": 13,
     "newlyIssuedStates": 8,
-    "pendingTotal": 13256,
+    "pendingTotal": 13265,
     "newlyIssuedTotal": 2130,
-    "allTotal": 15386,
-    "queueOpen": 13256,
-    "newLast7": 640,
-    "newLast30": 1948,
+    "allTotal": 15395,
+    "queueOpen": 13265,
+    "newLast7": 658,
+    "newLast30": 1966,
     "trackingNote": "newLast7/newLast30 count records first seen in that window (filing date where published, else first daily snapshot containing the record). Backfilled undated records are excluded until observed turnover accumulates."
   },
   "refreshLog": [
@@ -27,7 +27,7 @@
     {
       "state": "NY",
       "status": "fresh",
-      "count": 2920
+      "count": 2929
     },
     {
       "state": "VA",
@@ -113,7 +113,7 @@
       "feedKind": "pending",
       "count": 490,
       "freshestDate": "2026-12-31",
-      "fetchedAt": "2027-01-01T01:21:51.919925+00:00",
+      "fetchedAt": "2027-01-01T01:48:30.373630+00:00",
       "sourceMeta": {
         "rawRows": 675
       },
@@ -1657,7 +1657,7 @@
       "newLast7": 72,
       "newLast30": 328,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:21:51.919925+00:00"
+      "lastGoodAt": "2027-01-01T01:48:30.373630+00:00"
     },
     "CA": {
       "code": "CA",
@@ -1666,7 +1666,7 @@
       "feedKind": "pending",
       "count": 5429,
       "freshestDate": "",
-      "fetchedAt": "2027-01-01T01:21:58.330246+00:00",
+      "fetchedAt": "2027-01-01T01:48:40.274595+00:00",
       "sourceMeta": {
         "rawRows": 129464,
         "pendingTypeRows": 7058,
@@ -2731,36 +2731,36 @@
       "newLast7": 141,
       "newLast30": 141,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:21:58.330246+00:00"
+      "lastGoodAt": "2027-01-01T01:48:40.274595+00:00"
     },
     "NY": {
       "code": "NY",
       "slug": "new-york",
       "name": "New York",
       "feedKind": "pending",
-      "count": 2920,
-      "freshestDate": "2026-12-30",
-      "fetchedAt": "2027-01-01T01:21:52.962167+00:00",
+      "count": 2929,
+      "freshestDate": "2026-12-31",
+      "fetchedAt": "2027-01-01T01:48:31.810015+00:00",
       "sourceMeta": {
-        "rawRows": 2993
+        "rawRows": 3003
       },
       "areaCount": 62,
       "topAreas": [
         {
           "name": "New York",
-          "count": 596
+          "count": 595
         },
         {
           "name": "Kings",
-          "count": 449
+          "count": 452
         },
         {
           "name": "Queens",
-          "count": 335
+          "count": 339
         },
         {
           "name": "Suffolk",
-          "count": 183
+          "count": 182
         },
         {
           "name": "Nassau",
@@ -2768,11 +2768,11 @@
         },
         {
           "name": "Bronx",
-          "count": 155
+          "count": 156
         },
         {
           "name": "Westchester",
-          "count": 135
+          "count": 134
         },
         {
           "name": "Erie",
@@ -2798,19 +2798,19 @@
       "permitTypes": [
         {
           "type": "340 – Restaurant",
-          "count": 785
+          "count": 786
         },
         {
           "type": "81 – Grocery Store",
-          "count": 704
+          "count": 706
         },
         {
           "type": "240 – Restaurant",
-          "count": 327
+          "count": 329
         },
         {
           "type": "370 – Food & Beverage Business",
-          "count": 317
+          "count": 322
         },
         {
           "type": "100 – Liquor Store",
@@ -2822,19 +2822,19 @@
         },
         {
           "type": "267 – Food & Beverage Business",
-          "count": 117
+          "count": 118
         },
         {
           "type": "346 – Catering Establishment",
-          "count": 55
+          "count": 54
         },
         {
           "type": "343 – Hotel",
-          "count": 49
+          "count": 48
         },
         {
           "type": "138 – Food & Beverage Business",
-          "count": 16
+          "count": 15
         },
         {
           "type": "341 – Summer Restaurant",
@@ -2845,11 +2845,11 @@
           "count": 13
         },
         {
-          "type": "111 – Restaurant",
-          "count": 11
+          "type": "2 – Wholesale Beer",
+          "count": 12
         },
         {
-          "type": "2 – Wholesale Beer",
+          "type": "111 – Restaurant",
           "count": 11
         },
         {
@@ -2858,74 +2858,74 @@
         }
       ],
       "statuses": {
-        "IntakeComplete": 1119,
-        "Under Review": 1008,
-        "Conditionally Approved": 735,
-        "Reconsideration": 58
+        "IntakeComplete": 1137,
+        "Under Review": 993,
+        "Conditionally Approved": 740,
+        "Reconsideration": 59
       },
       "venueCategories": {
-        "Restaurant": 1601,
-        "Grocery": 885,
+        "Restaurant": 1609,
+        "Grocery": 887,
         "Liquor / package store": 181,
-        "Caterer / event venue": 69,
-        "Hotel": 51,
+        "Caterer / event venue": 68,
+        "Hotel": 50,
         "Producer (brewery/winery/distillery)": 39,
         "Other / unclassified": 36,
-        "Distributor / wholesale": 24,
+        "Distributor / wholesale": 25,
         "Private club": 22,
         "Bar / on-premise": 12
       },
-      "pendingCount": 2920,
+      "pendingCount": 2929,
       "issuedCount": 0,
       "statusStages": {
-        "intake": 1119,
-        "in_review": 1008,
-        "conditionally_approved": 735,
-        "hearing": 58
+        "intake": 1137,
+        "in_review": 993,
+        "conditionally_approved": 740,
+        "hearing": 59
       },
       "eventTypes": {
-        "new_application": 2920
+        "new_application": 2929
       },
-      "queueOpen": 2920,
+      "queueOpen": 2929,
       "samples": [
         {
-          "date": "2026-12-30",
-          "name": "Le•••• Fr••••",
-          "permitType": "349 – Club",
+          "date": "2026-12-31",
+          "name": "••• Wa••• St•••• Op•••• Co•••• L••",
+          "permitType": "370 – Food & Beverage Business",
+          "city": "Oswego",
+          "area": "Oswego",
+          "status": "IntakeComplete"
+        },
+        {
+          "date": "2026-12-31",
+          "name": "••• Co•••• L••",
+          "permitType": "370 – Food & Beverage Business",
           "city": "Brooklyn",
           "area": "Kings",
           "status": "IntakeComplete"
         },
         {
-          "date": "2026-12-30",
-          "name": "Al•••• Fo•• Ma•••• Se•••• L••",
-          "permitType": "346 – Catering Establishment",
-          "city": "New York",
-          "area": "New York",
-          "status": "IntakeComplete"
-        },
-        {
-          "date": "2026-12-30",
-          "name": "Te•••• Ca•• Az•• L••",
-          "permitType": "340 – Restaurant",
-          "city": "Amsterdam",
-          "area": "Montgomery",
-          "status": "IntakeComplete"
-        },
-        {
-          "date": "2026-12-30",
-          "name": "CA••• HO•••• L••",
-          "permitType": "340 – Restaurant",
+          "date": "2026-12-31",
+          "name": "T•• TW•••• SP•••• L••",
+          "permitType": "370 – Food & Beverage Business",
           "city": "Brooklyn",
           "area": "Kings",
           "status": "IntakeComplete"
         },
         {
-          "date": "2026-12-30",
-          "name": "LI•••• SZ•••• IN••",
+          "date": "2026-12-31",
+          "name": "Pa•••• La•••• @ J•• T•• (F&••• L••",
+          "permitType": "370 – Food & Beverage Business",
+          "city": "Jamaica",
+          "area": "Queens",
+          "status": "IntakeComplete"
+        },
+        {
+          "date": "2026-12-31",
+          "name": "B•• Ca••••",
           "permitType": "340 – Restaurant",
-          "city": "Brooklyn",
-          "area": "Kings",
+          "city": "Albany",
+          "area": "Albany",
           "status": "IntakeComplete"
         }
       ],
@@ -2934,7 +2934,7 @@
           "slug": "manhattan",
           "name": "Manhattan",
           "label": "Manhattan (New York County)",
-          "count": 596,
+          "count": 595,
           "permitTypes": [
             {
               "type": "340 – Restaurant",
@@ -2958,7 +2958,7 @@
             },
             {
               "type": "346 – Catering Establishment",
-              "count": 21
+              "count": 20
             },
             {
               "type": "343 – Hotel",
@@ -2970,6 +2970,22 @@
             }
           ],
           "samples": [
+            {
+              "date": "2026-12-31",
+              "name": "So•••• Ki•••• L•• L••",
+              "permitType": "340 – Restaurant",
+              "city": "New York",
+              "area": "New York",
+              "status": "IntakeComplete"
+            },
+            {
+              "date": "2026-12-31",
+              "name": "Je•••• Di••• Co••••",
+              "permitType": "240 – Restaurant",
+              "city": "New York",
+              "area": "New York",
+              "status": "IntakeComplete"
+            },
             {
               "date": "2026-12-30",
               "name": "Al•••• Fo•• Ma•••• Se•••• L••",
@@ -2993,28 +3009,12 @@
               "city": "New York",
               "area": "New York",
               "status": "IntakeComplete"
-            },
-            {
-              "date": "2026-12-30",
-              "name": "F•• & V•• FO•• CO•••",
-              "permitType": "81 – Grocery Store",
-              "city": "New York",
-              "area": "New York",
-              "status": "IntakeComplete"
-            },
-            {
-              "date": "2026-12-29",
-              "name": "Fe•••• Le•••• Co••",
-              "permitType": "370 – Food & Beverage Business",
-              "city": "New York",
-              "area": "New York",
-              "status": "Under Review"
             }
           ],
-          "freshestDate": "2026-12-30",
+          "freshestDate": "2026-12-31",
           "opening": {
-            "newLast7": 12,
-            "newLast30": 50,
+            "newLast7": 14,
+            "newLast30": 52,
             "businessTypes": [
               {
                 "type": "Restaurant",
@@ -3026,7 +3026,7 @@
               },
               {
                 "type": "Caterer / event venue",
-                "count": 25
+                "count": 24
               },
               {
                 "type": "Hotel",
@@ -3056,10 +3056,24 @@
             "topCities": [
               {
                 "name": "New York",
-                "count": 596
+                "count": 595
               }
             ],
             "recent": [
+              {
+                "date": "2026-12-31",
+                "name": "So•••• Ki•••• L•• L••",
+                "type": "Restaurant",
+                "city": "New York",
+                "postal": "10583"
+              },
+              {
+                "date": "2026-12-31",
+                "name": "Je•••• Di••• Co••••",
+                "type": "Restaurant",
+                "city": "New York",
+                "postal": "10002"
+              },
               {
                 "date": "",
                 "name": "JU•• WE•• BR•••• L••",
@@ -3115,20 +3129,6 @@
                 "type": "Grocery",
                 "city": "New York",
                 "postal": "10027"
-              },
-              {
-                "date": "2026-12-28",
-                "name": "••• RE•••• L••",
-                "type": "Restaurant",
-                "city": "New York",
-                "postal": "10014"
-              },
-              {
-                "date": "2026-12-28",
-                "name": "K•• HE•••• EA•• CO••••",
-                "type": "Restaurant",
-                "city": "New York",
-                "postal": "10003"
               }
             ]
           }
@@ -3137,7 +3137,7 @@
           "slug": "brooklyn",
           "name": "Brooklyn",
           "label": "Brooklyn (Kings County)",
-          "count": 449,
+          "count": 452,
           "permitTypes": [
             {
               "type": "340 – Restaurant",
@@ -3145,15 +3145,15 @@
             },
             {
               "type": "81 – Grocery Store",
-              "count": 100
+              "count": 101
             },
             {
               "type": "240 – Restaurant",
-              "count": 61
+              "count": 62
             },
             {
               "type": "370 – Food & Beverage Business",
-              "count": 53
+              "count": 55
             },
             {
               "type": "71 – Grocery Store",
@@ -3174,58 +3174,58 @@
           ],
           "samples": [
             {
-              "date": "2026-12-30",
-              "name": "Le•••• Fr••••",
-              "permitType": "349 – Club",
+              "date": "2026-12-31",
+              "name": "••• Co•••• L••",
+              "permitType": "370 – Food & Beverage Business",
               "city": "Brooklyn",
               "area": "Kings",
               "status": "IntakeComplete"
             },
             {
-              "date": "2026-12-30",
-              "name": "CA••• HO•••• L••",
-              "permitType": "340 – Restaurant",
+              "date": "2026-12-31",
+              "name": "T•• TW•••• SP•••• L••",
+              "permitType": "370 – Food & Beverage Business",
               "city": "Brooklyn",
               "area": "Kings",
               "status": "IntakeComplete"
             },
             {
-              "date": "2026-12-30",
-              "name": "LI•••• SZ•••• IN••",
-              "permitType": "340 – Restaurant",
-              "city": "Brooklyn",
-              "area": "Kings",
-              "status": "IntakeComplete"
-            },
-            {
-              "date": "2026-12-30",
-              "name": "••• Su••• In••",
+              "date": "2026-12-31",
+              "name": "KU••• I•• RE•••• IN••",
               "permitType": "240 – Restaurant",
               "city": "Brooklyn",
               "area": "Kings",
               "status": "IntakeComplete"
             },
             {
-              "date": "2026-12-30",
-              "name": "So••• Sl••• Ra••• I••",
-              "permitType": "240 – Restaurant",
+              "date": "2026-12-31",
+              "name": "BR•• DE•• A•• GR•••• ••• CO•••",
+              "permitType": "81 – Grocery Store",
               "city": "Brooklyn",
               "area": "Kings",
-              "status": "Under Review"
+              "status": "IntakeComplete"
+            },
+            {
+              "date": "2026-12-31",
+              "name": "••• CO•••• L••",
+              "permitType": "81 – Grocery Store",
+              "city": "Brooklyn",
+              "area": "Kings",
+              "status": "IntakeComplete"
             }
           ],
-          "freshestDate": "2026-12-30",
+          "freshestDate": "2026-12-31",
           "opening": {
-            "newLast7": 19,
-            "newLast30": 42,
+            "newLast7": 24,
+            "newLast30": 47,
             "businessTypes": [
               {
                 "type": "Restaurant",
-                "count": 245
+                "count": 248
               },
               {
                 "type": "Grocery",
-                "count": 152
+                "count": 153
               },
               {
                 "type": "Liquor / package store",
@@ -3244,15 +3244,15 @@
                 "count": 3
               },
               {
-                "type": "Hotel",
-                "count": 2
-              },
-              {
                 "type": "Producer (brewery/winery/distillery)",
                 "count": 2
               },
               {
                 "type": "Distributor / wholesale",
+                "count": 1
+              },
+              {
+                "type": "Hotel",
                 "count": 1
               },
               {
@@ -3263,7 +3263,7 @@
             "topCities": [
               {
                 "name": "Brooklyn",
-                "count": 448
+                "count": 451
               },
               {
                 "name": "Jamaica",
@@ -3271,6 +3271,41 @@
               }
             ],
             "recent": [
+              {
+                "date": "2026-12-31",
+                "name": "Name withheld",
+                "type": "Restaurant",
+                "city": "Brooklyn",
+                "postal": "11231"
+              },
+              {
+                "date": "2026-12-31",
+                "name": "T•• TW•••• SP•••• L••",
+                "type": "Restaurant",
+                "city": "Brooklyn",
+                "postal": "11211"
+              },
+              {
+                "date": "2026-12-31",
+                "name": "KU••• I•• RE•••• IN••",
+                "type": "Restaurant",
+                "city": "Brooklyn",
+                "postal": "11223"
+              },
+              {
+                "date": "2026-12-31",
+                "name": "BR•• DE•• A•• GR•••• ••• CO•••",
+                "type": "Grocery",
+                "city": "Brooklyn",
+                "postal": "11203"
+              },
+              {
+                "date": "2026-12-31",
+                "name": "Name withheld",
+                "type": "Grocery",
+                "city": "Brooklyn",
+                "postal": "11212"
+              },
               {
                 "date": "2026-12-30",
                 "name": "Le•••• Fr••••",
@@ -3305,41 +3340,6 @@
                 "type": "Restaurant",
                 "city": "Brooklyn",
                 "postal": "11215"
-              },
-              {
-                "date": "2026-12-30",
-                "name": "PS•• Mu•••• Co••",
-                "type": "Restaurant",
-                "city": "Brooklyn",
-                "postal": "11201"
-              },
-              {
-                "date": "2026-12-30",
-                "name": "DE•••• HE•••• BI•• IN••",
-                "type": "Grocery",
-                "city": "Brooklyn",
-                "postal": "11205"
-              },
-              {
-                "date": "2026-12-30",
-                "name": "L•• CA•• MI•••• DE•• CO•••",
-                "type": "Grocery",
-                "city": "Brooklyn",
-                "postal": "11232"
-              },
-              {
-                "date": "2026-12-30",
-                "name": "B•• DE•• HO••• IN••",
-                "type": "Grocery",
-                "city": "Brooklyn",
-                "postal": "11237"
-              },
-              {
-                "date": "2026-12-30",
-                "name": "KN•••• OR•••• & BE••• CO••",
-                "type": "Grocery",
-                "city": "Brooklyn",
-                "postal": "11237"
               }
             ]
           }
@@ -3348,7 +3348,7 @@
           "slug": "queens",
           "name": "Queens",
           "label": "Queens County",
-          "count": 335,
+          "count": 339,
           "permitTypes": [
             {
               "type": "81 – Grocery Store",
@@ -3356,15 +3356,15 @@
             },
             {
               "type": "340 – Restaurant",
-              "count": 67
+              "count": 68
             },
             {
               "type": "240 – Restaurant",
-              "count": 57
+              "count": 58
             },
             {
               "type": "370 – Food & Beverage Business",
-              "count": 45
+              "count": 47
             },
             {
               "type": "71 – Grocery Store",
@@ -3385,54 +3385,54 @@
           ],
           "samples": [
             {
-              "date": "2026-12-30",
-              "name": "E•• RI•••• PA••• RE•••• & BA•••• ••• CO•••",
-              "permitType": "340 – Restaurant",
-              "city": "Astoria",
-              "area": "Queens",
-              "status": "IntakeComplete"
-            },
-            {
-              "date": "2026-12-30",
-              "name": "C•• CR•••• ••• L••",
-              "permitType": "240 – Restaurant",
-              "city": "Long Island City",
-              "area": "Queens",
-              "status": "IntakeComplete"
-            },
-            {
-              "date": "2026-12-30",
-              "name": "••• DI•••• LI•••• IN••",
-              "permitType": "100 – Liquor Store",
-              "city": "South Ozone Park",
-              "area": "Queens",
-              "status": "IntakeComplete"
-            },
-            {
-              "date": "2026-12-30",
-              "name": "L•• IS•• PR•••• I••",
-              "permitType": "71 – Grocery Store",
+              "date": "2026-12-31",
+              "name": "Pa•••• La•••• @ J•• T•• (F&••• L••",
+              "permitType": "370 – Food & Beverage Business",
               "city": "Jamaica",
               "area": "Queens",
               "status": "IntakeComplete"
             },
             {
-              "date": "2026-12-30",
-              "name": "At•••• Mi•• Ma•• Co••",
-              "permitType": "71 – Grocery Store",
-              "city": "Ozone Park",
+              "date": "2026-12-31",
+              "name": "MA•• RO•• EV•••• IN••",
+              "permitType": "340 – Restaurant",
+              "city": "Jackson Heights",
+              "area": "Queens",
+              "status": "IntakeComplete"
+            },
+            {
+              "date": "2026-12-31",
+              "name": "Wh••• Ra•••• De•• Ca•• Co•••",
+              "permitType": "240 – Restaurant",
+              "city": "Ridgewood",
+              "area": "Queens",
+              "status": "IntakeComplete"
+            },
+            {
+              "date": "2026-12-31",
+              "name": "K•• & S•• GR••• VA•••• CO••",
+              "permitType": "81 – Grocery Store",
+              "city": "Glendale",
+              "area": "Queens",
+              "status": "IntakeComplete"
+            },
+            {
+              "date": "2026-12-31",
+              "name": "TI•••• ME•••• A•• MO••• CO•••",
+              "permitType": "81 – Grocery Store",
+              "city": "Flushing",
               "area": "Queens",
               "status": "IntakeComplete"
             }
           ],
-          "freshestDate": "2026-12-30",
+          "freshestDate": "2026-12-31",
           "opening": {
-            "newLast7": 15,
-            "newLast30": 32,
+            "newLast7": 20,
+            "newLast30": 37,
             "businessTypes": [
               {
                 "type": "Restaurant",
-                "count": 192
+                "count": 196
               },
               {
                 "type": "Grocery",
@@ -3462,15 +3462,15 @@
             "topCities": [
               {
                 "name": "Jamaica",
-                "count": 50
+                "count": 51
               },
               {
                 "name": "Flushing",
-                "count": 44
+                "count": 46
               },
               {
                 "name": "Astoria",
-                "count": 27
+                "count": 26
               },
               {
                 "name": "Long Island City",
@@ -3482,11 +3482,11 @@
               },
               {
                 "name": "Jackson Heights",
-                "count": 19
+                "count": 20
               },
               {
                 "name": "Ridgewood",
-                "count": 15
+                "count": 16
               },
               {
                 "name": "Ozone Park",
@@ -3494,6 +3494,41 @@
               }
             ],
             "recent": [
+              {
+                "date": "2026-12-31",
+                "name": "Pa•••• La•••• @ J•• T•• (F&••• L••",
+                "type": "Restaurant",
+                "city": "Jamaica",
+                "postal": "11430"
+              },
+              {
+                "date": "2026-12-31",
+                "name": "MA•• RO•• EV•••• IN••",
+                "type": "Restaurant",
+                "city": "Jackson Heights",
+                "postal": "11372"
+              },
+              {
+                "date": "2026-12-31",
+                "name": "Wh••• Ra•••• De•• Ca•• Co•••",
+                "type": "Restaurant",
+                "city": "Ridgewood",
+                "postal": "11385"
+              },
+              {
+                "date": "2026-12-31",
+                "name": "K•• & S•• GR••• VA•••• CO••",
+                "type": "Grocery",
+                "city": "Glendale",
+                "postal": "11385"
+              },
+              {
+                "date": "2026-12-31",
+                "name": "TI•••• ME•••• A•• MO••• CO•••",
+                "type": "Grocery",
+                "city": "Flushing",
+                "postal": "11358"
+              },
               {
                 "date": "2026-12-30",
                 "name": "E•• RI•••• PA••• RE•••• & BA•••• ••• CO•••",
@@ -3528,41 +3563,6 @@
                 "type": "Grocery",
                 "city": "Ozone Park",
                 "postal": "11416"
-              },
-              {
-                "date": "2026-12-29",
-                "name": "T•• RO••• FR••• IN••",
-                "type": "Restaurant",
-                "city": "Flushing",
-                "postal": "11355"
-              },
-              {
-                "date": "2026-12-29",
-                "name": "F•• Na•••• C•• I••",
-                "type": "Restaurant",
-                "city": "Forest Hills",
-                "postal": "11375"
-              },
-              {
-                "date": "2026-12-29",
-                "name": "••• BI•••• I••",
-                "type": "Restaurant",
-                "city": "Flushington",
-                "postal": "11354"
-              },
-              {
-                "date": "2026-12-29",
-                "name": "Pi••• Ch•• Pl•• L••",
-                "type": "Restaurant",
-                "city": "Rego Park",
-                "postal": "11374"
-              },
-              {
-                "date": "2026-12-29",
-                "name": "SO•••• IN••",
-                "type": "Liquor / package store",
-                "city": "Flushing",
-                "postal": "11355"
               }
             ]
           }
@@ -3571,7 +3571,7 @@
           "slug": "long-island",
           "name": "Long Island",
           "label": "Long Island (Nassau & Suffolk Counties)",
-          "count": 357,
+          "count": 356,
           "permitTypes": [
             {
               "type": "340 – Restaurant",
@@ -3655,7 +3655,7 @@
             "businessTypes": [
               {
                 "type": "Restaurant",
-                "count": 200
+                "count": 199
               },
               {
                 "type": "Grocery",
@@ -3696,15 +3696,15 @@
                 "count": 10
               },
               {
-                "name": "Lindenhurst",
-                "count": 10
-              },
-              {
                 "name": "Bay Shore",
                 "count": 9
               },
               {
                 "name": "Farmingdale",
+                "count": 9
+              },
+              {
+                "name": "Lindenhurst",
                 "count": 9
               },
               {
@@ -3799,10 +3799,10 @@
           }
         }
       },
-      "newLast7": 90,
-      "newLast30": 239,
+      "newLast7": 108,
+      "newLast30": 257,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:21:52.962167+00:00"
+      "lastGoodAt": "2027-01-01T01:48:31.810015+00:00"
     },
     "VA": {
       "code": "VA",
@@ -3811,7 +3811,7 @@
       "feedKind": "pending",
       "count": 987,
       "freshestDate": "",
-      "fetchedAt": "2027-01-01T01:22:11.425476+00:00",
+      "fetchedAt": "2027-01-01T01:48:54.000810+00:00",
       "sourceMeta": {
         "rawRows": 68378,
         "applicationRows": 1688,
@@ -4654,7 +4654,7 @@
       "newLast7": 94,
       "newLast30": 94,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:22:11.425476+00:00"
+      "lastGoodAt": "2027-01-01T01:48:54.000810+00:00"
     },
     "PA": {
       "code": "PA",
@@ -4663,7 +4663,7 @@
       "feedKind": "pending",
       "count": 712,
       "freshestDate": "",
-      "fetchedAt": "2027-01-01T01:22:23.307516+00:00",
+      "fetchedAt": "2027-01-01T01:49:05.390960+00:00",
       "sourceMeta": {
         "rawRows": 61522
       },
@@ -5255,7 +5255,7 @@
       "newLast7": 18,
       "newLast30": 18,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:22:23.307516+00:00"
+      "lastGoodAt": "2027-01-01T01:49:05.390960+00:00"
     },
     "CT": {
       "code": "CT",
@@ -5264,7 +5264,7 @@
       "feedKind": "pending",
       "count": 181,
       "freshestDate": "",
-      "fetchedAt": "2027-01-01T01:22:24.089198+00:00",
+      "fetchedAt": "2027-01-01T01:49:06.286233+00:00",
       "sourceMeta": {
         "rawRows": 369
       },
@@ -5789,7 +5789,7 @@
       "newLast7": 12,
       "newLast30": 12,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:22:24.089198+00:00"
+      "lastGoodAt": "2027-01-01T01:49:06.286233+00:00"
     },
     "IN": {
       "code": "IN",
@@ -5798,7 +5798,7 @@
       "feedKind": "pending",
       "count": 209,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2027-01-01T01:22:34.309845+00:00",
+      "fetchedAt": "2027-01-01T01:49:21.077460+00:00",
       "sourceMeta": {
         "rawRows": 17078
       },
@@ -6352,7 +6352,7 @@
       "newLast7": 0,
       "newLast30": 34,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:22:34.309845+00:00"
+      "lastGoodAt": "2027-01-01T01:49:21.077460+00:00"
     },
     "WA": {
       "code": "WA",
@@ -6361,7 +6361,7 @@
       "feedKind": "pending",
       "count": 121,
       "freshestDate": "2026-12-31",
-      "fetchedAt": "2027-01-01T01:22:35.518375+00:00",
+      "fetchedAt": "2027-01-01T01:49:22.171826+00:00",
       "sourceMeta": {
         "sectionRecords": 2142,
         "cannabisExcluded": 13,
@@ -6939,7 +6939,7 @@
       "newLast7": 23,
       "newLast30": 121,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:22:35.518375+00:00"
+      "lastGoodAt": "2027-01-01T01:49:22.171826+00:00"
     },
     "CO": {
       "code": "CO",
@@ -6948,7 +6948,7 @@
       "feedKind": "newly-issued",
       "count": 375,
       "freshestDate": "2026-11-30",
-      "fetchedAt": "2027-01-01T01:22:36.128354+00:00",
+      "fetchedAt": "2027-01-01T01:49:22.868349+00:00",
       "sourceMeta": {
         "rawRows": 527,
         "tobaccoOrEventExcluded": 97
@@ -7516,7 +7516,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:22:36.128354+00:00"
+      "lastGoodAt": "2027-01-01T01:49:22.868349+00:00"
     },
     "MO": {
       "code": "MO",
@@ -7525,7 +7525,7 @@
       "feedKind": "newly-issued",
       "count": 186,
       "freshestDate": "2026-12-30",
-      "fetchedAt": "2027-01-01T01:22:36.704541+00:00",
+      "fetchedAt": "2027-01-01T01:49:23.528306+00:00",
       "sourceMeta": {
         "rawRows": 332,
         "closedOrInactiveExcluded": 37
@@ -8112,7 +8112,7 @@
       "newLast7": 75,
       "newLast30": 186,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:22:36.704541+00:00"
+      "lastGoodAt": "2027-01-01T01:49:23.528306+00:00"
     },
     "FL": {
       "code": "FL",
@@ -8121,7 +8121,7 @@
       "feedKind": "newly-issued",
       "count": 1064,
       "freshestDate": "2026-12-30",
-      "fetchedAt": "2027-01-01T01:22:37.423106+00:00",
+      "fetchedAt": "2027-01-01T01:49:24.341729+00:00",
       "sourceMeta": {
         "rawRows": 52631,
         "windowDays": 90,
@@ -9340,7 +9340,7 @@
       "newLast7": 49,
       "newLast30": 279,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:22:37.423106+00:00"
+      "lastGoodAt": "2027-01-01T01:49:24.341729+00:00"
     },
     "OH": {
       "code": "OH",
@@ -9349,7 +9349,7 @@
       "feedKind": "pending",
       "count": 1520,
       "freshestDate": "2026-12-30",
-      "fetchedAt": "2027-01-01T01:23:42.818428+00:00",
+      "fetchedAt": "2027-01-01T01:50:28.238823+00:00",
       "sourceMeta": {
         "modelName": "DOLC Public Data Model",
         "lastRefreshTime": "2026-12-31T13:07:14.663",
@@ -10868,7 +10868,7 @@
       "newLast7": 19,
       "newLast30": 159,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:23:42.818428+00:00"
+      "lastGoodAt": "2027-01-01T01:50:28.238823+00:00"
     },
     "NC": {
       "code": "NC",
@@ -10877,7 +10877,7 @@
       "feedKind": "pending",
       "count": 320,
       "freshestDate": "2026-12-31",
-      "fetchedAt": "2027-01-01T01:27:36.999018+00:00",
+      "fetchedAt": "2027-01-01T01:53:27.432948+00:00",
       "sourceMeta": {
         "searchTotalVenuePending": 323,
         "uniqueItemIds": 323,
@@ -11642,7 +11642,7 @@
       "newLast7": 18,
       "newLast30": 158,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:27:36.999018+00:00"
+      "lastGoodAt": "2027-01-01T01:53:27.432948+00:00"
     },
     "AZ": {
       "code": "AZ",
@@ -11651,7 +11651,7 @@
       "feedKind": "mixed",
       "count": 275,
       "freshestDate": "2026-12-31",
-      "fetchedAt": "2027-01-01T01:30:09.817699+00:00",
+      "fetchedAt": "2027-01-01T01:56:05.852711+00:00",
       "sourceMeta": {
         "rawRows90d": 5748,
         "classification": {
@@ -12247,7 +12247,7 @@
       "newLast7": 17,
       "newLast30": 97,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:30:09.817699+00:00"
+      "lastGoodAt": "2027-01-01T01:56:05.852711+00:00"
     },
     "IL": {
       "code": "IL",
@@ -12256,7 +12256,7 @@
       "feedKind": "mixed",
       "count": 88,
       "freshestDate": "2026-12-29",
-      "fetchedAt": "2027-01-01T01:30:10.897255+00:00",
+      "fetchedAt": "2027-01-01T01:56:06.950992+00:00",
       "sourceMeta": {
         "issuedRawRows": 67,
         "issuedWindowDays": 90,
@@ -12511,7 +12511,7 @@
       "newLast7": 4,
       "newLast30": 34,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:30:10.897255+00:00"
+      "lastGoodAt": "2027-01-01T01:56:06.950992+00:00"
     },
     "MI": {
       "code": "MI",
@@ -12520,7 +12520,7 @@
       "feedKind": "mixed",
       "count": 238,
       "freshestDate": "",
-      "fetchedAt": "2027-01-01T01:30:14.024746+00:00",
+      "fetchedAt": "2027-01-01T01:56:11.071170+00:00",
       "sourceMeta": {
         "rawVenueRows": 28013,
         "venueBusinesses": 17209,
@@ -13102,7 +13102,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:30:14.024746+00:00"
+      "lastGoodAt": "2027-01-01T01:56:11.071170+00:00"
     },
     "TN": {
       "code": "TN",
@@ -13111,7 +13111,7 @@
       "feedKind": "newly-issued",
       "count": 209,
       "freshestDate": "2026-12-30",
-      "fetchedAt": "2027-01-01T01:30:37.164235+00:00",
+      "fetchedAt": "2027-01-01T01:56:31.972548+00:00",
       "sourceMeta": {
         "rawRows": 66318,
         "uniqueLicenses": 14239,
@@ -14030,7 +14030,7 @@
       "newLast7": 8,
       "newLast30": 48,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:30:37.164235+00:00"
+      "lastGoodAt": "2027-01-01T01:56:31.972548+00:00"
     },
     "NJ": {
       "code": "NJ",
@@ -14039,7 +14039,7 @@
       "feedKind": "newly-issued",
       "count": 62,
       "freshestDate": "2026-12-01",
-      "fetchedAt": "2027-01-01T01:30:41.006354+00:00",
+      "fetchedAt": "2027-01-01T01:56:36.050710+00:00",
       "sourceMeta": {
         "snapshots": [
           "2026-09-08",
@@ -14774,7 +14774,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:30:41.006354+00:00"
+      "lastGoodAt": "2027-01-01T01:56:36.050710+00:00"
     }
   }
 }
