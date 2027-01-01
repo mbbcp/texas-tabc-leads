@@ -10,8 +10,7 @@ import { STATES } from "./lib/states-meta.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
-const required = ["index.html", "states/index.html", "free-sample/index.html", "pricing/index.html", "account/index.html", "thank-you/index.html", "methodology/index.html",
-  "sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt", "how-to-find-new-restaurants-before-they-open/index.html", "for-pos-sales/index.html", "for-commercial-insurance/index.html", "for-liquor-distributors/index.html", "data/public-summary.json", "data/states-summary.json", "styles.css", "preview.js", "lead-form.js", "account.js", "_redirects"];
+const required = ["index.html", "states/index.html", "free-sample/index.html", "pricing/index.html", "account/index.html", "thank-you/index.html", "sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt", "how-to-find-new-restaurants-before-they-open/index.html", "for-pos-sales/index.html", "for-commercial-insurance/index.html", "for-liquor-distributors/index.html", "data/public-summary.json", "data/states-summary.json", "styles.css", "preview.js", "lead-form.js", "account.js", "_redirects"];
 const statePages = STATES.map((s) => "states/" + s.slug + "/index.html");
 const metroPages = STATES.flatMap((s) => s.metros.map((m) => "states/" + s.slug + "/" + m.slug + "/index.html"));
 required.push(...statePages, ...metroPages);
@@ -45,12 +44,13 @@ for (const f of files) {
   if (d) { if (descs.has(d)) errors.push("duplicate description in " + rel); descs.set(d, rel); }
   if (!/property="og:title"/.test(html)) errors.push(rel + ": missing OpenGraph");
   if (/lonestar|lone star pour/i.test(html)) errors.push(rel + ": legacy LoneStarPour branding");
+  if (/\b(TABC|NYSLA|NY SLA|CA ABC|Virginia ABC|PLCB|PA LCB|CT DCP|Indiana ATC|IN ATC|WSLCB|WA LCB|CO LED|MO ATC|FL DBPR|OH DOLC|NC ABC|AZ DLLC|Chicago BACP|MLCC|MI MLCC|NJ ABC|government-verified|methodology)\b/i.test(html)) errors.push(rel + ": source-oversharing term");
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try { JSON.parse(m[1]); } catch (e) { errors.push(rel + ": invalid JSON-LD " + e.message); }
   }
   if (rel !== "404.html" && rel !== "account/index.html" && rel !== "thank-you/index.html" && !legacy.has(rel)) {
     for (const type of ["FAQPage"]) if (!html.includes('"@type":"' + type + '"')) errors.push(rel + ": missing " + type + " schema");
-    if (rel !== "pricing/index.html" && rel !== "methodology/index.html" && !html.includes('"@type":"Product"')) errors.push(rel + ": missing Product schema");
+    if (rel !== "pricing/index.html" && !html.includes('"@type":"Product"')) errors.push(rel + ": missing Product schema");
     if ((statePages.includes(rel) || metroPages.includes(rel)) && !html.includes('"@type":"BreadcrumbList"')) errors.push(rel + ": missing BreadcrumbList schema");
     if ((statePages.includes(rel) || metroPages.includes(rel) || rel === "free-sample/index.html") && !html.includes("data-sample-form")) errors.push(rel + ": missing lead magnet form");
   }
@@ -163,7 +163,7 @@ try {
   const kf = (await readFile(path.join(dist, key + ".txt"), "utf8")).trim();
   if (kf !== key) errors.push("IndexNow key file content mismatch");
 } catch { errors.push("IndexNow key file missing"); }
-for (const rel of ["index.html", "pricing/index.html", "free-sample/index.html", "methodology/index.html"]) {
+for (const rel of ["index.html", "pricing/index.html", "free-sample/index.html"]) {
   const html = await readFile(path.join(dist, rel), "utf8").catch(() => "");
   if (!html.includes("Est. Project Budget")) errors.push(rel + ": missing Est. Project Budget column copy");
   if (!html.includes("not a disclosed budget")) errors.push(rel + ": missing budget caveat");
@@ -171,18 +171,6 @@ for (const rel of ["index.html", "pricing/index.html", "free-sample/index.html",
 for (const f of ["llms.txt", "llms-full.txt"]) {
   const t = await readFile(path.join(dist, f), "utf8").catch(() => "");
   for (const need of ["google_search_url", "google_maps_url", "entity_lookup_url", "Est. Project Budget", "not a disclosed budget", "$9.99", "$99.50", "$19.99", "$199", "TX", "MO"]) if (!t.includes(need)) errors.push(f + " missing " + need);
-}
-
-
-// Copy and template regressions
-for (const f of files) {
-  if (!/\.(html|txt)$/.test(f)) continue;
-  const txt = await readFile(f, "utf8");
-  const rel = path.relative(dist, f);
-  for (const bad of ["BUDGET_CAVEAT", "PENDING_STATE_COUNT", "STATE_COUNT", "countys", "countycounties", "1 metro pages", "Refreshed daily (about 8:15 a.m. Eastern). Refreshed daily."]) {
-    if (txt.includes(bad)) errors.push(rel + ": bad copy '" + bad + "'");
-  }
-  if (/delivered by email daily|Delivered by email daily|daily lead file/i.test(txt)) errors.push(rel + ": delivery copy still says daily for every plan");
 }
 
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }

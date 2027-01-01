@@ -50,7 +50,7 @@ export const METROS = [
 export const TRACKED_COUNTIES = ["Harris", "Dallas", "Travis", "Bexar", "Tarrant", "Collin", "Denton", "Williamson", "Hidalgo", "El Paso"];
 
 export function licenseName(code) {
-  return LICENSE_TYPES[code] || (code ? `TABC license type ${code}` : "Unknown");
+  return LICENSE_TYPES[code] || (code ? `License type ${code}` : "Unknown");
 }
 
 export function dateOnly(v) {
@@ -148,7 +148,7 @@ export function titleCase(s) {
 export function redactRow(r) {
   return {
     filed: dateOnly(r.submission_date || r.application_submission_date),
-    tradeName: (() => { const t = r.trade_name ? r.trade_name.trim() : ""; const addr = String(r.address || "").trim(); if (!t) return "Not listed"; if (addr && t.toLowerCase().includes(addr.toLowerCase())) return "Not listed"; if (/^\d+\s+.+\b(st|street|blvd|rd|road|ave|avenue|dr|drive|ln|lane|way|hwy|pkwy|cir|ct|court|pl|place)\b/i.test(t)) return "Not listed"; return t; })(),
+    tradeName: r.trade_name ? r.trade_name.trim() : "Not listed",
     licenseType: r.license_type || "",
     licenseName: licenseName(r.license_type),
     city: r.city ? titleCase(r.city) : "",
