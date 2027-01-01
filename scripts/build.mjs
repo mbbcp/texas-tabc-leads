@@ -241,7 +241,7 @@ schemas.map(jsonLd).join("\n") + '\n</head>\n<body>\n<a class="skip" href="#main
 '<div><h4>Product</h4><ul><li><a href="/pricing/">Pricing</a></li><li><a href="/free-sample/">Get Free Sample List</a></li><li><a href="/account/">Your account</a></li><li><a href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">Manage subscription</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/llms-full.txt">llms-full.txt</a></li></ul><h4>Guides</h4><ul>\n' + guideLinksHtml() + "\n</ul></div>\n" +
 '<div><h4>Texas metros</h4><ul>\n' + STATES[0].metros.map((m) => '<li><a href="' + metroPath(STATES[0], m) + '">' + (openingSoonEnabled(STATES[0], m) ? "New restaurants and bars opening in " + esc(m.name) : esc(m.name) + " pending applications") + "</a></li>").join("\n") +
 '\n<li><a href="/states/texas/">Texas statewide</a></li></ul></div>\n' +
-"</div>\n<p class=\"legal\">" + esc(BRAND) + " is an independent data service and is not affiliated with, endorsed by, or operated by any government agency. Listings may contain errors or change as applications are reviewed. Some states include newly issued licenses rather than pending applications, and some combine a pending subset with newly issued licenses; every row is labeled by status and newly issued rows are never described as pending. Use lead data in compliance with applicable marketing, privacy, and anti-spam laws. &copy; " + new Date().getFullYear() + " " + esc(BRAND) + ".</p>\n</div></footer>\n" +
+"</div>\n<p class=\"legal\">" + esc(BRAND) + " is an independent data service and is not affiliated with, endorsed by, or operated by any government agency. Listings may contain errors or change as applications are reviewed. Some states include newly issued licenses rather than pending applications, and some combine a pending subset with newly issued licenses; every row is labeled by status and newly issued rows are never described as pending. Use lead data in compliance with applicable marketing, privacy, and anti-spam laws. &copy; " + new Date().getFullYear() + " " + esc(BRAND) + ". <a href=\"/terms/\">Terms of Service</a> &middot; <a href=\"/privacy/\">Privacy Policy</a></p>\n</div></footer>\n" +
 '<script src="' + asset("lead-form.js") + '" defer><\/script>\n' + scripts.map((s) => '<script src="' + asset(s.replace(/^\//, "")) + '" defer><\/script>').join("\n") + "" + '<script src="' + asset("nav.js") + '" defer><\/script>' + "\n</body>\n</html>\n";
 }
 
@@ -476,6 +476,8 @@ function pricingDetailStrip(ref) {
 // pricing-table simplicity: one card element each, JS (lead-form.js) swaps
 // price / billed line / add-on / CTA on toggle + state selection. No-JS
 // default is the annual view; the unselected State CTA links to /states/.
+// Short agreement note shown next to subscribe / checkout buttons.
+const termsNote = (extra = "") => '<p class="muted small terms-note' + extra + '">By subscribing you agree to the <a href="/terms/">Terms of Service</a>. Plans renew automatically until canceled. See our <a href="/privacy/">Privacy Policy</a>.</p>';
 function pricingCards(ref) {
   const st = ref ? STATES.find((x) => x.code === ref) : null;
   const pricing = st ? pricingForState(st.code) : null;
@@ -504,7 +506,7 @@ function pricingCards(ref) {
     '<li>Weekly CSV by email (Mondays)</li><li class="library-feature">' + (st && libraryRecordsFor(st.code) > 0 ? "Last year included \u2014 " + fmt(stateData(st).count) + " " + esc(st.name) + " venues day one, plus next year" : "Last year + next year included") + '</li><li>Names, addresses &amp; lookup links</li></ul>' +
     '<p class="addon-line">Contact Enrichment: +$' + fmt(PRICE_ENRICH_STATE_ANNUAL) + '/yr at checkout</p>' +
     '<a class="btn btn-primary plan-cta' + (pricing ? "" : " is-disabled") + '" href="' + esc(stateCtaHref) + '"' + checkoutAttrs(stateCtaHref) + ">" + (pricing ? "Subscribe" : "Select a state") + "</a>" +
-    '<p class="plan-note">Secure checkout \u00b7 card or ACH \u00b7 cancel anytime</p></div>\n';
+    '<p class="plan-note">Secure checkout \u00b7 card or ACH \u00b7 cancel anytime</p>' + termsNote() + '</div>\n';
   const natDataAttrs = ' data-plan-card="national" data-annual="' + PRICE_NATIONAL + '" data-monthly="' + PRICE_NATIONAL_MONTHLY +
     '" data-library="' + PRICE_LIBRARY_NATIONAL + '" data-library-venues="' + LIBRARY_RECORDS + '" data-enrich-annual="' + PRICE_ENRICH_NATIONAL_ANNUAL + '" data-enrich-monthly="' + PRICE_ENRICH_NATIONAL +
     '" data-link-annual="' + esc(checkout("national", null, "annual")) + '" data-link-monthly="' + esc(checkout("national", null, "monthly")) + '"';
@@ -518,7 +520,7 @@ function pricingCards(ref) {
     '<li>' + approxCount(NAT_NEW30) + ' new leads/mo*</li><li class="library-feature">Last year included \u2014 ' + fmt(TOTAL_RECORDS) + ' venues day one, plus next year</li><li>Daily CSV by email (new names only)</li></ul>' +
     '<p class="addon-line">Contact Enrichment: +$' + fmt(PRICE_ENRICH_NATIONAL_ANNUAL) + '/yr at checkout</p>' +
     '<a class="btn btn-primary plan-cta" href="' + esc(checkout("national", null, "annual")) + '"' + checkoutAttrs(checkout("national", null, "annual")) + ">Subscribe</a>" +
-    '<p class="plan-note">Secure checkout \u00b7 card or ACH \u00b7 cancel anytime</p></div>\n';
+    '<p class="plan-note">Secure checkout \u00b7 card or ACH \u00b7 cancel anytime</p>' + termsNote() + '</div>\n';
   return '<div class="pricing-wrap">' + toggle + '<div class="price-grid">\n' + stateCard + natCard +
     "</div>" + pricingDetailStrip(ref) + "</div>" + leadCostComparison();
 }
@@ -707,7 +709,7 @@ function statePage(st) {
     '<div class="eyebrow"><span class="dot"></span> ' + esc(freshness(st, d)) + " " + kindBadge(st) + "</div>\n" +
     "<h1>" + esc(pageHeading(st)) + "</h1>\n" +
     '<p class="lead">' + (issued ? "Recently approved " : isMixed(st) ? "Pending-subset and newly issued " : "Pending ") + esc(st.name) + " liquor licenses, cleaned and delivered weekly by email (Mondays) for hospitality vendors. <strong>" + fmt(d.count) + "</strong> " + esc(nounFor(st)) + " in the latest refresh." + (issued ? " <strong>These are newly issued licenses, not pending applications.</strong>" : isMixed(st) ? " <strong>Mixed feed: pending subset plus newly issued licenses, each labeled by status.</strong>" : "") + "</p>\n" +
-    '<div class="cta-row"><a class="btn btn-primary" href="#state-sample">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">Subscribe: ' + esc(st.name) + " $" + pricingForState(st.code).annual + "/mo billed annually</a></div>\n" +
+    '<div class="cta-row"><a class="btn btn-primary" href="#state-sample">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">Subscribe: ' + esc(st.name) + " $" + pricingForState(st.code).annual + "/mo billed annually</a></div>\n" + termsNote() +
     '<div class="kpis"><div class="kpi"><b>' + fmt(d.count) + "</b><span>" + esc(nounFor(st)) + '</span></div><div class="kpi"><b>' + fmt(d.areaCount) + "</b><span>" + esc(pluralArea(st.areaLabel)) + ' represented</span></div><div class="kpi"><b>' + (d.permitTypes || []).length + (d.permitTypes && d.permitTypes.length >= 15 ? "+" : "") + '</b><span>permit types in feed</span></div><div class="kpi"><b>' + st.metros.length + "</b><span>" + (st.metros.length === 1 ? "metro page" : "metro pages") + "</span></div></div>\n" +
     (d.refreshStatus === "stale" ? '<div class="callout">The ' + esc(st.name) + " feed could not be refreshed today; showing the last-known-good counts.</div>" : "") +
     (st.code === "WA" && d.sourceMeta && d.sourceMeta.errorBanner ? '<div class="callout">This feed currently carries a known data-quality notice; counts may be off until it clears.</div>' : "") +
@@ -898,7 +900,7 @@ function openingSoonMetroPage(st, m) {
   const priceLine = price ? esc(st.name) + " plan: " + money(price.monthly) + "/mo, or " + money(price.annual) + "/mo billed annually." : "";
   const cta = '<section><div class="wrap"><h2>Get the full ' + esc(adj) + ' list</h2><p>The free sample shows masked names so you can judge the fit. Subscribers get every new ' + esc(adj) + ' venue with full business names, addresses, and available contact details. Paid files arrive by email as CSV: Single State weekly on Mondays, National daily only when there are new names. ' + priceLine + '</p>' +
     '<div class="cta-row"><a class="btn btn-primary" href="' + sampleHref + '">Get Free Sample List</a><a class="btn btn-outline" href="#metro-sample">Email me the ' + esc(adj) + ' sample</a>' +
-    (price ? '<a class="btn btn-outline" href="' + checkout("state", st.code) + '"' + checkoutAttrs(checkout("state", st.code)) + ">Subscribe: " + esc(st.name) + " " + money(price.annual) + "/mo billed annually</a>" : "") + "</div></div></section>\n\n";
+    (price ? '<a class="btn btn-outline" href="' + checkout("state", st.code) + '"' + checkoutAttrs(checkout("state", st.code)) + ">Subscribe: " + esc(st.name) + " " + money(price.annual) + "/mo billed annually</a>" : "") + "</div>" + (price ? termsNote() : "") + "</div></section>\n\n";
 
   const frequency = cadenceNote(st) ? refreshedLine(st)
     : "Refreshed daily (about 8:15 a.m. Eastern)." + ({
@@ -981,7 +983,7 @@ function metroPage(st, m) {
     '<div class="eyebrow"><span class="dot"></span> ' + esc(freshness(st, d.count ? d : sd)) + " " + kindBadge(st) + "</div>\n" +
     "<h1>" + esc(metroHeading(st, m)) + "</h1>\n" +
     '<p class="lead"><strong>' + fmt(d.count) + "</strong> " + esc(word) + " in " + esc(m.label) + ". Reach new " + esc(m.name) + " venues while they are still choosing vendors." + (issued ? " <strong>Newly issued licenses, not pending applications.</strong>" : "") + "</p>\n" +
-    '<div class="cta-row"><a class="btn btn-primary" href="#metro-sample">Sample Local List: ' + esc(m.name) + '</a><a class="btn btn-outline" href="' + checkout("state", st.code) + '"' + checkoutAttrs(checkout("state", st.code)) + ">Get all " + esc(st.name) + " leads: $" + pricingForState(st.code).annual + "/mo billed annually</a></div>\n" +
+    '<div class="cta-row"><a class="btn btn-primary" href="#metro-sample">Sample Local List: ' + esc(m.name) + '</a><a class="btn btn-outline" href="' + checkout("state", st.code) + '"' + checkoutAttrs(checkout("state", st.code)) + ">Get all " + esc(st.name) + " leads: $" + pricingForState(st.code).annual + "/mo billed annually</a></div>\n" + termsNote() +
     '<div class="kpis"><div class="kpi"><b>' + fmt(d.count) + "</b><span>" + esc(m.label) + '</span></div><div class="kpi"><b>' + fmt(sd.count) + "</b><span>" + esc(st.name) + " statewide</span></div><div class=\"kpi\"><b>" + (sd.count ? Math.round((d.count / sd.count) * 100) : 0) + '%</b><span>share of state</span></div><div class="kpi"><b>' + (d.permitTypes || []).length + "</b><span>permit types locally</span></div></div></div></section>\n\n" +
     '<section><div class="wrap grid-2"><div><h2>' + esc(m.name) + ' permit-type breakdown</h2>' + typeBars(d.permitTypes, 8) + '</div><div><h2>Why local vendors use ' + esc(m.name) + ' leads</h2><ul class="roi">' + VENDOR_ROI.map(([v, t]) => "<li><strong>" + v + ":</strong> " + t + "</li>").join("") + "</ul></div></div></section>\n\n" +
     samplePreviewSection("Sample " + m.label + " file (enriched format)", previewEntries(st, d.samples || []), st.code, st.code) +
@@ -1054,6 +1056,53 @@ function accountPage() {
   return layout({ path: "/account/", title: "Your account | " + BRAND, description: "Manage your " + BRAND + " subscription and Contact Enrichment add-on.", body, noindex: true, scripts: ["/account.js"] });
 }
 
+
+// ---------------- Terms of Service and Privacy Policy ----------------
+// Source text lives in site/legal/*.md (small Markdown subset). Placeholders such
+// as [LEGAL ENTITY NAME] and [DATE] are highlighted until they are filled in.
+// The optional liquidated-damages and arbitration clauses are kept in the
+// Markdown as HTML comments, so they are not published unless uncommented.
+const LEGAL_DRAFT = true; // set to false when the documents are approved and final
+function legalInline(t) {
+  let h = esc(t);
+  h = h.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, text, href) => '<a href="' + href + '"' + (/^https?:/.test(href) && !href.includes("liquorpermitleads.com") ? ' rel="noopener"' : "") + ">" + text + "</a>");
+  h = h.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  h = h.replace(/\[([A-Z][A-Z0-9 ]+)\]/g, '<mark class="placeholder">[$1]</mark>');
+  h = h.replace(/(^|[\s(>])(hello@liquorpermitleads\.com)/g, '$1<!--email_off--><a href="mailto:$2">$2</a><!--/email_off-->');
+  return h;
+}
+function legalMarkdown(md) {
+  md = md.replace(/<!--[\s\S]*?-->/g, "");
+  const out = [];
+  let list = null;
+  let title = "";
+  const closeList = () => { if (list) { out.push("</" + list + ">"); list = null; } };
+  for (const raw of md.split("\n")) {
+    const line = raw.trim();
+    if (!line) { closeList(); continue; }
+    let m;
+    if ((m = line.match(/^# (.+)$/))) { closeList(); title = m[1]; continue; }
+    if ((m = line.match(/^## (.+)$/))) { closeList(); out.push("<h2>" + legalInline(m[1]) + "</h2>"); continue; }
+    if ((m = line.match(/^### (.+)$/))) { closeList(); out.push("<h3>" + legalInline(m[1]) + "</h3>"); continue; }
+    if ((m = line.match(/^[-*] (.+)$/))) { if (list !== "ul") { closeList(); out.push("<ul>"); list = "ul"; } out.push("<li>" + legalInline(m[1]) + "</li>"); continue; }
+    if ((m = line.match(/^\d+\. (.+)$/))) { if (list !== "ol") { closeList(); out.push("<ol>"); list = "ol"; } out.push("<li>" + legalInline(m[1]) + "</li>"); continue; }
+    closeList();
+    out.push("<p>" + legalInline(line) + "</p>");
+  }
+  closeList();
+  return { title, html: out.join("\n") };
+}
+async function legalPage(file, slug, description) {
+  const md = await readFile(path.join(root, "site", "legal", file), "utf8");
+  const { title, html } = legalMarkdown(md);
+  const p = "/" + slug + "/";
+  const draft = LEGAL_DRAFT ? '<p class="draft-banner"><strong>Draft for review.</strong> This document is not yet in effect. Highlighted placeholders will be completed before publication.</p>' : "";
+  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], [title, p]]) + "<h1>" + esc(title) + "</h1></div></section>\n" +
+    '<section><div class="wrap"><div class="prose legal-doc">' + draft + "\n" + html + "\n</div></div></section>";
+  return layout({ path: p, title: title + " | " + BRAND, description, body, nav: "",
+    schemas: [breadcrumb([["Home", "/"], [title, p]]), { "@context": "https://schema.org", "@type": "WebPage", name: title, url: SITE + p, isPartOf: { "@id": SITE + "/#org" } }] });
+}
+
 // ---------------- Methodology ----------------
 function methodologyPage() {
   
@@ -1118,7 +1167,7 @@ function guideMetroLinks(n = 12) {
   return '<p class="muted">Popular metro pages: ' + picks.slice(0, n).map(({ st, m }) => '<a href="' + metroPath(st, m) + '">' + esc(m.name) + "</a>").join(" · ") + "</p>";
 }
 function guideCta(note) {
-  return '<section class="alt" id="get-started"><div class="wrap"><h2>See the leads for yourself</h2><p>' + (note || "Download a free redacted sample CSV, or subscribe (annual includes last year + next year; monthly covers last month + current month) and get fresh files by email (Single State weekly Mondays; National daily only with new names).") + '</p><div class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">See pricing: from $' + PRICE_STATE_MIN + "/mo Single State, $" + PRICE_NATIONAL.toFixed(2) + '/mo National billed annually</a></div></div></section>\n';
+  return '<section class="alt" id="get-started"><div class="wrap"><h2>See the leads for yourself</h2><p>' + (note || "Download a free redacted sample CSV, or subscribe (annual includes last year + next year; monthly covers last month + current month) and get fresh files by email (Single State weekly Mondays; National daily only with new names).") + '</p><div class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">See pricing: from $' + PRICE_STATE_MIN + "/mo Single State, $" + PRICE_NATIONAL.toFixed(2) + '/mo National billed annually</a></div>' + termsNote() + '</div></section>\n';
 }
 function guideLookupSection() {
   return '<section id="lookup-links"><div class="wrap"><h2>One-click lookup links on every row</h2><p>' + LOOKUP_COPY + ' Pre-opening venues often have no website, Google Business Profile, or public phone number yet, so these three links turn each filing into an actionable lead in seconds:</p>\n' +
@@ -1366,6 +1415,8 @@ await write("pricing/index.html", pricingPage());
 await write("account/index.html", accountPage());
 await write("thank-you/index.html", thankYouPage());
 await write("methodology/index.html", methodologyPage());
+await write("terms/index.html", await legalPage("terms.md", "terms", "Terms of Service for Liquor Permit Leads: license terms, permitted and prohibited uses, outreach responsibilities, subscription renewal, cancellation, and refunds."));
+await write("privacy/index.html", await legalPage("privacy.md", "privacy", "Privacy Policy for Liquor Permit Leads: what information we collect from sample requests and subscribers, how we use and share it, retention, and your privacy choices."));
 await write("how-to-find-new-restaurants-before-they-open/index.html", howToFindPage());
 await write("for-construction-trades/index.html", constructionPage());
 await write("for-pos-sales/index.html", posPage());

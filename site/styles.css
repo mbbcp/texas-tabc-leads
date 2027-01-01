@@ -442,3 +442,13 @@ main details{padding:4px 0}
 .table-wrap td a{display:inline-flex;align-items:center;min-height:32px}
 .home-hero-inner h1{overflow-wrap:normal}
 }
+
+
+/* Legal pages (Terms, Privacy) and subscribe terms note */
+.legal-doc h2{font-size:1.25rem}
+.legal-doc li{margin:.3em 0}
+.legal-doc mark.placeholder{background:#fff1b8;color:#5a4300;padding:0 4px;border-radius:4px;font-weight:600}
+.draft-banner{background:#fff8e1;border:1px solid #f0d27a;border-radius:8px;padding:10px 14px;font-size:.92rem}
+.terms-note{margin:.5em 0 0;line-height:1.4}
+.price .terms-note{font-size:.78rem}
+footer.site .legal a{text-decoration:underline}

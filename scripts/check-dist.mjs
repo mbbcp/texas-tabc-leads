@@ -10,7 +10,7 @@ import { STATES } from "./lib/states-meta.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
-const required = ["index.html", "states/index.html", "free-sample/index.html", "pricing/index.html", "account/index.html", "thank-you/index.html", "methodology/index.html",
+const required = ["index.html", "states/index.html", "free-sample/index.html", "pricing/index.html", "account/index.html", "thank-you/index.html", "methodology/index.html", "terms/index.html", "privacy/index.html",
   "sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt", "how-to-find-new-restaurants-before-they-open/index.html", "for-pos-sales/index.html", "for-commercial-insurance/index.html", "for-liquor-distributors/index.html", "data/public-summary.json", "data/states-summary.json", "styles.css", "preview.js", "lead-form.js", "account.js", "nav.js", "_redirects"];
 const statePages = STATES.map((s) => "states/" + s.slug + "/index.html");
 const metroPages = STATES.flatMap((s) => s.metros.map((m) => "states/" + s.slug + "/" + m.slug + "/index.html"));
@@ -48,9 +48,9 @@ for (const f of files) {
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try { JSON.parse(m[1]); } catch (e) { errors.push(rel + ": invalid JSON-LD " + e.message); }
   }
-  if (rel !== "404.html" && rel !== "account/index.html" && rel !== "thank-you/index.html" && !legacy.has(rel)) {
+  if (rel !== "404.html" && rel !== "terms/index.html" && rel !== "privacy/index.html" && rel !== "account/index.html" && rel !== "thank-you/index.html" && !legacy.has(rel)) {
     for (const type of ["FAQPage"]) if (!html.includes('"@type":"' + type + '"')) errors.push(rel + ": missing " + type + " schema");
-    if (rel !== "pricing/index.html" && rel !== "methodology/index.html" && !html.includes('"@type":"Product"')) errors.push(rel + ": missing Product schema");
+    if (rel !== "pricing/index.html" && rel !== "methodology/index.html" && rel !== "terms/index.html" && rel !== "privacy/index.html" && !html.includes('"@type":"Product"')) errors.push(rel + ": missing Product schema");
     if ((statePages.includes(rel) || metroPages.includes(rel)) && !html.includes('"@type":"BreadcrumbList"')) errors.push(rel + ": missing BreadcrumbList schema");
     if ((statePages.includes(rel) || metroPages.includes(rel) || rel === "free-sample/index.html") && !html.includes("data-sample-form")) errors.push(rel + ": missing lead magnet form");
   }
@@ -210,3 +210,19 @@ for (const file of files) {
 
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
 console.log("dist OK: " + required.length + " required files present (" + statePages.length + " state hubs, " + metroPages.length + " metro pages), " + titles.size + " HTML pages with unique titles, " + links + " internal links checked, no protected data, " + portalHits + " government portal references.");
+
+// Legal pages: present, linked from every page footer, in the sitemap
+for (const lp of ["/terms/", "/privacy/"]) {
+  if (!smPaths.has(lp)) errors.push("sitemap missing " + lp);
+}
+for (const f of files) {
+  if (!f.endsWith(".html")) continue;
+  const txt = await readFile(f, "utf8");
+  const foot = txt.match(/<footer\b[\s\S]*?<\/footer>/);
+  if (!foot) continue;
+  if (!foot[0].includes('href="/terms/"') || !foot[0].includes('href="/privacy/"')) errors.push(path.relative(dist, f) + ": footer missing Terms/Privacy links");
+}
+for (const lp of ["terms/index.html", "privacy/index.html"]) {
+  const txt = await readFile(path.join(dist, lp), "utf8").catch(() => "");
+  if (!txt.includes("Last updated")) errors.push(lp + ": missing Last updated line");
+}
