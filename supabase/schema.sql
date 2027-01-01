@@ -68,3 +68,18 @@ create index if not exists sample_leads_email_idx on public.sample_leads (email)
 
 alter table public.sample_leads enable row level security;
 revoke all on public.sample_leads from anon, authenticated;
+
+-- First-party source tracking for free sample requests. Existing rows remain valid.
+alter table public.sample_leads
+  add column if not exists referrer text,
+  add column if not exists landing_page text,
+  add column if not exists utm_source text,
+  add column if not exists utm_medium text,
+  add column if not exists utm_campaign text,
+  add column if not exists utm_content text,
+  add column if not exists utm_term text,
+  add column if not exists pages_before integer,
+  add column if not exists first_seen_at timestamptz,
+  add column if not exists channel text;
+
+

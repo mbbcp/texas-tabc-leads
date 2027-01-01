@@ -9,15 +9,8 @@ import { STATES } from "./lib/states-meta.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const summary = JSON.parse(fs.readFileSync(path.join(root, "site/data/states-summary.json"), "utf8"));
-let source = fs.readFileSync(path.join(root, "functions/api/sample-lead.ts"), "utf8");
-source = stripTypeScriptTypes(source).replace(
-  /["']\.\.\/\.\.\/scripts\/lib\/states-meta\.mjs["']/,
-  JSON.stringify(pathToFileURL(path.join(root, "scripts/lib/states-meta.mjs")).href),
-);
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statewide-sample-"));
-const modPath = path.join(tmp, "sample-lead.mjs");
-fs.writeFileSync(modPath, source);
-const { onRequestPost } = await import(pathToFileURL(modPath).href);
+import { loadSampleEndpoint } from "./lib/load-sample-test.mjs";
+const { onRequestPost, tmp } = await loadSampleEndpoint();
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let data = summary;
@@ -45,7 +38,7 @@ async function request(body) {
   const result = await res.json();
   assert.equal(res.status, 200, JSON.stringify(result));
   assert.equal(result.emailed, true);
-  assert.equal(emails.length, 1);
+  assert.equal(emails.length, 2); // Sample for the requester and a separate internal notification.
   const html = emails[0].html;
   const part = html.split("<h3>Redacted sample rows</h3>")[1];
   const table = part ? part.split("</table>")[0] : "";

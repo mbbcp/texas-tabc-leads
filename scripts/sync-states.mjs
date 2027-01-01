@@ -109,10 +109,19 @@ function newestFirst(rows) {
   return [...rows].sort((a, b) => (b.date || "").localeCompare(a.date || "") || String(b.id).localeCompare(String(a.id), undefined, { numeric: true }));
 }
 
-function samples(rows, n = 5) {
+function samples(rows, n = 5, preferInState = false) {
   const sorted = newestFirst(rows);
   const good = sorted.filter((r) => r.city || (r.area && !/unknown|not listed|out of state|no premises/i.test(r.area)));
-  const pool = good.length >= n ? good : sorted;
+  let pool = good.length >= n ? good : sorted;
+  if (preferInState) {
+    const bad = /^(unknown.*|not listed|out[ -]of[ -]state.*|no premises.*|na|tbd|–|-)?$/i;
+    const preferred = (r) => {
+      const city = String(r.city || "").trim(), area = String(r.area || "").trim();
+      if ([city, area].some((v) => /out[ -]of[ -]state|not listed/i.test(v))) return false;
+      return city ? !bad.test(city) : !bad.test(area);
+    };
+    pool = [...sorted.filter(preferred), ...sorted.filter((r) => !preferred(r))];
+  }
   const pick = [];
   const seen = new Set();
   for (const r of pool) {
@@ -183,7 +192,7 @@ function summarize(state, payload) {
     statusStages,
     eventTypes,
     queueOpen,
-    samples: samples(rows, 5),
+    samples: samples(rows, 5, true),
     metros,
   };
 }

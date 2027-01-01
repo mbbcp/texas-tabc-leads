@@ -5,6 +5,7 @@
 // via Resend. Only public redacted data (dist/data/states-summary.json) is used.
 import type { Env as BaseEnv } from "../_lib/shared";
 import { STATES as STATE_META } from "../../scripts/lib/states-meta.mjs";
+import { readAttribution, attributionLine, ATTRIBUTION_FIELDS } from "../_lib/attribution";
 
 interface Env extends BaseEnv {
   LEAD_NOTIFY_EMAIL?: string;
@@ -100,6 +101,16 @@ function metroDefinition(state: string, metro: string): { name: string; areas: s
   return def?.metros?.find((m: any) => m.slug === metro) || null;
 }
 
+function isInStateSample(r: any, state: string): boolean {
+  const city = String(r?.city || "").trim();
+  const area = String(r?.area || "").trim();
+  const unknown = /^(unknown.*|not listed|out[ -]of[ -]state.*|no premises.*|na|tbd|–|-)?$/i;
+  if ([city, area].some((v) => /out[ -]of[ -]state|not listed/i.test(v))) return false;
+  // Older summaries recorded these Connecticut permit locations as if they were in state.
+  if (state === "CT" && ["austin", "penacook"].includes(city.toLowerCase())) return false;
+  return city ? !unknown.test(city) : !unknown.test(area);
+}
+
 function statewideSampleRows(d: any, state: string, origin: string): { rows: any[]; shownLocal: number } {
   const base: any[] = (d?.samples || []).slice(0, 5);
   if (!origin) return { rows: base, shownLocal: 0 };
@@ -130,6 +141,11 @@ function statewideSampleRows(d: any, state: string, origin: string): { rows: any
     restSeen.add(k);
     if (!isLocal(r)) rest.push(r);
   }
+  // Keep metro-first rows, then prefer real in-state towns for the remaining rows.
+  const preferredRest = rest.filter((r) => isInStateSample(r, state));
+  const fallbackRest = rest.filter((r) => !isInStateSample(r, state));
+  rest.splice(0, rest.length, ...preferredRest, ...fallbackRest);
+
   const limit = 5;
   const total = Math.min(limit, local.length + rest.length);
   // Show the origin metro first, while leaving room for the rest of the state.
@@ -157,6 +173,23 @@ function originLine(d: any, state: string, origin: string, shownLocal: number): 
   return fmtCount(local) + " in " + esc(name) + (shownLocal ? " shown first" : "") + ", plus " + fmtCount(rest) + " more across " + esc(st) + ", all included in the " + esc(st) + " plan.";
 }
 
+function nationalIntro(n: any): string {
+  const configured = STATE_META as any[];
+  const names = (kind: string) => {
+    const list = configured.filter((s) => s.feedKind === kind).map((s) => String(s.name));
+    return list.length < 2 ? (list[0] || "") : list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
+  };
+  const pendingStates = configured.filter((s) => s.feedKind === "pending" || s.feedKind === "mixed").length;
+  let html = "<p>Coverage across <strong>" + configured.length + "</strong> states: <strong>" + esc(n?.pendingTotal ?? "–") + "</strong> pending applications";
+  if (pendingStates) html += " across " + pendingStates + (pendingStates === 1 ? " state" : " states");
+  html += ", plus <strong>" + esc(n?.newlyIssuedTotal ?? "–") + "</strong> newly issued licenses.</p><ul>";
+  const pending = names("pending"), issued = names("newly-issued"), mixed = names("mixed");
+  if (pending) html += "<li><strong>Pending applications:</strong> " + esc(pending) + "</li>";
+  if (issued) html += "<li><strong>Newly issued licenses:</strong> " + esc(issued) + " (newly issued, not pending applications)</li>";
+  if (mixed) html += "<li><strong>Mixed feed: pending subset plus newly issued licenses, labeled by status:</strong> " + esc(mixed) + "</li>";
+  return html + "</ul>";
+}
+
 function summaryHtml(summary: any, state: string, origin: string, site: string): string {
   if (state === "ALL") {
     const n = summary?.national;
@@ -164,7 +197,7 @@ function summaryHtml(summary: any, state: string, origin: string, site: string):
       const d = summary?.states?.[code];
       return "<tr><td>" + esc(s.name) + "</td><td>" + (s.feedKind === "newly-issued" ? "Newly issued" : s.feedKind === "mixed" ? "Pending interim + newly issued" : "Pending") + "</td><td>" + esc(d?.count ?? "–") + "</td></tr>";
     }).join("");
-    return "<p><strong>" + esc(n?.pendingTotal ?? "") + "</strong> pending applications across 8 states, plus <strong>" + esc(n?.newlyIssuedTotal ?? "") + "</strong> newly issued licenses in Colorado and Missouri.</p>" +
+    return nationalIntro(n) +
       '<table cellpadding="6" style="border-collapse:collapse" border="1"><tr><th>State</th><th>Feed</th><th>Records</th></tr>' + rows + "</table>";
   }
   const st = STATES[state];
@@ -229,16 +262,29 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const source = str(body.source_page, 200) || null;
   const plan = str(body.plan, 20) || null;
 
+  const attribution = readAttribution(body);
   let stored = false;
   if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
     try {
-      const res = await fetch(env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/sample_leads", {
+      const supabaseUrl = env.SUPABASE_URL;
+      const supabaseKey = env.SUPABASE_SERVICE_ROLE_KEY;
+      const base = { email, state, metro, vendor_type: vendor, source_page: plan ? (source || "") + " [plan:" + plan + "]" : source };
+      const insert = (record: Record<string, unknown>) => fetch(supabaseUrl.replace(/\/$/, "") + "/rest/v1/sample_leads", {
         method: "POST",
-        headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ email, state, metro, vendor_type: vendor, source_page: plan ? (source || "") + " [plan:" + plan + "]" : source }),
+        headers: { apikey: supabaseKey, Authorization: "Bearer " + supabaseKey, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify(record),
       });
+      let res = await insert({ ...base, ...attribution });
+      let error = res.ok ? "" : await res.text();
+      // Preserve the request during a rollout or rollback if the attribution migration is absent.
+      if (!res.ok && (error.includes("PGRST204") || error.includes("42703")) &&
+          [...ATTRIBUTION_FIELDS, "channel"].some((k) => error.includes(k))) {
+        console.error("sample_leads attribution columns missing; storing request without attribution", res.status);
+        res = await insert(base);
+        error = res.ok ? "" : await res.text();
+      }
       stored = res.ok;
-      if (!res.ok) console.error("sample_leads insert failed", res.status, (await res.text()).slice(0, 200));
+      if (!res.ok) console.error("sample_leads insert failed", res.status, error.slice(0, 200));
     } catch (e: any) {
       console.error("sample_leads insert error", e?.message || e);
     }
@@ -249,26 +295,49 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     try {
       const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, "");
       const summary = await loadSummary(env, request);
-      const place = state === "ALL" ? "all 18 states" : STATES[state].name + " statewide";
+      const place = state === "ALL" ? "all " + STATE_META.length + " states" : STATES[state].name + " statewide";
       const notify = env.LEAD_NOTIFY_EMAIL || "breezelichen87@mail.grokbot.com";
-      const html = '<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><h2>Your free ' + esc(place) + " sample list from " + BRAND + "</h2>" +
+      const content = "<h2>Your free " + esc(place) + " sample list from " + BRAND + "</h2>" +
         summaryHtml(summary, state, origin, site) + decoderHtml(state) +
         "<p>Free sample lists are clean, deduplicated, and redacted, with license types shown in plain English. Subscribers receive every row with full business names, street addresses, and available contact details, delivered by email — Single State weekly Mondays, National daily only with new names. " +
-        '<a href="' + site + '/pricing/">See plans</a>.</p><p>— ' + BRAND + "</p></div>";
+        '<a href="' + site + '/pricing/">See plans</a>.</p><p>— ' + BRAND + "</p>";
+      const wrap = (c: string) => '<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5">' + c + "</div>";
       const payload: Record<string, unknown> = {
         from: env.DELIVERY_FROM_EMAIL || BRAND + " <onboarding@resend.dev>",
         to: [email],
         subject: "Your free " + place + " sample list",
-        html,
+        html: wrap(content),
       };
-      if (notify && notify.toLowerCase() !== email) payload.bcc = [notify];
-      const res = await fetch(env.RESEND_API_URL || "https://api.resend.com/emails", {
+      const send = (body: Record<string, unknown>) => fetch(env.RESEND_API_URL || "https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(body),
       });
-      emailed = res.ok;
-      if (!res.ok) console.error("Resend sample email failed", res.status, (await res.text()).slice(0, 200));
+      try {
+        const res = await send(payload);
+        emailed = res.ok;
+        if (!res.ok) console.error("Resend sample email failed", res.status, (await res.text()).slice(0, 200));
+      } catch (e: any) {
+        console.error("Resend sample email error", e?.message || e);
+      }
+      // The internal copy is separate so visitor source details never appear in the prospect's email.
+      if (notify && notify.toLowerCase() !== email) {
+        try {
+          const internal = "<p><strong>New sample request</strong><br>Email: " + esc(email) + "<br>Coverage: " + esc(place) +
+            (origin ? " (" + esc(origin) + " first)" : "") + "<br>Request page: " + esc(source || "not recorded") +
+            "<br>Source: " + esc(attributionLine(attribution)) + "<br>Stored: " + (stored ? "yes" : "no") +
+            "<br>Sample email sent: " + (emailed ? "yes" : "no") + "</p><hr>" + content;
+          const res = await send({
+            from: payload.from,
+            to: [notify],
+            subject: "New free sample request: " + place + " (" + (attribution.channel || "source not recorded") + ")",
+            html: wrap(internal),
+          });
+          if (!res.ok) console.error("Resend internal sample notification failed", res.status, (await res.text()).slice(0, 200));
+        } catch (e: any) {
+          console.error("Resend internal sample notification error", e?.message || e);
+        }
+      }
     } catch (e: any) {
       console.error("Resend sample email error", e?.message || e);
     }

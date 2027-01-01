@@ -258,6 +258,8 @@ def fetch_pa(today):
 # ---------------- Connecticut (Socrata) ----------------
 def ct_town(r):
     c = clean(r.get("permit_city"))
+    if c and clean(r.get("permit_state")).upper() not in ("CT", "CONN", "CONN.", "CONNECTICUT", ""):
+        return "Out of state / not listed"
     if not c:
         bs = clean(r.get("backer_state")).upper()
         if bs in ("CT", "CONNECTICUT", ""):
