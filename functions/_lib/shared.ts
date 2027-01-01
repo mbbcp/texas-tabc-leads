@@ -172,8 +172,8 @@ export async function sendCsvEmail(env: Env, opts: { to: string; metro: string; 
     ? `Welcome to ${BRAND}: your Standard ${label} pending liquor license leads`
     : `${BRAND} weekly digest (Standard): ${label} pending liquor license leads (${today})`;
   const intro = opts.kind === "welcome"
-    ? `Thanks for subscribing to ${BRAND}. Attached is the latest list of pending Texas applications for ${label}.`
-    : `Attached is today's refreshed list of pending Texas applications for ${label}.`;
+    ? `Thanks for subscribing to ${BRAND}. Attached is the latest list of pending Texas liquor license applications for ${label}.`
+    : `Attached is today's refreshed list of pending Texas liquor license applications for ${label}.`;
   const html = `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5">
 <p>${escapeHtml(intro)}</p>
 <p><strong>${opts.count}</strong> pending applications are included in the attached CSV, newest filings first.</p>
