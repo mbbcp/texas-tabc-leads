@@ -189,5 +189,11 @@
    "linkAnnual": "https://buy.stripe.com/14AaEX9USc4g0t1dg01kA1y",
    "linkMonthly": "https://buy.stripe.com/4gM7sLffc5FSa3Bfo81kA1x"
   }
+ },
+ "openingSoonMetros": {
+  "_comment": "States whose metro pages use the daily-refreshed opening-soon template in scripts/build.mjs. Use [\"*\"] for every metro in the state, or a list of metro slugs. Add a state code here to roll the template out.",
+  "TX": [
+   "*"
+  ]
  }
 }
