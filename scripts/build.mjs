@@ -86,6 +86,27 @@ function normalizeDisplayData(value) {
   }
 }
 normalizeDisplayData(DATA);
+// Correct the last Connecticut snapshot generated before permit_state was checked.
+// Later daily syncs categorize these records when fetching the data.
+if (DATA.states?.CT?.samples) {
+  const ct = DATA.states.CT;
+  const legacyOutside = (r) => ["austin", "penacook"].includes(String(r.city || "").trim().toLowerCase());
+  if (ct.samples.some(legacyOutside)) {
+    const remaining = ct.samples.filter((r) => !legacyOutside(r));
+    const metroRows = Object.values(ct.metros || {}).flatMap((m) => m.samples || []);
+    const seen = new Set(remaining.map((r) => JSON.stringify(r)));
+    for (const r of metroRows) {
+      if (remaining.length >= ct.samples.length) break;
+      const key = JSON.stringify(r);
+      if (!seen.has(key) && !legacyOutside(r) && r.city) { seen.add(key); remaining.push(r); }
+    }
+    for (const r of ct.samples.filter(legacyOutside)) {
+      if (remaining.length >= ct.samples.length) break;
+      remaining.push(r);
+    }
+    ct.samples = remaining;
+  }
+}
 const legacyPath = path.join(root, "data", "public-summary.json");
 const LEGACY = existsSync(legacyPath) ? JSON.parse(await readFile(legacyPath, "utf8")) : null;
 
@@ -1357,6 +1378,11 @@ function constructionPage() {
 
 async function write(rel, content) {
   const f = path.join(dist, rel);
+  if (rel.endsWith(".html") && typeof content === "string" && cfg.cloudflareWebAnalyticsToken && !content.includes("static.cloudflareinsights.com/beacon.min.js")) {
+    const beacon = ['<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="', esc(JSON.stringify({ token: cfg.cloudflareWebAnalyticsToken })), '"><\/script>', String.fromCharCode(10)].join('');
+    if (content.includes("</body>")) content = content.replace("</body>", beacon + "</body>");
+    else content += beacon;
+  }
   await mkdir(path.dirname(f), { recursive: true });
   await writeFile(f, content);
 }

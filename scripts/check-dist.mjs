@@ -227,5 +227,16 @@ for (const st of STATES) {
   }
 }
 
+// Every built page includes one Cloudflare Web Analytics beacon and the first-party source script on normal pages.
+const analyticsCfg = JSON.parse(await readFile(path.join(root, "site", "config.json"), "utf8"));
+for (const f of files.filter((x) => x.endsWith(".html"))) {
+  const html = await readFile(f, "utf8");
+  const rel = path.relative(dist, f);
+  const beacons = (html.match(/static\.cloudflareinsights\.com\/beacon\.min\.js/g) || []).length;
+  if (beacons !== 1 || !html.includes(analyticsCfg.cloudflareWebAnalyticsToken)) errors.push(rel + ": expected one Cloudflare Web Analytics beacon");
+  if (/googletagmanager\.com|google-analytics\.com/.test(html)) errors.push(rel + ": unexpected Google Analytics");
+  if (!html.includes('http-equiv="refresh"') && !html.includes('src="/lead-form.js')) errors.push(rel + ": missing source tracking script");
+}
+
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
 console.log("dist OK: " + required.length + " required files present (" + statePages.length + " state hubs, " + metroPages.length + " metro pages), " + titles.size + " HTML pages with unique titles, " + links + " internal links checked, no protected data, " + portalHits + " government portal references.");
