@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 import { STATES } from "./lib/states-meta.mjs";
 import { venueCategory, statusStage, eventType, OPEN_STAGES, isNonVenueRow, normalizeAddressFields } from "./lib/harmonize.mjs";
 import { dedupeLocations } from "./lib/dedupe.mjs";
+import { metroOpeningBlock } from "./lib/opening-soon.mjs";
 import { createHash } from "node:crypto";
 import { fetchPendingApplications, fetchSourceUpdatedAt, buildPublicSummary } from "./lib/tabc.mjs";
 import { loadRemoteFirstSeen, mergeRemote, upsertFirstSeen, upsertDailyCounts, supabaseEnv } from "./lib/first-seen-store.mjs";
@@ -155,6 +156,12 @@ function summarize(state, payload) {
       permitTypes: countBy(list, (r) => r.permitType).slice(0, 8).map(([type, count]) => ({ type, count })),
       samples: samples(list, 5),
       freshestDate: list.map((r) => r.date).filter(Boolean).sort().pop() || "",
+      // Redacted data block for the "opening soon" metro template (build.mjs
+      // decides which states use it via site/config.json openingSoonMetros).
+      opening: metroOpeningBlock(state, list, now, {
+        categoryOf: (r) => venueCategory(permitName(r), r.permitType),
+        nameOf: permitName,
+      }),
     };
   }
   return {
