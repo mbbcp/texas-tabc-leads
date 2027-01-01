@@ -1,9 +1,10 @@
 // POST /api/sample-lead
 // Free lead-magnet capture: validates the request, stores it in Supabase
 // public.sample_leads when the service role key is configured, and emails the
-// requester a redacted state/metro summary plus the permit-code cheat sheet
+// requester a redacted statewide summary plus the permit-code cheat sheet
 // via Resend. Only public redacted data (dist/data/states-summary.json) is used.
 import type { Env as BaseEnv } from "../_lib/shared";
+import { STATES as STATE_META } from "../../scripts/lib/states-meta.mjs";
 
 interface Env extends BaseEnv {
   LEAD_NOTIFY_EMAIL?: string;
@@ -52,7 +53,6 @@ const METROS: Record<string, Record<string, string>> = {
   TN: { nashville: "Nashville (Davidson County)", memphis: "Memphis (Shelby County)", knoxville: "Knoxville (Knox County)", chattanooga: "Chattanooga (Hamilton County)" },
   NJ: { newark: "Newark (Essex County)", "jersey-city": "Jersey City (Hudson County)", "new-brunswick": "New Brunswick (Middlesex County)", "jersey-shore": "Jersey Shore (Monmouth & Ocean Counties)" },
 };
-const STATE_PRICES: Record<string, { monthly: number; annual: number }> = { CA:{monthly:39.99,annual:19.99}, NY:{monthly:34.99,annual:17.49}, VA:{monthly:29.99,annual:14.99}, OH:{monthly:29.99,annual:14.99}, FL:{monthly:29.99,annual:14.99}, TX:{monthly:24.99,annual:12.49}, PA:{monthly:24.99,annual:12.49}, CO:{monthly:19.99,annual:9.99}, CT:{monthly:19.99,annual:9.99}, NC:{monthly:19.99,annual:9.99}, AZ:{monthly:19.99,annual:9.99}, MI:{monthly:19.99,annual:9.99}, IN:{monthly:19.99,annual:9.99}, MO:{monthly:19.99,annual:9.99}, TN:{monthly:19.99,annual:9.99}, WA:{monthly:19.99,annual:9.99}, NJ:{monthly:19.99,annual:9.99}, IL:{monthly:19.99,annual:9.99} };
 const VENDORS = new Set(["pos", "insurance", "distributor", "kitchen", "merchant", "other"]);
 const STATE_NAMES: Record<string, string> = Object.fromEntries(Object.entries(STATES).flatMap(([c, s]) => [[c.toLowerCase(), c], [s.name.toLowerCase(), c], [s.slug, c]]));
 
@@ -92,7 +92,72 @@ async function loadSummary(env: Env, request: Request): Promise<any | null> {
   }
 }
 
-function summaryHtml(summary: any, state: string, metro: string, site: string): string {
+const sampleKey = (r: any) => [r.name, r.permitType, r.city, r.area, r.status, r.date].join("|");
+const fmtCount = (n: number) => Number(n).toLocaleString("en-US");
+
+function metroDefinition(state: string, metro: string): { name: string; areas: string[] } | null {
+  const def: any = STATE_META.find((x: any) => x.code === state);
+  return def?.metros?.find((m: any) => m.slug === metro) || null;
+}
+
+function statewideSampleRows(d: any, state: string, origin: string): { rows: any[]; shownLocal: number } {
+  const base: any[] = (d?.samples || []).slice(0, 5);
+  if (!origin) return { rows: base, shownLocal: 0 };
+  const metro: any = d?.metros?.[origin];
+  if (!metro) return { rows: base, shownLocal: 0 };
+  const areas = new Set((metroDefinition(state, origin)?.areas || []).map((a) => String(a).toLowerCase()));
+  const localKeys = new Set((metro.samples || []).map(sampleKey));
+  const isLocal = (r: any) => localKeys.has(sampleKey(r)) || areas.has(String(r.area || "").toLowerCase());
+
+  const seen = new Set<string>();
+  const local: any[] = [];
+  const rest: any[] = [];
+  const pool = [
+    ...(d?.samples || []),
+    ...(metro.samples || []),
+    ...Object.values(d?.metros || {}).flatMap((m: any) => m?.samples || []),
+  ];
+  for (const r of [...(metro.samples || []), ...pool]) {
+    const k = sampleKey(r);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    if (isLocal(r)) local.push(r);
+  }
+  const restSeen = new Set(local.map(sampleKey));
+  for (const r of pool) {
+    const k = sampleKey(r);
+    if (restSeen.has(k)) continue;
+    restSeen.add(k);
+    if (!isLocal(r)) rest.push(r);
+  }
+  const limit = 5;
+  const total = Math.min(limit, local.length + rest.length);
+  // Show the origin metro first, while leaving room for the rest of the state.
+  const reserved = Math.min(2, rest.length);
+  const localCount = Math.min(local.length, total - reserved);
+  const rows = [...local.slice(0, localCount), ...rest.slice(0, total - localCount)];
+  return { rows, shownLocal: localCount };
+}
+
+function originLine(d: any, state: string, origin: string, shownLocal: number): string {
+  const metro = d?.metros?.[origin];
+  if (!metro || !Number.isFinite(Number(d?.count)) || d?.count == null || metro.count == null) return "";
+  const total = Number(d.count);
+  const local = Number(metro.count);
+  if (!Number.isFinite(total) || !Number.isFinite(local)) return "";
+  const name = metro.name || metroDefinition(state, origin)?.name || METROS[state][origin];
+  const st = STATES[state].name;
+  const rest = Math.max(0, total - local);
+  if (local === 0) {
+    return "No leads in " + esc(name) + " in this refresh. This sample covers " + esc(st) + " statewide: " + fmtCount(total) + " leads, all included in the " + esc(st) + " plan.";
+  }
+  if (rest === 0) {
+    return fmtCount(local) + " in " + esc(name) + (shownLocal ? " shown first" : "") + ", and all current " + esc(st) + " leads are included in the " + esc(st) + " plan.";
+  }
+  return fmtCount(local) + " in " + esc(name) + (shownLocal ? " shown first" : "") + ", plus " + fmtCount(rest) + " more across " + esc(st) + ", all included in the " + esc(st) + " plan.";
+}
+
+function summaryHtml(summary: any, state: string, origin: string, site: string): string {
   if (state === "ALL") {
     const n = summary?.national;
     const rows = Object.entries(STATES).map(([code, s]) => {
@@ -100,25 +165,28 @@ function summaryHtml(summary: any, state: string, metro: string, site: string): 
       return "<tr><td>" + esc(s.name) + "</td><td>" + (s.feedKind === "newly-issued" ? "Newly issued" : s.feedKind === "mixed" ? "Pending interim + newly issued" : "Pending") + "</td><td>" + esc(d?.count ?? "–") + "</td></tr>";
     }).join("");
     return "<p><strong>" + esc(n?.pendingTotal ?? "") + "</strong> pending applications across 8 states, plus <strong>" + esc(n?.newlyIssuedTotal ?? "") + "</strong> newly issued licenses in Colorado and Missouri.</p>" +
-      '<table cellpadding="6" style="border-collapse:collapse" border="1"><tr><th>State</th><th>Status type</th><th>Venues</th></tr>' + rows + "</table>";
+      '<table cellpadding="6" style="border-collapse:collapse" border="1"><tr><th>State</th><th>Feed</th><th>Records</th></tr>' + rows + "</table>";
   }
   const st = STATES[state];
   const d = summary?.states?.[state];
-  const m = metro && metro !== "statewide" ? d?.metros?.[metro] : null;
-  const scope = m ? METROS[state][metro] : st.name + " statewide";
-  const count = m ? m.count : d?.count;
-  const types: any[] = (m ? m.permitTypes : d?.permitTypes) || [];
-  const samples: any[] = (m ? m.samples : d?.samples) || [];
+  const scope = st.name + " statewide";
+  const count = d?.count;
+  const types: any[] = d?.permitTypes || [];
+  const { rows: samples, shownLocal } = statewideSampleRows(d, state, origin);
   const noun = st.feedKind === "newly-issued" ? "newly issued licenses" : st.feedKind === "mixed" ? "pending interim permits and newly issued licenses" : "pending applications";
-  let html = (m ? "<p><strong>Local sample only:</strong> this " + esc(scope) + " sample is a subset, not the product. The paid product is " + esc(st.name) + " statewide — " + esc(d?.count ?? "–") + " venues for $" + STATE_PRICES[state].monthly + "/mo, or $" + STATE_PRICES[state].annual + "/mo billed annually. There is no metro-only plan.</p>" : "") + "<p><strong>" + esc(scope) + ":</strong> " + esc(count ?? "–") + " " + noun + " in the latest refresh" + (st.feedKind === "newly-issued" ? " (newly issued, not pending applications)" : st.feedKind === "mixed" ? " (pending subset plus newly issued licenses, labeled by status)" : "") + ".</p>";
+  let html = "<p><strong>" + esc(scope) + ":</strong> " + esc(count ?? "–") + " " + noun + " in the latest refresh" + (st.feedKind === "newly-issued" ? " (newly issued, not pending applications)" : st.feedKind === "mixed" ? " (mixed feed: pending subset plus newly issued licenses, labeled by status)" : "") + ".</p>";
+  if (origin) {
+    const line = originLine(d, state, origin, shownLocal);
+    if (line) html += "<p><strong>" + line + "</strong></p>";
+  }
   if (types.length) {
     html += "<h3>Top permit types</h3><ul>" + types.slice(0, 6).map((t) => "<li>" + esc(t.type) + ": " + esc(t.count) + "</li>").join("") + "</ul>";
   }
   if (samples.length) {
-    html += "<h3>Redacted sample rows</h3><table cellpadding=\"6\" style=\"border-collapse:collapse\" border=\"1\"><tr><th>Business (masked)</th><th>Permit type</th><th>City</th><th>Status</th></tr>" +
-      samples.slice(0, 5).map((r) => "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.permitType) + "</td><td>" + esc(r.city || r.area) + "</td><td>" + esc(r.status) + "</td></tr>").join("") + "</table>";
+    html += "<h3>Redacted sample rows</h3><table cellpadding=\"6\" style=\"border-collapse:collapse\" border=\"1\"><tr><th>Business (masked)</th><th>Permit type</th><th>Town / city</th><th>Status</th></tr>" +
+      samples.slice(0, 5).map((r) => "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.permitType) + "</td><td>" + esc(r.city || r.area || "–") + "</td><td>" + esc(r.status) + "</td></tr>").join("") + "</table>";
   }
-  html += '<p>See the live page: <a href="' + site + "/states/" + st.slug + "/" + (m ? metro + "/" : "") + '">' + esc(scope) + " leads</a></p>";
+  html += '<p>See the live page: <a href="' + site + "/states/" + st.slug + '/">' + esc(scope) + " leads</a></p>";
   return html;
 }
 
@@ -151,10 +219,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const stateRaw = str(body.state, 40);
   const state = stateRaw.toUpperCase() === "ALL" ? "ALL" : STATE_NAMES[stateRaw.toLowerCase()];
   if (!state) return json({ error: "Please choose a valid state." }, 400);
-  let metro = str(body.metro, 60).toLowerCase() || "statewide";
-  if (metro !== "statewide" && metro !== "all") {
-    if (state === "ALL" || !METROS[state]?.[metro]) return json({ error: "Please choose a valid metro for that state." }, 400);
-  } else metro = "statewide";
+  // Origin only controls sort order and the email note. Every sample is statewide.
+  // Older cached forms may still send "metro"; treat it as an origin, never a filter.
+  const originRaw = (str(body.origin, 60) || str(body.metro, 60)).toLowerCase();
+  const origin = state !== "ALL" && METROS[state] && Object.prototype.hasOwnProperty.call(METROS[state], originRaw) ? originRaw : "";
+  const metro = origin || "statewide";
   const vendorRaw = str(body.vendor_type, 40).toLowerCase();
   const vendor = vendorRaw && VENDORS.has(vendorRaw) ? vendorRaw : vendorRaw ? "other" : null;
   const source = str(body.source_page, 200) || null;
@@ -180,10 +249,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     try {
       const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, "");
       const summary = await loadSummary(env, request);
-      const place = state === "ALL" ? "all 18 states" : metro !== "statewide" ? METROS[state][metro] : STATES[state].name;
+      const place = state === "ALL" ? "all 18 states" : STATES[state].name + " statewide";
       const notify = env.LEAD_NOTIFY_EMAIL || "breezelichen87@mail.grokbot.com";
       const html = '<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><h2>Your free ' + esc(place) + " sample list from " + BRAND + "</h2>" +
-        summaryHtml(summary, state, metro, site) + decoderHtml(state) +
+        summaryHtml(summary, state, origin, site) + decoderHtml(state) +
         "<p>Free sample lists are clean, deduplicated, and redacted, with license types shown in plain English. Subscribers receive every row with full business names, street addresses, and available contact details, delivered by email — Single State weekly Mondays, National daily only with new names. " +
         '<a href="' + site + '/pricing/">See plans</a>.</p><p>— ' + BRAND + "</p></div>";
       const payload: Record<string, unknown> = {
@@ -213,4 +282,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   });
 };
 
-export const onRequestGet: PagesFunction<Env> = async () => json({ error: "POST a JSON body with email, state, and metro." }, 405);
+export const onRequestGet: PagesFunction<Env> = async () => json({ error: "POST a JSON body with email and state." }, 405);

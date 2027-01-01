@@ -208,5 +208,24 @@ for (const file of files) {
   }
 }
 
+// Every sample form delivers a statewide sample; metro is only a hidden sorting origin.
+for (const f of files) {
+  if (!f.endsWith(".html")) continue;
+  const rel = path.relative(dist, f);
+  const html = await readFile(f, "utf8");
+  for (const form of html.matchAll(/<form\b[^>]*data-sample-form[^>]*>([\s\S]*?)<\/form>/g)) {
+    if (/<(?:select|input)\b[^>]*name="(?:metro|county)"[^>]*>/i.test(form[1]) || /Metro \/ county/i.test(form[1])) errors.push(rel + ": sample form still has a metro/county selector");
+    if (rel === "free-sample/index.html" && /type="password"/i.test(form[0])) errors.push(rel + ": free sample must not require login");
+  }
+  if (/Sample Local List|Email me the [^<]+ sample|local sample only/i.test(html)) errors.push(rel + ": outdated metro-only sample copy");
+}
+for (const st of STATES) {
+  for (const m of st.metros) {
+    const rel = "states/" + st.slug + "/" + m.slug + "/index.html";
+    const html = await readFile(path.join(dist, rel), "utf8");
+    if (!html.includes('<input type="hidden" name="origin" value="' + m.slug + '" data-state="' + st.code + '"')) errors.push(rel + ": missing hidden sample origin");
+  }
+}
+
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
 console.log("dist OK: " + required.length + " required files present (" + statePages.length + " state hubs, " + metroPages.length + " metro pages), " + titles.size + " HTML pages with unique titles, " + links + " internal links checked, no protected data, " + portalHits + " government portal references.");

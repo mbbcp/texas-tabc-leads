@@ -17,7 +17,7 @@ const cfg = JSON.parse(await readFile(path.join(root, "site", "config.json"), "u
 // Content-hash versioned asset URLs: unversioned /lead-form.js + /styles.css
 // let browsers run a stale cached script against new markup (toggle moved,
 // card text never updated). Hash changes only when the file changes.
-const ASSET_V = Object.fromEntries(["styles.css", "preview.js", "states.js", "lead-form.js", "account.js"].map((f) =>
+const ASSET_V = Object.fromEntries(["styles.css", "preview.js", "states.js", "lead-form.js", "account.js", "nav.js"].map((f) =>
   [f, createHash("sha256").update(readFileSync(path.join(root, "site", f))).digest("hex").slice(0, 8)]));
 const asset = (f) => "/" + f + "?v=" + ASSET_V[f];
 const SITE = (process.env.SITE_URL || cfg.siteUrl).replace(/\/$/, "");
@@ -62,6 +62,30 @@ if (!existsSync(summaryPath)) {
   process.exit(1);
 }
 const DATA = JSON.parse(await readFile(summaryPath, "utf8"));
+const cleanDisplayText = (v) => v
+  .replace(/\bTABC license type\b/g, "License type")
+  .replaceAll(" (Chicago BACP)", " (Chicago)")
+  .replace(/\bABC Internet Retailer\b/g, "Internet Retailer");
+// Normalize display labels in memory; the sync files themselves are unchanged.
+function normalizeDisplayData(value) {
+  if (Array.isArray(value)) value.forEach((v, i) => {
+    if (typeof v === "string") value[i] = cleanDisplayText(v);
+    else normalizeDisplayData(v);
+  });
+  else if (value && typeof value === "object") {
+    for (const [k, v] of Object.entries(value)) {
+      if (k === "sourceMeta" || k === "source") continue;
+      if (typeof v === "string") value[k] = cleanDisplayText(v);
+      else normalizeDisplayData(v);
+      const cleaned = cleanDisplayText(k);
+      if (cleaned !== k) {
+        value[cleaned] = value[k];
+        delete value[k];
+      }
+    }
+  }
+}
+normalizeDisplayData(DATA);
 const legacyPath = path.join(root, "data", "public-summary.json");
 const LEGACY = existsSync(legacyPath) ? JSON.parse(await readFile(legacyPath, "utf8")) : null;
 
@@ -96,11 +120,11 @@ const COVERAGE_LINE = STATE_COUNT + " states \u00b7 " + METRO_COUNT + " metros \
 // not population share / largest-states count (hero + why-not-50 FAQ keep COVERAGE_LINE).
 const NATIONAL_COVERAGE_LINE = STATE_COUNT + " states \u00b7 " + METRO_COUNT + " metros \u2014 covering an estimated 68\u201375% of new venue openings in the US";
 const WHY_NOT_ALL_50_FAQ = ["Why doesn\u2019t National include all 50 states?",
-  "Because National is built to cover most of the market reliably, not every state thinly. We cover the states where openings concentrate and a dependable daily coverage can be maintained: " + COVERAGE_LINE + " \u2014 " + COVERED_CODES.join(", ") + ". In most remaining states a dependable daily coverage is not yet available for comparatively few added leads. Maintaining that coverage relative to the added leads would force us to raise prices for everyone. Instead we add a state when a reliable coverage can be maintained \u2014 and National subscribers get every new state included at no extra charge."];
+  "Because National is built to cover most of the market reliably, not every state thinly. We cover the states where openings concentrate and a dependable daily feed can be maintained: " + COVERAGE_LINE + " \u2014 " + COVERED_CODES.join(", ") + ". In most remaining states a dependable daily feed would mean fragile, manual collection for comparatively few added leads. Maintaining that coverage relative to the added leads would force us to raise prices for everyone. Instead we add a state when a reliable feed can be maintained \u2014 and National subscribers get every new state included at no extra charge."];
 const BUDGET_FAQ = ["What is the Est. Project Budget column?",
   "With Contact Enrichment (and in the free sample CSVs), every row carries an estimated project-budget band \u2014 Under $100k, $100\u2013300k, $300\u2013750k, $750k\u2013$2M, or $2M+ \u2014 plus a short Budget Basis and a Budget Confidence rating, so you can sort and filter by project size in seconds (for example, only $300k+ projects in your state). " + BUDGET_CAVEAT + " Transfers are banded one step lower, on a refresh / key-money assumption rather than a new buildout."];
 const SOURCE_FAQ = ["Where does the data come from?",
-  "Verified licensing data across " + STATE_COUNT + " states, cleaned, deduplicated, and labeled by status, delivered as a CSV by email — Single State weekly on Mondays, National daily only when there are new names. Permit codes and formats differ state to state; the file you receive is one consistent format across all coverage."];
+  "We provide new liquor license applications and newly issued licenses across " + STATE_COUNT + " states, deduplicated and delivered as CSV. Every venue is labeled by status. Files are sent by email — Single State weekly on Mondays, National daily only when there are new names. Permit codes and formats differ state to state; the file you receive is one consistent format across all coverage."];
 // Library vs current-month breakout (dynamic, never hardcoded): total
 // venues tracked = current-month new leads (first seen last 30 days) +
 // full library (last year) remainder.
@@ -115,7 +139,7 @@ const LIBRARY_PCT = TOTAL_RECORDS ? 100 - NEW30_PCT : 0;
 // windows are survivor-biased/capped, undated states publish no dates.
 // Switch to trailing 90d ~2027-03-23, then 180d ~2027-06-21 (needs CI
 // seen-ids persistence). See docs/pricing-library.md.
-const NEW_LEADS_FOOTNOTE = "* New-leads-per-month figures are recent averages based on the last 30 days of tracked openings. Actual monthly volume for any state, and nationally, can vary significantly based on seasonality, regulatory changes, local board schedules, economic conditions, and other factors affecting liquor permit applications. Past volume does not guarantee future lead counts.";
+const NEW_LEADS_FOOTNOTE = "* New-leads-per-month figures are recent averages based on the last 30 days of tracked filings. Actual monthly volume for any state, and nationally, can vary significantly based on seasonality, regulatory changes, local board schedules, economic conditions, and other factors affecting liquor permit applications. Past volume does not guarantee future lead counts.";
 const RENEWAL_FOOTNOTE = "Cost-per-lead figures use first-year launch (promo) pricing. Renewal prices may change.";
 const newLeadsFootnoteHtml = '<p class="muted small new-leads-footnote">' + NEW_LEADS_FOOTNOTE + " " + RENEWAL_FOOTNOTE + "</p>";
 const BREAKOUT_LINE = fmt(TOTAL_RECORDS) + " venues in the process of opening: " + fmt(NEW30) + " new in the last 30 days (" + NEW30_PCT + "% current month) + " + fmt(LIBRARY_RECORDS) + " in the full library (last year) (" + LIBRARY_PCT + "%)";
@@ -136,14 +160,14 @@ const TX_FIRST_YEAR_LEADS = ((DATA.states.TX || {}).count || 0) + TX_NEW30 * 12;
 const TX_FIRST_YEAR_PER_LEAD = TX_PRICING ? centsLabel(TX_PRICING.annual * 12, TX_FIRST_YEAR_LEADS) : "";
 const TX_MONTHLY_PER_LEAD = TX_PRICING ? centsLabel(TX_PRICING.monthly, TX_NEW30 * 2) : "";
 const STATE_PRICE_FAQ = ["Why do Single State prices differ by state?",
-  "Single State is priced by the number of venues tracked in that state, so you pay in proportion to the size of the file: " + STATE_RANGE + " (" + STATE_PRICE_EXAMPLES + "). California has the most venues opening, so it sits at the top; smaller states sit at the $" + PRICE_STATE_MIN + " floor, which covers keeping that state\u2019s coverage maintained daily. The one-time library add-on scales the same way ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + "). National is $" + PRICE_NATIONAL.toFixed(2) + "/mo billed annually for all " + STATE_COUNT + " states \u2014 barely more than the largest single state, for every state."];
+  "Single State is priced by the number of venues tracked in that state, so you pay in proportion to the size of the file: " + STATE_RANGE + " (" + STATE_PRICE_EXAMPLES + "). California has the most venues opening, so it sits at the top; smaller states sit at the $" + PRICE_STATE_MIN + " floor, which covers keeping that state\u2019s feed maintained daily. The one-time library add-on scales the same way ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + "). National is $" + PRICE_NATIONAL.toFixed(2) + "/mo billed annually for all " + STATE_COUNT + " states \u2014 barely more than the largest single state, for every state."];
 const LIBRARY_FAQS = [
   ["What do monthly and annual include?",
-   "Same structure, different window. Monthly: last month + current month (~" + fmt(NEW30*2) + " venues nationally in your first file), refreshed daily. Annual: last year + next year \u2014 the full " + fmt(TOTAL_RECORDS) + "-venue queue on day one, plus every new lead for 12 months. On monthly, the full library (last year) is a one-time add-on ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " by state / $" + PRICE_LIBRARY_NATIONAL + " National). Counting last year day one, National annual is " + NAT_FIRST_YEAR_PER_LEAD + "/lead in year one vs " + NAT_MONTHLY_PER_LEAD + "/lead monthly first file, vs $70\u2013$150 elsewhere."],
+   "Same structure, different window. Monthly: last month + current month (~" + fmt(NEW30*2) + " venues nationally in your first file), refreshed daily. Annual: last year + next year \u2014 the full " + fmt(TOTAL_RECORDS) + "-venue queue on day one, plus every new filing for 12 months. On monthly, the full library (last year) is a one-time add-on ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " by state / $" + PRICE_LIBRARY_NATIONAL + " National). Counting last year day one, National annual is " + NAT_FIRST_YEAR_PER_LEAD + "/lead in year one vs " + NAT_MONTHLY_PER_LEAD + "/lead monthly first file, vs $70\u2013$150 elsewhere."],
   ["Why does the subscription cover new permits, with the library separate?",
-   "Plainly: so nobody scrapes the whole database once and disappears. The subscription is the alerts product \u2014 every new permit as it appears, last month + current month, refreshed daily. The existing queue (" + fmt(LIBRARY_RECORDS) + " venues outside the last 30-day batch, " + LIBRARY_PCT + "% of everything we track) is the full library: it is included free when you pay annually, or available to monthly subscribers as a one-time add-on ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " by state / $" + PRICE_LIBRARY_NATIONAL + " National, under 1\u00a2 per venue nationally). Either way you also get the ~" + fmt(NEW30) + " new leads a month* (" + NEW30_PCT + "% of the total) that keep the file current."],
+   "Plainly: so nobody scrapes the whole database once and disappears. The subscription is the alerts product \u2014 every new permit as it files, last month + current month, refreshed daily. The existing queue (" + fmt(LIBRARY_RECORDS) + " venues outside the last 30-day batch, " + LIBRARY_PCT + "% of everything we track) is the full library: it is included free when you pay annually, or available to monthly subscribers as a one-time add-on ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " by state / $" + PRICE_LIBRARY_NATIONAL + " National, under 1\u00a2 per venue nationally). Either way you also get the ~" + fmt(NEW30) + " new leads a month* (" + NEW30_PCT + "% of the total) that keep the file current."],
   ["What does annual billing include?",
-   "Last year plus next year, as a perk for paying upfront: the entire active queue (" + fmt(N.pendingTotal) + " open applications plus " + fmt(N.newlyIssuedTotal) + " newly issued licenses, " + fmt(TOTAL_RECORDS) + " venues) in your file, plus every new add. Single State is " + STATE_RANGE + " depending on the state (priced by venues tracked); National is $" + PRICE_NATIONAL.toFixed(2) + "/mo billed $" + fmt(PRICE_NATIONAL_ANNUAL) + "/yr. Monthly billing ($" + PRICE_STATE_MONTHLY_MIN + "\u2013$" + PRICE_STATE_MONTHLY_MAX + "/mo by state, $" + PRICE_NATIONAL_MONTHLY + "/mo national) covers last month + current month, with the full library (last year) as a one-time add-on at checkout."],
+   "Last year plus next year, as a perk for paying upfront: the entire active queue (" + fmt(N.pendingTotal) + " open applications plus " + fmt(N.newlyIssuedTotal) + " newly issued licenses, " + fmt(TOTAL_RECORDS) + " venues) in your file, plus every new add as it files. Single State is " + STATE_RANGE + " depending on the state (priced by venues tracked); National is $" + PRICE_NATIONAL.toFixed(2) + "/mo billed $" + fmt(PRICE_NATIONAL_ANNUAL) + "/yr. Monthly billing ($" + PRICE_STATE_MONTHLY_MIN + "\u2013$" + PRICE_STATE_MONTHLY_MAX + "/mo by state, $" + PRICE_NATIONAL_MONTHLY + "/mo national) covers last month + current month, with the full library (last year) as a one-time add-on at checkout."],
   ["Is there a portal or analytics dashboard?",
    "Not yet \u2014 delivery is a CSV by email (Single State weekly on Mondays; National daily only on days with new names; change cadence on your account page), which drops straight into any CRM or spreadsheet. A portal with lead history, analytics, and better management tools is planned as part of a future premium tier; no date promised. Annual and library subscribers' history is already being accumulated for it."],
 ];
@@ -181,10 +205,17 @@ const org = {
   "@id": SITE + "/#org",
   name: BRAND,
   url: SITE + "/",
-  logo: SITE + "/og-image.svg",
-  description: "Daily lead lists tracking pending liquor license and permit applications (and newly issued licenses where that is what is available) across " + COVERAGE_LINE + " \u2014 clean daily lead lists for hospitality vendors.",
+  logo: SITE + "/og-image.png",
+  description: "Lead lists tracking pending liquor license and permit applications (and newly issued licenses where that is what is available) across " + COVERAGE_LINE + " \u2014 clean lead lists for hospitality vendors.",
 };
 
+function mobileHeader(navItems, nav) {
+  return '<a class="btn btn-primary mobile-sample" href="/free-sample/">Free sample</a>\n' +
+    '<details class="mobile-menu"><summary aria-expanded="false" aria-controls="mobile-menu-links"><span class="menu-icon" aria-hidden="true"></span><span class="menu-open">Menu</span><span class="menu-close">Close</span></summary>\n' +
+    '<nav class="mobile-menu-links" id="mobile-menu-links" aria-label="Mobile">\n' +
+    navItems.filter(([h]) => h !== "/free-sample/").map(([h, t]) => '<a href="' + h + '"' + (nav === h ? ' aria-current="page"' : "") + ">" + t + "</a>").join("\n") +
+    '\n<a href="/pricing/">Subscribe</a>\n<a href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">Manage subscription</a>\n</nav></details>\n';
+}
 function layout({ path: p, title, description, body, schemas = [], nav = p, noindex = false, scripts = [] }) {
   const url = SITE + p;
   if (!noindex) pages.push({ path: p, title, description });
@@ -196,22 +227,22 @@ function layout({ path: p, title, description, body, schemas = [], nav = p, noin
 '<meta name="robots" content="' + (noindex ? "noindex,follow" : "index,follow,max-snippet:-1,max-image-preview:large") + '">\n' +
 '<meta property="og:type" content="website">\n<meta property="og:site_name" content="' + esc(BRAND) + '">\n' +
 '<meta property="og:title" content="' + esc(title) + '">\n<meta property="og:description" content="' + esc(description) + '">\n' +
-'<meta property="og:url" content="' + url + '">\n<meta property="og:image" content="' + SITE + '/og-image.svg">\n<meta property="og:locale" content="en_US">\n' +
+'<meta property="og:url" content="' + url + '">\n<meta property="og:image" content="' + SITE + '/og-image.png">\n<meta property="og:locale" content="en_US">\n' +
 '<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="' + esc(title) + '">\n<meta name="twitter:description" content="' + esc(description) + '">\n' +
 '<meta name="theme-color" content="#14213d">\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<link rel="stylesheet" href="' + asset("styles.css") + '">\n<link rel="alternate" type="text/plain" title="LLMs" href="/llms.txt">\n' +
 schemas.map(jsonLd).join("\n") + '\n</head>\n<body>\n<a class="skip" href="#main">Skip to content</a>\n' +
 '<header class="site"><div class="wrap nav">\n<a class="brand" href="/"><span class="mark">LP</span><span>' + esc(BRAND) + "<small>Pre-opening liquor license leads</small></span></a>\n" +
 '<nav class="main" aria-label="Main">\n' + navItems.map(([h, t]) => '<a href="' + h + '"' + (nav === h ? ' aria-current="page"' : "") + ">" + t + "</a>").join("\n") +
-'\n<a class="btn btn-outline" href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">Manage subscription</a>\n<a class="btn btn-primary" href="/pricing/">Subscribe</a>\n</nav>\n</div></header>\n<main id="main">\n' + body + "\n</main>\n" +
+'\n<a class="btn btn-outline" href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">Manage subscription</a>\n<a class="btn btn-primary" href="/pricing/">Subscribe</a>\n</nav>\n' + mobileHeader(navItems, nav) + '</div></header>\n<main id="main">\n' + body + "\n</main>\n" +
 '<footer class="site"><div class="wrap">\n<div class="foot-grid">\n' +
-"<div><h4>" + esc(BRAND) + "</h4><p>Daily lists of pending liquor license and permit applications for hospitality vendors: POS, distributors, insurance, commercial kitchen equipment, merchant services, signage, and more.</p></div>\n" +
+"<div><h4>" + esc(BRAND) + "</h4><p>Daily-refreshed lists of pending liquor license and permit applications for hospitality vendors: POS, distributors, insurance, commercial kitchen equipment, merchant services, signage, and more.</p></div>\n" +
 '<div><h4>States</h4><ul>\n' + STATES.map((st) => '<li><a href="' + statePath(st) + '">' + st.name + (isIssued(st) ? " (newly issued)" : isMixed(st) ? " (interim + newly issued)" : "") + "</a></li>").join("\n") +
 '\n<li><a href="/states/">All states</a></li></ul></div>\n' +
 '<div><h4>Product</h4><ul><li><a href="/pricing/">Pricing</a></li><li><a href="/free-sample/">Get Free Sample List</a></li><li><a href="/account/">Your account</a></li><li><a href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">Manage subscription</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/llms-full.txt">llms-full.txt</a></li></ul><h4>Guides</h4><ul>\n' + guideLinksHtml() + "\n</ul></div>\n" +
-'<div><h4>Texas metros</h4><ul>\n' + STATES[0].metros.map((m) => '<li><a href="' + metroPath(STATES[0], m) + '">' + esc(m.name) + " pending applications</a></li>").join("\n") +
+'<div><h4>Texas metros</h4><ul>\n' + STATES[0].metros.map((m) => '<li><a href="' + metroPath(STATES[0], m) + '">' + (openingSoonEnabled(STATES[0], m) ? "New restaurants and bars opening in " + esc(m.name) : esc(m.name) + " pending applications") + "</a></li>").join("\n") +
 '\n<li><a href="/states/texas/">Texas statewide</a></li></ul></div>\n' +
-"</div>\n<p class=\"legal\">" + esc(BRAND) + " is an independent data service and is not affiliated with, endorsed by, or operated by any government agency. Listings may contain errors or change as applications are reviewed. Some states list newly issued licenses rather than pending applications, and some combine a pending subset with newly issued licenses; every row is labeled by status and newly issued rows are never described as pending. Use lead data in compliance with applicable marketing, privacy, and anti-spam laws. &copy; " + new Date().getFullYear() + " " + esc(BRAND) + ".</p>\n</div></footer>\n" +
-'<script src="' + asset("lead-form.js") + '" defer><\/script>\n' + scripts.map((s) => '<script src="' + asset(s.replace(/^\//, "")) + '" defer><\/script>').join("\n") + "\n</body>\n</html>\n";
+"</div>\n<p class=\"legal\">" + esc(BRAND) + " is an independent data service and is not affiliated with, endorsed by, or operated by any government agency. Listings may contain errors or change as applications are reviewed. Some states include newly issued licenses rather than pending applications, and some combine a pending subset with newly issued licenses; every row is labeled by status and newly issued rows are never described as pending. Use lead data in compliance with applicable marketing, privacy, and anti-spam laws. &copy; " + new Date().getFullYear() + " " + esc(BRAND) + ".</p>\n</div></footer>\n" +
+'<script src="' + asset("lead-form.js") + '" defer><\/script>\n' + scripts.map((s) => '<script src="' + asset(s.replace(/^\//, "")) + '" defer><\/script>').join("\n") + "" + '<script src="' + asset("nav.js") + '" defer><\/script>' + "\n</body>\n</html>\n";
 }
 
 const faqSchema = (faqs) => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } })) });
@@ -224,8 +255,8 @@ const crumbsHtml = (items) => '<nav class="crumbs" aria-label="Breadcrumb">' + i
 function datasetSchema(name, description, p, count, area, st) {
   return {
     "@context": "https://schema.org", "@type": "Dataset", name, description, url: SITE + p,
-    creator: { "@id": SITE + "/#org" }, dateModified: DATA.generatedAt,
-    spatialCoverage: { "@type": "AdministrativeArea", name: area },
+    creator: { "@type": "Organization", "@id": SITE + "/#org", name: BRAND, url: SITE + "/" }, dateModified: DATA.generatedAt,
+    spatialCoverage: { "@type": "Place", name: area },
     keywords: st ? [st.name + " liquor license", st.name + " " + (isIssued(st) ? "newly issued licenses" : "pending applications"), "pre-opening restaurant leads", "bar leads", "hospitality sales leads"]
       : ["liquor license leads", "pending liquor license applications", "pre-opening restaurant leads", "bar leads", "hospitality sales leads"],
     variableMeasured: ["Business name", "Permit type", "City", "County", "Application status", "Filing date (where available)"],
@@ -240,8 +271,8 @@ function productSchema(p) {
   return {
     "@context": "https://schema.org", "@type": "Product",
     name: BRAND + " – Liquor License Application Leads",
-    description: "CSV subscription listing pending liquor license applications (and newly issued licenses in newly-issued states) across " + NATIONAL_COVERAGE_LINE + ", with business name, street address, city, county, permit type, status, and date where available. Delivered by email daily.",
-    brand: { "@type": "Brand", name: BRAND }, url: SITE + p, image: SITE + "/og-image.svg", category: "B2B sales leads / business data", audience: { "@type": "BusinessAudience", audienceType: "Construction and build-out trades (general contractors, HVAC, plumbing, electrical, remodeling, design and architecture, landscaping, signage, kitchen equipment) and hospitality operations vendors (POS and payments, food and beverage distributors, commercial insurance, payroll, linen, pest control, music services) selling to new restaurants, bars, hotels, grocery and liquor stores, and event venues" },
+    description: "CSV subscription listing pending liquor license applications (and newly issued licenses in issued-feed states) across " + NATIONAL_COVERAGE_LINE + ", with business name, street address, city, county, permit type, status, and date where available. Delivered by email: Single State weekly on Mondays; National daily only when there are new names.",
+    brand: { "@type": "Brand", name: BRAND }, url: SITE + p, image: SITE + "/og-image.png", category: "B2B sales leads / business data", audience: { "@type": "BusinessAudience", audienceType: "Construction and build-out trades (general contractors, HVAC, plumbing, electrical, remodeling, design and architecture, landscaping, signage, kitchen equipment) and hospitality operations vendors (POS and payments, food and beverage distributors, commercial insurance, payroll, linen, pest control, music services) selling to new restaurants, bars, hotels, grocery and liquor stores, and event venues" },
     offers: [
       { "@type": "AggregateOffer", name: "Single State – annual (last year + next year included)", description: "Limited-time launch pricing. " + STATE_RANGE + " depending on the state (priced by venues tracked: " + STATE_PRICE_EXAMPLES + "). Any one of the " + STATE_COUNT + " covered states (" + COVERED_CODES.join(", ") + "). Full library queue included on day one (the state queue outside the last 30-day batch) plus daily new adds. Pricing could change at any time and will increase after launch.", priceCurrency: "USD", lowPrice: (PRICE_STATE_MIN * 12).toFixed(2), highPrice: (PRICE_STATE_MAX * 12).toFixed(2), offerCount: Object.keys(STATE_PRODUCTS).length, availability: "https://schema.org/InStock", url: SITE + "/pricing/" },
       { "@type": "AggregateOffer", name: "Single State – monthly", description: "Limited-time launch pricing. $" + PRICE_STATE_MONTHLY_MIN + "\u2013$" + PRICE_STATE_MONTHLY_MAX + "/mo depending on the state. Last month + current month for any one covered state; full library available as a one-time $" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " add-on by state. Pricing could change at any time and will increase after launch.", priceCurrency: "USD", lowPrice: PRICE_STATE_MONTHLY_MIN.toFixed(2), highPrice: PRICE_STATE_MONTHLY_MAX.toFixed(2), offerCount: Object.keys(STATE_PRODUCTS).length, availability: "https://schema.org/InStock", url: SITE + "/pricing/" },
@@ -310,12 +341,12 @@ function csvPreview(entries) {
       '<td class="enrich nw">' + esc(phone || "–") + "</td>" +
       '<td class="enrich nw">' + esc(email || "–") + "</td></tr>";
   }).join("\n");
-  return '<div class="table-wrap csv-preview"><table>' +
-    '<thead><tr class="group-row"><th colspan="6">Every plan — daily lead file</th><th colspan="5" class="enrich-head">+ Contact Enrichment add-on</th></tr>' +
-    "<tr><th>State</th><th>Date</th><th>Business (masked in sample)</th><th>Permit type</th><th>City</th><th>Status</th>" +
+  return '<div class="table-wrap csv-preview" tabindex="0" role="region" aria-label="Sample CSV preview"><table>' +
+    '<thead><tr class="group-row"><th colspan="6">Every plan — lead file</th><th colspan="5" class="enrich-head">+ Contact Enrichment add-on</th></tr>' +
+    "<tr><th>State</th><th>Date</th><th>Business (masked in sample)</th><th>Permit type</th><th>Town / city</th><th>Status</th>" +
     '<th class="enrich-head">Est. Project Budget</th><th class="enrich-head">Best Contact</th><th class="enrich-head">Role</th><th class="enrich-head">Phone</th><th class="enrich-head">Email</th></tr></thead>' +
     "<tbody>" + (body || '<tr><td colspan="11" class="muted">No sample rows available in the latest refresh.</td></tr>') + "</tbody></table></div>\n" +
-    '<p class="muted small">Preview of the enriched file format. Business names are masked and street addresses withheld in public samples; subscriber files carry the full name, street address, ZIP, county, and one-click Google Search / Google Maps / State LLC lookup links on every row, plus Budget Basis, Budget Confidence, and contact confidence and evidence columns with Contact Enrichment. " + BUDGET_CAVEAT + " Sample contacts above are illustrative examples of the format (fictional names, 555 numbers, example emails); real enriched files carry researched decision-makers. The standard subscriber file is the same table without the gold columns; free sample CSVs include the budget columns so you can see the bands before you subscribe.</p>';
+    '<p class="muted small">Preview of the enriched file format. Business names are masked and street addresses withheld in public samples; subscriber files carry the full name, street address, ZIP, county, and one-click Google Search / Google Maps / State LLC lookup links on every row, plus Budget Basis, Budget Confidence, and contact confidence and evidence columns with Contact Enrichment. ' + BUDGET_CAVEAT + ' Sample contacts above are illustrative examples of the format (fictional names, 555 numbers, example emails); real enriched files carry researched decision-makers. The standard subscriber file is the same table without the gold columns; free sample CSVs include the budget columns so you can see the bands before you subscribe.</p>';
 }
 function sampleDownloads(code, label) {
   return '<p class="cta-row"><a class="btn btn-outline" href="/api/sample-csv?state=' + code + '" rel="nofollow" download>Download ' + esc(label) + ' sample CSV</a>' +
@@ -350,12 +381,12 @@ function decoderTable(st) {
 const LOOKUP_COPY = "Each row also includes three one-click lookup links: a Google Search link for the business name and city, a Google Maps link for the business and street address, and a State LLC / Entity Lookup link for the legal entity's state business registry, to help find the owner.";
 function csvColumnsSection() {
   const groups = [
-    ["The lead", [["State", "Two-letter state code"], ["Business / Legal Name", "Legal entity name"], ["DBA / Trade Name", "Where listed separately"], ["Permit Type", "Plain-English type (code included)"], ["Status", "Application or license status"], ["Status Type", "Pending, new, or newly issued"], ["Date", "Status or issue date where available"]]],
+    ["The lead", [["State", "Two-letter state code"], ["Business / Legal Name", "Legal entity name on the filing"], ["DBA / Trade Name", "Where listed separately"], ["Permit Type", "Plain-English type (code included)"], ["Status", "Application or license status"], ["Feed Type", "Pending, new, or newly issued"], ["Date", "Filing / status / issue date where available"]]],
     ["The location", [["Street Address", "Premises address"], ["City", "Premises city"], ["County / Area", "County or local area"], ["ZIP", "Where available"], ["Phone", "Where available"], ["Record ID", "Record or license number"]]],
     ["One-click lookups", [["google_search_url", "Google Search for the business"], ["google_maps_url", "Google Maps for the address"], ["entity_lookup_url", "State LLC / entity registry"]]],
     ["Contact Enrichment add-on", [["Est. Project Budget", "Estimated band: <$100k to $2M+ (also in free samples)"], ["Budget Basis", "Why that band, in plain English"], ["Budget Confidence", "High / Medium / Low"], ["Best Contact", "Best-known decision-maker name"], ["Contact Role", "Owner, managing member, F&B director…"], ["Contact Phone", "Where found"], ["Contact Email", "Where found; verification noted in evidence"], ["Contact Confidence", "Match confidence rating"], ["Contact Evidence", "Registry, legal notice, announcement…"]]],
   ];
-  return '<section class="alt" id="csv-columns"><div class="wrap"><h2>What\'s in each CSV</h2><p>' + LOOKUP_COPY + ' Paid files include every column below (gold group with the Contact Enrichment add-on). Free sample CSVs use the same format with business names masked and street addresses withheld, and include the budget columns. " + BUDGET_CAVEAT + "</p><div class="col-groups">' +
+  return '<section class="alt" id="csv-columns"><div class="wrap"><h2>What\'s in each CSV</h2><p>' + LOOKUP_COPY + ' Paid files include every column below (gold group with the Contact Enrichment add-on). Free sample CSVs use the same format with business names masked and street addresses withheld, and include the budget columns. ' + BUDGET_CAVEAT + '</p><div class="col-groups">' +
     groups.map(([title, cols], gi) => '<div class="col-group' + (gi === 3 ? " enrich-group" : "") + '"><h3>' + esc(title) + "</h3><ul>" +
       cols.map(([c, d]) => "<li><code>" + esc(c) + "</code><span>" + esc(d) + "</span></li>").join("") + "</ul></div>").join("") +
     "</div></div></section>\n";
@@ -363,25 +394,39 @@ function csvColumnsSection() {
 
 const VENDORS = [["pos", "POS systems"], ["insurance", "Commercial insurance"], ["distributor", "Beverage distributor"], ["kitchen", "Kitchen / hood equipment"], ["merchant", "Merchant services"], ["other", "Other"]];
 
+function metroStatewidePreview(st, m) {
+  const d = metroData(st, m);
+  const areas = new Set(m.areas.map((a) => String(a).toLowerCase()));
+  const local = previewEntries(st, d.samples || [], 5);
+  const rest = previewEntries(st, statePreviewRows(st).filter((r) => !areas.has(String(r.area || "").toLowerCase())), 5);
+  const total = Math.min(5, local.length + rest.length);
+  const n = Math.min(local.length, total - Math.min(2, rest.length));
+  return [...local.slice(0, n), ...rest.slice(0, total - n)];
+}
+
+function metroSampleButton(st, m) {
+  return "Get the free " + st.name + " sample (" + m.name + " first)";
+}
+
 function leadForm({ st, m, id = "lead-form", heading, sub }) {
-  const place = m ? m.name : st ? st.name : "";
-  const h = heading || (m ? "Sample Local List" + (place ? ": " + place : "") : "Get Free Sample List");
-  const metroNote = m && st ? " This is a local sample only — " + fmt(metroData(st, m).count) + " " + m.name + " venues, a subset of the product. The paid product is " + st.name + " statewide: " + fmt(stateData(st).count) + " venues for $" + pricingForState(st.code).monthly + "/mo, or $" + pricingForState(st.code).annual + "/mo billed annually. There is no metro-only plan." : "";
-  const s = (sub || ("Free, no credit card. We'll email a clean, deduplicated sample list of upcoming " + (place ? place + " " : "local ") + "openings" + (st && isIssued(st) ? " (newly licensed venues)" : "") + ", with plain-English license types included.")) + metroNote;
+  const place = st ? st.name : "";
+
+  const h = heading || (st ? "Get the free " + st.name + " sample" : "Get Free Sample List");
+  const s = sub || ("Free, no credit card. We'll email a clean, deduplicated statewide sample list of upcoming " + (place ? place + " " : "") + "openings" + (st && isIssued(st) ? " (newly licensed venues)" : "") + ", with the town or city of each venue." + (m ? " Venues in " + m.name + " appear first." : ""));
   const stateSel = '<label>State<select name="state" required><option value="">Choose a state…</option>' +
     STATES.map((x) => '<option value="' + x.code + '"' + (st && st.code === x.code ? " selected" : "") + ">" + esc(x.name) + (isIssued(x) ? " (newly issued)" : isMixed(x) ? " (interim + newly issued)" : "") + "</option>").join("") +
     '<option value="ALL">All ' + STATE_COUNT + ' states</option></select></label>';
-  const metroSel = '<label>Metro / county<select name="metro"><option value="statewide"' + (!m ? " selected" : "") + ">Entire state</option>" +
-    ALL_METROS.map(({ st: x, m: mm }) => '<option value="' + mm.slug + '" data-state="' + x.code + '"' + (m && st && m.slug === mm.slug && st.code === x.code ? " selected" : "") + ">" + esc(mm.label) + " (" + esc(x.code) + ")</option>").join("") +
-    "</select></label>";
-  return '<section class="lead-magnet" id="' + id + '"><div class="lm-copy"><div class="eyebrow">' + (m ? "Sample Local List" : "Get Free Sample List") + '</div><h2>' + esc(h) + "</h2><p>" + esc(s) + "</p></div>\n" +
+  const originField = m && st
+    ? '<input type="hidden" name="origin" value="' + esc(m.slug) + '" data-state="' + esc(st.code) + '" data-metro-name="' + esc(m.name) + '">\n'
+    : '<input type="hidden" name="origin" value=""' + (id === "sample-hub" ? ' data-metros="' + esc(JSON.stringify(Object.fromEntries(STATES.map((x) => [x.code, Object.fromEntries(x.metros.map((mm) => [mm.slug, mm.name]))])))) + '"' : "") + '>\n';
+  return '<section class="lead-magnet" id="' + id + '"><div class="lm-copy"><div class="eyebrow">Get Free Sample List</div><h2>' + esc(h) + "</h2><p>" + esc(s) + "</p></div>\n" +
     '<form class="lm-form" data-sample-form action="/api/sample-lead" method="post" novalidate' + (st ? ' data-state="' + st.code + '"' : "") + ">\n" +
     '<label>Work email<input type="email" name="email" autocomplete="email" required placeholder="you@company.com"></label>\n' +
-    stateSel + "\n" + metroSel + "\n" +
+    stateSel + "\n" + originField +
     '<label>Your business<select name="vendor_type"><option value="">Choose…</option>' + VENDORS.map(([v, l]) => '<option value="' + v + '">' + esc(l) + "</option>").join("") + "</select></label>\n" +
     '<div class="hp" aria-hidden="true"><label>Company website<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>\n' +
     '<input type="hidden" name="source_page" value="">\n' +
-    '<button class="btn btn-primary" type="submit">' + (m ? "Get my Sample Local List" : "Get Free Sample List") + '</button>\n' +
+    '<button class="btn btn-primary" type="submit">' + (m && st ? esc(metroSampleButton(st, m)) : "Get Free Sample List") + '</button>\n' +
     '<p class="form-status" role="status" aria-live="polite"></p>\n' +
     '<p class="muted small">By requesting a sample you agree to receive the sample email. We never sell your email.</p>\n</form></section>';
 }
@@ -429,7 +474,7 @@ function leadCostComparison() {
     '<details class="calc-details"><summary>How we calculate this</summary>' +
     '<p>' + BREAKOUT_LINE + '. Annual includes last year on day one plus next year; monthly covers last month + current month (full library, last year, one-time $' + PRICE_LIBRARY_NATIONAL + ').</p>' +
     '<p>National annual, year one: $' + fmt(PRICE_NATIONAL_ANNUAL) + ' \u00f7 (' + fmt(TOTAL_RECORDS) + ' last-year venues day one + ~' + fmt(NEW30) + ' new/mo* \u00d7 12 \u2248 ' + approxLeads(NAT_FIRST_YEAR_LEADS).slice(1) + ' leads) = ' + NAT_FIRST_YEAR_PER_LEAD + '/lead. Monthly first file: ' + NAT_PER_LEAD_MONTHLY + '/lead ($' + PRICE_NATIONAL_MONTHLY + ' \u00f7 ~' + fmt(NAT_NEW30 * 2) + ' last + current month).</p>' +
-    '<p>Texas example: $' + fmt(TX_PRICING.annual * 12) + '/yr \u00f7 (' + fmt((DATA.states.TX || {}).count || 0) + ' last-year day one + ~' + fmt(TX_NEW30) + '/mo* \u00d7 12) = ' + TX_FIRST_YEAR_PER_LEAD + '/lead in year one, vs ' + TX_MONTHLY_PER_LEAD + ' monthly first file (last + current month). New-lead counts are a floor \u2014 ' + UNDATED_STATES.join(", ") + ' have no usable dates, so some new leads aren\u2019t counted yet.</p>' +
+    '<p>Texas example: $' + fmt(TX_PRICING.annual * 12) + '/yr \u00f7 (' + fmt((DATA.states.TX || {}).count || 0) + ' last-year day one + ~' + fmt(TX_NEW30) + '/mo* \u00d7 12) = ' + TX_FIRST_YEAR_PER_LEAD + '/lead in year one, vs ' + TX_MONTHLY_PER_LEAD + ' monthly first file (last + current month). New-lead counts are a floor \u2014 ' + UNDATED_STATES.join(", ") + ' publish no filing dates, so their new filings aren\u2019t counted yet.</p>' +
     '<p class="muted small">* ' + RENEWAL_FOOTNOTE + '</p>' +
     "</details></div>";
 }
@@ -494,9 +539,9 @@ function pricingCards(ref) {
 function stateCards(filter = true) {
   const cards = STATES.map((st) => {
     const d = stateData(st);
-    return '<a class="metro state-card" data-kind="' + st.feedKind + '" data-name="' + esc(st.name.toLowerCase()) + '" href="' + statePath(st) + '"><div class="badges">' + kindBadge(st) + (d.refreshStatus === "stale" ? '<span class="badge">Last good refresh</span>' : "") + '</div><div class="n">' + fmt(d.count) + '</div><div class="t">' + esc(st.name) + '</div><div class="s">' + esc(nounFor(st)) + " · " + st.metros.length + " metro pages</div></a>";
+    return '<a class="metro state-card" data-kind="' + st.feedKind + '" data-name="' + esc(st.name.toLowerCase()) + '" href="' + statePath(st) + '"><div class="badges">' + kindBadge(st) + (d.refreshStatus === "stale" ? '<span class="badge">Last good refresh</span>' : "") + '</div><div class="n">' + fmt(d.count) + '</div><div class="t">' + esc(st.name) + '</div><div class="s">' + esc(nounFor(st)) + " · " + st.metros.length + (st.metros.length === 1 ? " metro page" : " metro pages") + "</div></a>";
   }).join("\n");
-  const controls = filter ? '<div class="filters" id="state-filter"><label>Filter states<input type="search" id="state-q" placeholder="e.g. California or SLA"></label><div class="seg" role="group" aria-label="Feed type"><button type="button" data-kind="all" aria-pressed="true">All ' + STATE_COUNT + '</button><button type="button" data-kind="pending" aria-pressed="false">Pending (' + PENDING_STATE_COUNT + ')</button><button type="button" data-kind="newly-issued" aria-pressed="false">Newly issued (' + ISSUED_STATE_COUNT + ')</button></div></div>' : "";
+  const controls = filter ? '<div class="filters" id="state-filter"><label>Filter states<input type="search" id="state-q" placeholder="e.g. California"></label><div class="seg" role="group" aria-label="Feed type"><button type="button" data-kind="all" aria-pressed="true">All ' + STATE_COUNT + '</button><button type="button" data-kind="pending" aria-pressed="false">Pending (' + PENDING_STATE_COUNT + ')</button><button type="button" data-kind="newly-issued" aria-pressed="false">Newly issued (' + ISSUED_STATE_COUNT + ')</button></div></div>' : "";
   return controls + '<div class="metro-grid" id="state-cards">\n' + cards + "\n</div>";
 }
 
@@ -504,13 +549,13 @@ function metroCards(st) {
   return '<div class="metro-grid">\n' + st.metros.map((m) => { const d = metroData(st, m); return '<a class="metro" href="' + metroPath(st, m) + '"><div class="n">' + fmt(d.count) + '</div><div class="t">' + esc(m.label) + '</div><div class="s">' + esc(nounFor(st)) + "</div></a>"; }).join("\n") + "\n</div>";
 }
 
-const freshness = (st, d) => d.freshestDate ? "newest dated " + fmtDate(d.freshestDate) : "synced " + genDate;
+const freshness = (st, d) => d.freshestDate ? "newest filing dated " + fmtDate(d.freshestDate) : "synced " + genDate;
 
 // ---------------- Home ----------------
 function homePage() {
   const faqs = [
-    ["What is " + BRAND + "?", BRAND + " tracks pending liquor license and permit applications across " + STATE_COUNT + " states and turns them into clean daily lead lists for hospitality vendors. Coverage today: " + PENDING_STATE_NAMES + " pending applications, mixed pending-plus-issued coverage for Arizona, Illinois (Chicago), and Michigan, and newly issued licenses for " + ISSUED_STATE_NAMES + "."],
-    ["Why are some states labeled newly issued, and what are the mixed states?", "Colorado, Missouri, Florida, Tennessee, and New Jersey are newly-issued states; they list recently approved or newly issued licenses (New Jersey also surfaces new-operator transfers), labeled newly issued everywhere. Arizona, Illinois (Chicago), and Michigan combine a pending subset (interim permits, Chicago applications, conditional licenses) with newly issued venue licenses, each labeled by status."],
+    ["What is " + BRAND + "?", BRAND + " tracks pending liquor license and permit applications across " + STATE_COUNT + " states and turns them into clean lead lists for hospitality vendors. Coverage today: " + PENDING_STATE_NAMES + " pending applications, mixed pending-plus-issued feeds for Arizona, Illinois (Chicago), and Michigan, and newly issued licenses for " + ISSUED_STATE_NAMES + "."],
+    ["Why are some states labeled newly issued, and what are the mixed states?", "Colorado, Missouri, Florida, Tennessee, and New Jersey are newly-issued feeds; they list recently approved or newly issued licenses (New Jersey also surfaces new-operator transfers), labeled newly issued everywhere. Arizona, Illinois (Chicago), and Michigan combine a pending subset (interim permits, Chicago applications, conditional licenses) with newly issued venue licenses, each labeled by status."],
     ["What do you do to the data before delivery?", "We normalize permit codes into plain English, filter out renewals, add-on certificates, and one-time event permits, deduplicate venues, label every row by status (pending, newly issued, transfer), and deliver one clean CSV (Single State weekly Mondays; National daily only with new names) with a what\u2019s-new view across all " + STATE_COUNT + " states."],
     SOURCE_FAQ,
     ["Who buys liquor permit leads?", "First, the build-out trades: general contractors, HVAC, plumbing, electrical, remodeling, design and architecture firms, landscaping, signage, and kitchen equipment dealers — the vendors hired while a venue is being built. Then operations vendors: POS and payments reps, food and beverage distributors, commercial insurance brokers, payroll, linen, pest control, and music services. Sell in one state? Take the Single State plan. Sell across state lines? National covers all " + STATE_COUNT + " states in one file, daily only on days with new names."],
@@ -521,23 +566,29 @@ function homePage() {
     STATE_PRICE_FAQ,
     ...LIBRARY_FAQS,
     WHY_NOT_ALL_50_FAQ,
-    ["Can I see a sample first?", 'Yes. Use <a href="/free-sample/">Get Free Sample List</a> to receive a clean, deduplicated sample list of upcoming local openings for any state or metro, with plain-English license types included.'],
+    ["Can I see a sample first?", 'Yes. Use <a href="/free-sample/">Get Free Sample List</a> to receive a clean, deduplicated, redacted statewide sample list of upcoming openings for any covered state, or an all-states overview, with the town or city shown for each venue.'],
     ["How often will I get email?", "Data refreshes every day at about 8:15 a.m. Eastern. Single State plans get a weekly digest every Monday with the full window file and new-this-week names tagged; National gets a daily update only on days with new names — never a daily email with nothing new. Your first (welcome) file comes right after checkout regardless. Change cadence anytime on your account page."],
     ["How often is the data updated?", "The site and subscriber files refresh every day at about 8:15 a.m. Eastern. If a state's data is temporarily unavailable, its last-known-good counts stay up until it recovers."],
   ];
-  const body = '<section class="hero"><div class="wrap hero-grid">\n<div>\n<div class="eyebrow"><span class="dot"></span> Pre-opening liquor license leads</div>\n' +
-    "<h1>Find new venues while they still have budget to spend.</h1>\n" +
-    '<p class="lead">Pre-vetted, highly targeted leads: daily lists of pending liquor license applications — hotels, restaurants, bars, grocery and liquor stores, and event venues that have committed to a location but not yet to their vendors. Licensing is the longest-lead permit in an opening, so these operators surface months before doors open (6–9+ months in slower markets like NY, CA, and PA), while build-out budgets are still being allocated and long-lead contracts can still be won on best terms. These operators have budget and willingness to spend, opening in the next 1\u20139 months \u2014 there is no more qualified lead than that. Launch pricing will increase; the low price is an early-supporter deal, not a reflection of lead quality. <strong>' + fmt(TOTAL_RECORDS) + ' venues in the process of opening right now</strong> \u2014 <strong>' + fmt(NEW30) + ' new in the last 30 days (' + NEW30_PCT + '% current month)</strong> plus a <strong>' + fmt(LIBRARY_RECORDS) + '-venue full library (last year) (' + LIBRARY_PCT + '%)</strong> of open applications and newly issued licenses.</p>\n' +
+  const body = '<section class="hero home-hero"><div class="wrap home-hero-inner">\n' +
+    "<h1>New liquor license applications and pre-opening restaurant leads</h1>\n" +
+    '<p class="lead">Reach new restaurants, bars, and stores before they open and choose their vendors.</p>\n' +
+    '<div class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get a free sample — no login</a><a class="btn btn-outline" href="/pricing/">See pricing</a></div>\n' +
+    '</div></section>\n\n' +
+    '<section class="home-overview"><div class="wrap hero-grid"><div>\n<h2>Reach new venues while they are still choosing vendors</h2>\n' +
+    '<p>Pre-vetted, highly targeted leads: daily-refreshed lists of pending liquor license applications — hotels, restaurants, bars, grocery and liquor stores, and event venues that have committed to a location but not yet to their vendors.</p><p>Licensing is the longest-lead permit in an opening, so these operators surface months before doors open (6–9+ months in slower markets like NY, CA, and PA), while build-out budgets are still being allocated and long-lead contracts can still be won on best terms.</p><p>These operators have budget and willingness to spend, opening in the next 1\u20139 months \u2014 there is no more qualified lead than that.</p><p>Launch pricing will increase; the low price is an early-supporter deal, not a reflection of lead quality.</p><p><strong>' + fmt(TOTAL_RECORDS) + ' venues in the process of opening right now</strong> \u2014 <strong>' + fmt(NEW30) + ' new in the last 30 days (' + NEW30_PCT + '% current month)</strong> plus a <strong>' + fmt(LIBRARY_RECORDS) + '-venue full library (last year) (' + LIBRARY_PCT + '%)</strong> of open applications and newly issued licenses.</p>\n' +
     '<p class="coverage-line">Most of the US market where new venues open, in one file.</p>\n' +
-    '<p class="muted">We aggregate, clean, and label new venues every day, so your team doesn\u2019t spend weeks assembling it state by state. At launch pricing, it\u2019s an easy yes.</p>\n' +
-    '<div class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get a free sample for your territory</a><a class="btn btn-outline" href="/pricing/">Single State from $' + PRICE_STATE_MIN + '/mo · National $' + PRICE_NATIONAL.toFixed(2) + '/mo billed annually</a></div>\n<p class="muted">Free sample by state, metro, and vendor category. No credit card. Paid files arrive by email — Single State weekly Mondays, National daily only with new names; annual plans include last year + next year, monthly plans cover last month + current month. Cancel anytime. <strong>Limited-time launch pricing \u2014 could change at any time; after launch, pricing will increase.</strong></p>\n</div>\n' +
+    '<p class="muted">We clean and label new venues every day and deliver them in one consistent file, ready for your sales team. At launch pricing, it\u2019s an easy yes.</p>\n' +
+    '<p><a href="/pricing/">Single State from $' + PRICE_STATE_MIN + '/mo · National $' + PRICE_NATIONAL.toFixed(2) + '/mo billed annually</a></p>\n<p class="muted">Free statewide sample for any state, or an all-states overview. No credit card. Paid files arrive by email — Single State weekly Mondays, National daily only with new names; annual plans include last year + next year, monthly plans cover last month + current month. Cancel anytime. <strong>Limited-time launch pricing \u2014 could change at any time; after launch, pricing will increase.</strong></p>\n' +
+    '</div>\n' +
     '<aside class="stat-card" aria-label="Live national counts"><div class="big">' + fmt(TOTAL_RECORDS) + '</div><div class="lbl">venues opening or just opened</div>\n<div class="mini-stats">\n' +
     "<div><b>" + fmt(NEW30) + "</b><span>new last 30 days (" + NEW30_PCT + "% current month)</span></div>\n<div><b>" + fmt(LIBRARY_RECORDS) + "</b><span>full library (last year) (" + LIBRARY_PCT + "%)</span></div>\n" +
     "<div><b>" + fmt(N.pendingTotal) + "</b><span>open applications</span></div>\n<div><b>" + fmt(N.newlyIssuedTotal) + "</b><span>newly issued licenses</span></div>\n</div>\n" +
-    '<p class="src">Synced ' + esc(genDate) + ".</p></aside>\n</div></section>\n\n" +
+    '<p class="src">Synced ' + esc(genDate) + ".</p></aside>\n" +
+    '</div></section>\n\n' +
     '<section class="alt" id="states"><div class="wrap"><div class="section-head"><h2>Live counts by state</h2><p class="muted">Pending application states are labeled separately from newly issued license states. Pick a state to see top counties and metros, the permit-type decoder, and redacted samples.</p></div>\n' +
     stateCards(true) + '\n<p class="muted"><a href="/states/">Browse the full state directory →</a></p></div></section>\n\n' +
-    '<section><div class="wrap"><div class="section-head"><h2>Who this is for</h2><p class="muted">A new bar or restaurant buys almost everything before it opens — standalone or in a shopping center. If you sell into the build-out or the operation, these openings are your earliest pipeline.</p></div><div class="grid-2">\n' +
+    '<section><div class="wrap"><div class="section-head"><h2>Who this is for</h2><p class="muted">A new bar or restaurant buys almost everything before it opens — standalone or in a shopping center. If you sell into the build-out or the operation, these filings are your earliest pipeline.</p></div><div class="grid-2">\n' +
     '<div class="card"><h3>Build-out &amp; infrastructure trades</h3><p>General contractors &amp; construction services · HVAC · plumbing · electrical · remodeling · design &amp; architecture · landscaping · signage · kitchen &amp; hood equipment · refrigeration · flooring · security &amp; electronics</p><p class="muted">Hired first, while budgets are being allocated. <a href="/for-construction-trades/">Leads for construction &amp; trades →</a></p></div>\n' +
     '<div class="card"><h3>Operations vendors</h3><p>POS &amp; payments · food &amp; beverage distributors · liquor-liability &amp; commercial insurance · payroll · linen · pest control · music &amp; entertainment · merchant services</p><p class="muted">Chosen before opening day, rarely switched after.</p></div>\n' +
     '</div><p class="muted"><strong>Sell in one state?</strong> Single State plan, priced for your territory. <strong>Sell across state lines?</strong> National — all ' + STATE_COUNT + ' states in one file, best value per lead.</p></div></section>\n\n' +
@@ -546,12 +597,12 @@ function homePage() {
     '<div class="card"><h3>' + NAT_MONTHLY_PER_LEAD + ' a lead, National monthly</h3><p>$' + PRICE_NATIONAL_MONTHLY + '/mo covers last month + current month \u2014 about ' + fmt(NEW30 * 2) + ' venues in your first file, refreshed daily. Single State is the same math in your territory: Texas works out to ' + TX_FIRST_YEAR_PER_LEAD + ' a lead in year one on annual, ' + TX_MONTHLY_PER_LEAD + ' monthly.</p></div>\n' +
     '<div class="card"><h3>Real budgets behind every lead</h3><p>These are hotels, restaurants, bars, grocery and liquor stores, and event venues in the process of opening \u2014 an estimated median $300k\u2013$750k project behind the typical lead, with over half at $300k+. One early conversation can pay for years of the subscription. Premium leads, rock-bottom price \u2014 for now.</p></div>\n' +
     '</div><p class="muted small">* ' + NEW_LEADS_FOOTNOTE + ' ' + RENEWAL_FOOTNOTE + ' Project budgets are planning estimates by venue type, not disclosed budgets.</p></div></section>\n\n<section id="pricing"><div class="wrap"><div class="section-head"><h2>Simple pricing</h2><p class="muted">Annual: last year + next year. Monthly: last month + current month.</p></div>\n' + pricingCards() + '</div></section>\n\n' +
-    '<section><div class="wrap">' + leadForm({ id: "home-sample", heading: "Get Free Sample List", sub: "Pick your state, metro, and business type. We'll email a clean, deduplicated sample list of upcoming local openings, with plain-English license types included." }) + "</div></section>\n\n" +
-    '<section><div class="wrap"><div class="section-head"><h2>Guides: reach new venues before they open</h2><p class="muted">How hospitality sales teams use pending liquor license leads, and the one-click lookup links in every row, to find new restaurants and bars months before opening — while budgets and vendor decisions are still open.</p></div><div class="grid-2">' + GUIDE_PAGES.map((g) => '<div class="card"><h3><a href="' + g.path + '">' + g.label + "</a></h3></div>").join("") + '</div><p class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">See pricing</a></p></div></section>\n\n' +
+    '<section><div class="wrap">' + leadForm({ id: "home-sample", heading: "Get Free Sample List", sub: "Pick your state and business type. We'll email a clean, deduplicated statewide sample list of upcoming openings, with each venue's town or city included." }) + "</div></section>\n\n" +
+    '<section><div class="wrap"><div class="section-head"><h2>Guides: reach new venues before they open</h2><p class="muted">How hospitality sales teams use pending liquor license filings, and the one-click lookup links in every row, to find new restaurants and bars months before opening — while budgets and vendor decisions are still open.</p></div><div class="grid-2">' + GUIDE_PAGES.map((g) => '<div class="card"><h3><a href="' + g.path + '">' + g.label + "</a></h3></div>").join("") + '</div><p class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">See pricing</a></p></div></section>\n\n' +
     '<section class="alt"><div class="wrap"><div class="section-head"><h2>Frequently asked questions</h2></div>\n' + faqHtml(faqs) + "</div></section>";
   return layout({
     path: "/", title: BRAND + " – Pre-opening Liquor License Leads",
-    description: "Pre-opening liquor license leads: daily lists of new restaurants, bars, hotels and stores before they open. Get a free sample list.",
+    description: "Pre-opening liquor license leads: daily-refreshed lists of new restaurants, bars, hotels and stores before they open. Get a free sample list.",
     body, schemas: [{ "@context": "https://schema.org", ...org }, datasetSchema(BRAND + " national liquor permit leads", "Daily counts of pending liquor license applications and newly issued licenses across " + STATE_COUNT + " states.", "/", N.allTotal, "United States"), faqSchema(faqs), productSchema("/")],
     scripts: ["/states.js"],
   });
@@ -560,14 +611,14 @@ function homePage() {
 // ---------------- States directory ----------------
 function statesIndexPage() {
   const faqs = [
-    ["Which states does " + BRAND + " cover?", STATES.map((s) => s.name).join(", ") + ". Colorado, Missouri, Florida, Tennessee, and New Jersey are newly issued license states; Arizona, Illinois (Chicago), and Michigan combine a pending subset with newly issued licenses."],
-    ["How do I get leads for one metro?", "Open a state page and choose a metro to preview local counts, or use Get Free Sample List to request a free local sample. Paid subscriptions are statewide or National — the metro is a subset of the statewide file, not a separate metro-only plan."],
+    ["Which states does " + BRAND + " cover?", STATES.map((s) => s.name).join(", ") + ". Colorado, Missouri, Florida, Tennessee, and New Jersey are newly issued license feeds; Arizona, Illinois (Chicago), and Michigan combine a pending subset with newly issued licenses."],
+    ["How do I get leads for one metro?", "Open a state page and choose a metro to see local counts and new openings. Request a free statewide sample from that metro page to see its venues first, with a town or city column for every row. Subscriptions are Single State or National."],
   ];
   const rows = STATES.map((st) => { const d = stateData(st); return "<tr><td><a href=\"" + statePath(st) + "\">" + esc(st.name) + "</a></td><td>" + kindBadge(st) + "</td><td>" + fmt(d.count) + "</td><td>" + st.metros.map((m) => '<a href="' + metroPath(st, m) + '">' + esc(m.name) + "</a>").join(", ") + "</td></tr>"; }).join("\n");
-  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["States", "/states/"]]) + "<h1>Liquor license leads by state</h1><p class=\"lead\">Live counts across " + N.statesCovered + " states: " + fmt(N.pendingTotal) + " pending applications in " + PENDING_STATE_COUNT + " states (including mixed-state pending subsets) and " + fmt(N.newlyIssuedTotal) + " newly issued licenses across the issued and mixed states. Synced " + esc(genDate) + ".</p></div></section>\n" +
-    '<section><div class="wrap">' + stateCards(true) + '</div></section>\n<section class="alt"><div class="wrap"><h2>State directory</h2><div class="table-wrap"><table><thead><tr><th>State</th><th>Status type</th><th>Venues</th><th>Metro pages</th></tr></thead><tbody>' + rows + "</tbody></table></div></div></section>\n" +
+  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["States", "/states/"]]) + "<h1>Liquor license leads by state</h1><p class=\"lead\">Live counts across " + N.statesCovered + " states: " + fmt(N.pendingTotal) + " pending applications in " + PENDING_STATE_COUNT + " states (including mixed-feed pending subsets) and " + fmt(N.newlyIssuedTotal) + " newly issued licenses across the issued and mixed states. Synced " + esc(genDate) + ".</p></div></section>\n" +
+    '<section><div class="wrap">' + stateCards(true) + '</div></section>\n<section class="alt"><div class="wrap"><h2>State directory</h2><div class="table-wrap"><table><thead><tr><th>State</th><th>Feed type</th><th>Venues</th><th>Metro pages</th></tr></thead><tbody>' + rows + "</tbody></table></div></div></section>\n" +
     '<section><div class="wrap">' + leadForm({ id: "states-sample" }) + "</div></section>\n<section class=\"alt\"><div class=\"wrap\"><h2>FAQ</h2>" + faqHtml(faqs) + "</div></section>";
-  return layout({ path: "/states/", title: "Liquor License Leads by State | " + BRAND, description: "Directory of pending liquor license application leads by state, plus newly issued licenses in newly-issued states.", body,
+  return layout({ path: "/states/", title: "Liquor License Leads by State | " + BRAND, description: "Directory of pending liquor license application leads by state, plus newly issued licenses in issued-feed states.", body,
     schemas: [breadcrumb([["Home", "/"], ["States", "/states/"]]), datasetSchema(BRAND + " state directory", "State-by-state counts of pending liquor license applications and newly issued licenses.", "/states/", N.allTotal, "United States"), faqSchema(faqs), productSchema("/states/")], scripts: ["/states.js"] });
 }
 
@@ -580,55 +631,342 @@ const CADENCE_NOTE = {
   NJ: "New Jersey venues arrive monthly, so new leads arrive about once a month in your weekly digest.",
   CO: "New Colorado venues arrive monthly, so new leads arrive about once a month in your weekly digest.",
   MI: "Michigan venues arrive weekly and aren't dated, so monthly files cover the most recent two months (last + current) rather than day-by-day adds.",
-  CA: "California leads aren't dated, so monthly files cover the most recent two months (last + current) rather than day-by-day adds \u2014 never an empty file.",
-  VA: "Virginia leads aren't dated, so monthly files cover the most recent two months (last + current) rather than day-by-day adds \u2014 never an empty file.",
-  PA: "Pennsylvania leads aren't dated, so monthly files cover the most recent two months (last + current) rather than day-by-day adds \u2014 never an empty file.",
-  CT: "Connecticut leads aren't dated, so monthly files cover the most recent two months (last + current) rather than day-by-day adds \u2014 never an empty file.",
+  CA: "California filings aren't dated, so monthly files cover the most recent two months (last + current) rather than day-by-day adds \u2014 never an empty file.",
+  VA: "Virginia filings aren't dated, so monthly files cover the most recent two months (last + current) rather than day-by-day adds \u2014 never an empty file.",
+  PA: "Pennsylvania filings aren't dated, so monthly files cover the most recent two months (last + current) rather than day-by-day adds \u2014 never an empty file.",
+  CT: "Connecticut filings aren't dated, so monthly files cover the most recent two months (last + current) rather than day-by-day adds \u2014 never an empty file.",
 };
+// Buyer-facing coverage limits; collection and filtering details stay internal.
+const BUYER_NOTES = {
+  TX: "Includes primary licenses and certificates such as Food and Beverage and Late Hours.",
+  VA: "Includes tobacco, banquet, shipper, and carrier applications as well as retail venues.",
+  IN: "Includes new applications and pending transfers.",
+  WA: "Includes new applications and new owners taking over licensed businesses.",
+  CO: "These are newly issued licenses, not pending applications.",
+  MO: "These are newly issued licenses from a rolling window of about three weeks.",
+  FL: "These are newly issued licenses from the last 90 days, not pending applications.",
+  NC: "A temporary permit may already allow a venue to operate while its permanent permit is processed.",
+  AZ: "Arizona coverage combines interim permits with licenses newly issued in the last 90 days; it is not a complete list of pending applications.",
+  IL: "Illinois coverage is Chicago only.",
+  MI: "Michigan coverage combines conditional licenses with newly appearing venue businesses.",
+  TN: "These are newly issued licenses from the last 90 days. Beer-only venues are not included.",
+  NJ: "These are newly issued licenses, changes of operator, and rebrands or relocations from the last 90 days.",
+};
+const pluralArea = (label) => ({ County: "counties", City: "cities", Town: "towns", Locality: "localities" }[label] || (String(label).toLowerCase() + "s"));
 const cadenceNote = (st) => CADENCE_NOTE[st.code] || "";
 const refreshedLine = (st) => cadenceNote(st)
-  ? "We check for updates daily (about 8:15 a.m. Eastern) and email your file daily. " + cadenceNote(st)
-  : "Refreshed daily (about 8:15 a.m. Eastern). " + st.cadence + ".";
+  ? "We check for updates daily (about 8:15 a.m. Eastern). " + cadenceNote(st)
+  : "Refreshed daily (about 8:15 a.m. Eastern)." + (/^refreshed daily\.?$/i.test(String(st.cadence || "").trim()) ? "" : " " + st.cadence + ".");
+
+const publicFeedLabel = (st) => {
+  const names = {
+    TX: ["TABC", "Texas"], CA: ["California ABC", "California"],
+    NY: ["New York State Liquor Authority", "New York"], VA: ["Virginia ABC", "Virginia"],
+    PA: ["PLCB", "Pennsylvania"], IN: ["Indiana ATC", "Indiana"],
+    OH: ["Ohio DOLC", "Ohio"], NC: ["North Carolina ABC", "North Carolina"],
+    MI: ["MLCC", "Michigan"]
+  };
+  const pair = names[st.code];
+  return pair ? st.feedLabel.replace(pair[0], pair[1]) : st.feedLabel;
+};
+const newLeadTitle = (place, issued) => {
+  const topic = issued ? "Liquor Licenses" : "Liquor License Applications";
+  return place.startsWith("New ") ? "New " + topic + " in " + place : "New " + place + " " + topic;
+};
+const pageHeading = (st) => newLeadTitle(st.name, isIssued(st)) + (st.code === "IL" ? " (Chicago)" : "");
+const metroHeading = (st, m) => newLeadTitle(m.name, isIssued(st));
 
 // ---------------- State hub ----------------
 function stateFaqs(st, d) {
   const issued = isIssued(st);
   return [
-    ["How current are the " + st.name + " leads?", refreshedLine(st) + " Every venue is labeled by status — pending, new, interim, or newly issued — so you always know what stage a venue is at."],
+    ["How current is the " + st.name + " feed?", refreshedLine(st) + " Every venue is labeled by status — pending, new, interim, or newly issued — so you always know what stage a venue is at."],
     [issued ? "Are these " + st.name + " licenses pending applications?" : "How many " + st.name + " liquor license applications are pending right now?",
-      issued ? "No. " + st.name + " lists " + nounFor(st) + ", not pending applications. The latest refresh lists " + fmt(d.count) + " " + nounFor(st) + ". We always label them newly issued."
-        : "The latest refresh lists " + fmt(d.count) + " " + nounFor(st) + " (" + freshness(st, d) + "). Counts change daily."],
+      issued ? "No. The " + st.name + " feed lists " + publicFeedLabel(st) + ", not pending applications. The latest refresh lists " + fmt(d.count) + " " + nounFor(st) + ". We always label them newly issued."
+        : "The latest refresh lists " + fmt(d.count) + " " + publicFeedLabel(st) + " (" + freshness(st, d) + "). Counts change daily as applications are filed and approved."],
     ["What do the " + st.name + " permit types mean?", "See the " + st.name + " permit-type decoder on this page. For example: " + st.decoder.slice(0, 3).map(([c, n]) => c + " = " + n).join("; ") + "."],
-    ["What is included in the paid " + st.name + " lead file?", "Every venue for your coverage area with full business name, street address, city, " + st.areaLabel.toLowerCase() + ", permit type, status, and date where available, delivered by email daily as CSV, with one-click Google Search, Google Maps, and State LLC / Entity Lookup links on every row."],
+    ["What is included in the paid " + st.name + " lead file?", "Every venue for your coverage area with full business name, street address, city, " + st.areaLabel.toLowerCase() + ", permit type, status, and date where available, delivered by email as CSV (Single State weekly on Mondays; National daily only with new names), with one-click Google Search, Google Maps, and State LLC / Entity Lookup links on every row."],
+    [issued ? "How often do new " + st.name + " liquor licenses come in?" : isMixed(st) ? "How often do new " + st.name + " liquor license leads come in?" : "How often do new " + st.name + " applications come in?", refreshedLine(st) + " Our list currently gives you " + fmt(d.count) + " " + nounFor(st) + (typeof d.newLast30 === "number" ? ", including " + fmt(d.newLast30) + " first added in the last 30 days" : "") + ", with " + st.areaLabel.toLowerCase() + " totals and plain-English permit types. " + (issued ? "These are newly issued licenses, not pending applications. " : isMixed(st) ? "Each venue is labeled by status so you can choose which ones to contact. " : "") + "The free sample masks business names; paid files include full business names and street addresses and arrive by email as CSV (Single State weekly on Mondays; National daily only with new names)."],
     ["Can I get a free " + st.name + " sample list?", "Yes. Use the Get Free Sample List form on this page to receive a clean, deduplicated sample list of upcoming " + st.name + " openings by email, with plain-English license types included."],
   ];
+}
+
+function howToFindSection(st, d) {
+  const issued = isIssued(st);
+  const mixed = isMixed(st);
+  const heading = issued
+    ? "Start reaching out to newly licensed " + st.name + " venues"
+    : mixed
+      ? "Start reaching out to new " + st.name + " venues"
+      : "Start reaching out to new " + st.name + " venues";
+  const kind = issued ? "newly issued licenses" : mixed ? "pending-subset and newly issued records" : "pending applications";
+  const steps = [
+    "Liquor Permit Leads provides " + st.name + " " + kind + ", cleaned, deduplicated, and labeled by status, so your team can start outreach.",
+    "Use the " + st.areaLabel.toLowerCase() + " counts and the permit-type decoder on this page to see where new venues are concentrated and what each permit type usually means.",
+    "Download the free redacted sample, or request the free sample list, to see the columns before subscribing. Street addresses and full business names are withheld in public samples.",
+    "Paid files arrive by email: Single State weekly on Mondays, National daily only when there are new names.",
+  ];
+  return '<section><div class="wrap prose"><h2>' + esc(heading) + '</h2><p>The latest refresh lists <strong>' + fmt(d.count) + '</strong> ' + esc(nounFor(st)) + ' in ' + esc(st.name) + '.</p><ol>' + steps.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol><p>Guides: <a href="/how-to-find-new-restaurants-before-they-open/">How to find new restaurants before they open</a> · <a href="/for-pos-sales/">POS and merchant services</a> · <a href="/for-commercial-insurance/">commercial insurance</a> · <a href="/for-liquor-distributors/">liquor distributors</a> · <a href="/for-construction-trades/">construction trades</a> · <a href="/free-sample/">free sample</a>.</p></div></section>\n\n';
 }
 
 function statePage(st) {
   const d = stateData(st);
   const issued = isIssued(st);
   const faqs = stateFaqs(st, d);
-  const title = st.name + " " + (issued ? "Newly Issued Liquor Licenses" : isMixed(st) ? "Pending & Newly Issued Liquor License Leads" : "Pending Liquor License Leads") + " | " + BRAND;
-  const desc = st.name + " " + nounFor(st) + ": " + fmt(d.count) + " live venues, top " + st.areaLabel.toLowerCase() + " counts, permit-type decoder, redacted samples, and a free sample list. " + (issued ? "Labeled newly issued, not pending." : "Updated daily.");
+  const title = pageHeading(st) + " | " + BRAND;
+  const desc = issued
+    ? "Newly issued " + st.name + " liquor licenses: reach new bars and restaurants as they prepare to open. " + fmt(d.count) + " " + nounFor(st) + ", with " + st.areaLabel.toLowerCase() + " counts, permit types, and a free sample."
+    : (st.name.startsWith("New ") ? "New liquor license applications in " + st.name : "New " + (st.code === "IL" ? "Chicago, Illinois" : st.name) + " liquor license applications") + ": reach bars and restaurants opening soon. " + fmt(d.count) + " " + nounFor(st) + ", with " + st.areaLabel.toLowerCase() + " counts, permit types, and a free sample list.";
   const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["States", "/states/"], [st.name, statePath(st)]]) +
-    '<div class="eyebrow"><span class="dot"></span> ' + esc(st.name) + " · " + esc(freshness(st, d)) + " " + kindBadge(st) + "</div>\n" +
-    "<h1>" + esc(st.name + " " + (issued ? "Newly Issued Liquor Licenses" : isMixed(st) ? "Pending & Newly Issued Liquor License Leads" : "Pending Liquor License Leads")) + "</h1>\n" +
-    '<p class="lead">' + (issued ? "Recently approved " : isMixed(st) ? "Pending-subset and newly issued " : "Pending ") + esc(st.name) + " liquor licenses, cleaned and delivered weekly by email (Mondays) for hospitality vendors. <strong>" + fmt(d.count) + "</strong> " + esc(nounFor(st)) + " in the latest refresh." + (issued ? " <strong>These are newly issued licenses, not pending applications.</strong>" : isMixed(st) ? " <strong>Pending subset plus newly issued licenses, each labeled by status.</strong>" : "") + "</p>\n" +
+    '<div class="eyebrow"><span class="dot"></span> ' + esc(freshness(st, d)) + " " + kindBadge(st) + "</div>\n" +
+    "<h1>" + esc(pageHeading(st)) + "</h1>\n" +
+    '<p class="lead">' + (issued ? "Recently approved " : isMixed(st) ? "Pending-subset and newly issued " : "Pending ") + esc(st.name) + " liquor licenses, cleaned and delivered weekly by email (Mondays) for hospitality vendors. <strong>" + fmt(d.count) + "</strong> " + esc(nounFor(st)) + " in the latest refresh." + (issued ? " <strong>These are newly issued licenses, not pending applications.</strong>" : isMixed(st) ? " <strong>Mixed feed: pending subset plus newly issued licenses, each labeled by status.</strong>" : "") + "</p>\n" +
     '<div class="cta-row"><a class="btn btn-primary" href="#state-sample">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">Subscribe: ' + esc(st.name) + " $" + pricingForState(st.code).annual + "/mo billed annually</a></div>\n" +
-    '<div class="kpis"><div class="kpi"><b>' + fmt(d.count) + "</b><span>" + esc(nounFor(st)) + '</span></div><div class="kpi"><b>' + fmt(d.areaCount) + "</b><span>" + esc(st.areaLabel.toLowerCase()) + 's represented</span></div><div class="kpi"><b>' + (d.permitTypes || []).length + (d.permitTypes && d.permitTypes.length >= 15 ? "+" : "") + '</b><span>permit types tracked</span></div><div class="kpi"><b>' + st.metros.length + "</b><span>metro pages</span></div></div>\n" +
-    (d.refreshStatus === "stale" ? '<div class="callout">The ' + esc(st.name) + " list could not be refreshed today; showing the last-known-good counts.</div>" : "") +
-    (st.code === "WA" && d.sourceMeta && d.sourceMeta.errorBanner ? '<div class="callout">This list currently carries a known data-quality notice; counts may be off until it clears.</div>' : "") +
+    '<div class="kpis"><div class="kpi"><b>' + fmt(d.count) + "</b><span>" + esc(nounFor(st)) + '</span></div><div class="kpi"><b>' + fmt(d.areaCount) + "</b><span>" + esc(pluralArea(st.areaLabel)) + ' represented</span></div><div class="kpi"><b>' + (d.permitTypes || []).length + (d.permitTypes && d.permitTypes.length >= 15 ? "+" : "") + '</b><span>permit types in feed</span></div><div class="kpi"><b>' + st.metros.length + "</b><span>" + (st.metros.length === 1 ? "metro page" : "metro pages") + "</span></div></div>\n" +
+    (d.refreshStatus === "stale" ? '<div class="callout">The ' + esc(st.name) + " feed could not be refreshed today; showing the last-known-good counts.</div>" : "") +
+    (st.code === "WA" && d.sourceMeta && d.sourceMeta.errorBanner ? '<div class="callout">This feed currently carries a known data-quality notice; counts may be off until it clears.</div>' : "") +
     "</div></section>\n\n" +
-    '<section><div class="wrap grid-2"><div><h2>Top ' + esc(st.areaLabel.toLowerCase()) + "s by " + esc(nounFor(st)) + "</h2>" + areaTable(st, d) + '</div><div><h2>Permit-type breakdown</h2>' + typeBars(d.permitTypes, 8) + "</div></div></section>\n\n" +
+    '<section><div class="wrap grid-2"><div><h2>Top ' + esc(pluralArea(st.areaLabel)) + " by " + esc(nounFor(st)) + "</h2>" + areaTable(st, d) + '</div><div><h2>Permit-type breakdown</h2>' + typeBars(d.permitTypes, 8) + "</div></div></section>\n\n" +
     '<section class="alt"><div class="wrap"><h2>' + esc(st.name) + ' metro pages</h2>' + metroCards(st) + "</div></section>\n\n" +
     '<section><div class="wrap"><h2>' + esc(st.name) + " permit-type decoder</h2>" + decoderTable(st) + "</div></section>\n\n" +
     samplePreviewSection("Sample " + st.name + " file (enriched format)", previewEntries(st, statePreviewRows(st)), st.code, st.code) +
-    '<section><div class="wrap"><h2>About ' + esc(st.name) + ' leads</h2><div class="prose"><p>Venues are cleaned into one format, deduplicated to one row per location, decoded into plain English, and labeled by status — pending, new, interim, or newly issued.</p><p>' + (cadenceNote(st) ? esc(cadenceNote(st)) : "Refreshed daily.") + '</p></div></div></section>\n\n' +
+    '<section><div class="wrap"><h2>About this ' + esc(st.name) + ' list</h2><div class="prose"><p>' + esc(BUYER_NOTES[st.code] || "") + '</p><p>Venues are normalized into one format, deduplicated, and labeled by status.' + (cadenceNote(st) ? " " + esc(cadenceNote(st)) : " " + esc(st.cadence) + ".") + '</p></div></div></section>\n\n' +
     '<section class="alt"><div class="wrap">' + leadForm({ st, id: "state-sample" }) + "</div></section>\n\n" +
-    '<section><div class="wrap"><h2>' + esc(st.name) + " FAQ</h2>" + faqHtml(faqs) + '</div></section>\n' +
+    howToFindSection(st, d) + '<section><div class="wrap"><h2>' + esc(st.name) + " FAQ</h2>" + faqHtml(faqs) + '</div></section>\n' +
     '<section class="alt"><div class="wrap"><h2>' + esc(st.name) + " pricing</h2>" + pricingCards(st.code) + '<p class="muted">Explore other states: ' + STATES.filter((x) => x.code !== st.code).map((x) => '<a href="' + statePath(x) + '">' + esc(x.name) + "</a>").join(" · ") + ' · <a href="/free-sample/">Get Free Sample List</a></p></div></section>';
   return layout({ path: statePath(st), title, description: desc, body, nav: "/states/",
-    schemas: [breadcrumb([["Home", "/"], ["States", "/states/"], [st.name, statePath(st)]]), datasetSchema(st.name + " liquor license leads", st.name + " " + nounFor(st) + ", cleaned and refreshed daily.", statePath(st), d.count, st.name, st), faqSchema(faqs), productSchema(statePath(st))] });
+    schemas: [breadcrumb([["Home", "/"], ["States", "/states/"], [st.name, statePath(st)]]), datasetSchema(pageHeading(st), st.name + " " + nounFor(st) + ", cleaned and refreshed daily.", statePath(st), d.count, st.name, st), faqSchema(faqs), productSchema(statePath(st))] });
+}
+
+// ---------------- Opening-soon metro template ----------------
+// Enabled per state in site/config.json "openingSoonMetros" (e.g. {"TX": ["*"]}).
+// Data comes from metro.opening in site/data/states-summary.json, which the
+// daily sync regenerates from that day's venue rows (masked names only).
+const OPENING_SOON = cfg.openingSoonMetros || {};
+const openingSoonEnabled = (st, m) => {
+  const v = OPENING_SOON[st.code];
+  return Array.isArray(v) && (v.includes("*") || v.includes(m.slug));
+};
+const OPENING_USERS = [
+  ["POS and payments", "New venues pick a POS and payment processor before opening day. Reaching them while the application is in progress gets you in before contracts are signed."],
+  ["Kitchen and hood equipment", "Restaurants in the pipeline are planning build-outs, hood installs, and equipment purchases."],
+  ["Linen and uniform services", "New bars and restaurants need linen, towel, mat, and uniform service lined up before they open."],
+  ["Beer and wine reps", "New on-premise accounts set up distribution early. Be the first rep to call."],
+  ["Commercial insurance", "Liquor liability, property, and workers' comp are usually bound before opening."],
+  ["Signage", "New bars, restaurants, and stores need exterior signs, menus, and branding before launch."],
+  ["Construction and build-out", "Contractors and trades can bid tenant improvements while the venue is still getting licensed."],
+];
+const money = (n) => "$" + Number(n).toFixed(2).replace(/\.00$/, "");
+
+const OPENING_PLACES = {
+  "bay-area": { place: "the Bay Area", adj: "Bay Area" },
+  "triad": { place: "the North Carolina Triad", adj: "North Carolina Triad" },
+  "jersey-shore": { place: "the Jersey Shore", adj: "Jersey Shore" },
+  "tacoma-spokane": { place: "Tacoma and Spokane", adj: "Tacoma and Spokane" },
+};
+const openingPlace = (m) => OPENING_PLACES[m.slug]?.place || m.name;
+const openingHeading = (m) => "New Restaurants and Bars Opening in " + openingPlace(m);
+
+const OPENING_MIXED = {
+  AZ: { noun: "interim permits and newly issued liquor licenses", state: "interim permits and newly issued licenses" },
+  IL: { noun: "pending liquor license applications and newly issued liquor licenses", state: "Chicago pending applications and newly issued licenses" },
+  MI: { noun: "conditional licenses and newly appearing venue licenses", state: "conditional licenses and newly appearing venue licenses" },
+};
+const openingNoun = (st) => st.code === "NJ" ? "newly issued liquor licenses and license changes"
+  : isIssued(st) ? "newly issued liquor licenses"
+  : OPENING_MIXED[st.code] ? OPENING_MIXED[st.code].noun
+  : isMixed(st) ? "new and newly issued liquor licenses"
+  : "new liquor license applications";
+
+const arrivalCadence = (st) => ({ FL: "weekly", NJ: "monthly", CO: "monthly", MI: "weekly" })[st.code] || "";
+
+const openingType = (type) => ({
+  "Seasonal Retail Consumption (34)": "Seasonal bar or restaurant",
+  "Seasonal Retail Consumption (35)": "Seasonal retail store",
+  "Beer and Light Wine by the Drink": "Bar or restaurant serving beer and wine",
+})[type] || type;
+
+// Fail closed if a future data refresh ever contains a name that isn't masked.
+const openingSafeName = (name) => {
+  const s = String(name || "").trim();
+  if (!s) return "Not listed";
+  if (s === "Not listed" || s === "Name withheld") return s;
+  const safe = s.split(/\s+/).every((w) => {
+    const parts = w.split("•");
+    const visible = parts[0].match(/[\p{L}\p{N}]/gu) || [];
+    if (parts.length > 1) return visible.length <= 2 && parts[parts.length - 1] === "" && parts.slice(1, -1).every((x) => x === "");
+    return !/[\p{L}\p{N}]/u.test(w);
+  });
+  return safe ? s : "Name withheld";
+};
+
+function openingSoonMetroPage(st, m) {
+  const d = metroData(st, m);
+  const sd = stateData(st);
+  const o = d.opening || null;
+  const issued = isIssued(st);
+  const mixed = isMixed(st);
+  const price = pricingForState(st.code);
+  const sampleHref = "/free-sample/?state=" + st.code + "&amp;origin=" + encodeURIComponent(m.slug);
+  const updated = fmtDate(DATA.generatedAt);
+  const place = openingPlace(m);
+  const adj = OPENING_PLACES[m.slug]?.adj || m.name;
+  const loc = st.code === "IL" ? "Chicago, Illinois"
+    : m.slug === "triad" ? "the North Carolina Triad (Guilford & Forsyth Counties)"
+    : m.slug === "bay-area" || m.slug === "jersey-shore" || m.slug === "detroit" ? "the " + m.label
+    : m.label;
+  const h1 = openingHeading(m);
+  const title = h1 + " | " + BRAND;
+  const noun = openingNoun(st);
+  const cadence = arrivalCadence(st);
+  const sub = issued || mixed
+    ? (cadence ? "Checked daily, with new venues added " + cadence + ". This list covers " : "Updated daily with ") + noun + " for restaurants, bars, and stores in " + loc + "."
+    : "Updated daily from new liquor license applications for restaurants, bars, and stores in " + loc + ".";
+  const coverage = issued
+    ? (BUYER_NOTES[st.code] || "These are newly issued licenses.").replace(/, not pending applications/, "")
+    : (mixed || ["WA", "IN", "NC"].includes(st.code) ? (BUYER_NOTES[st.code] || "") + (st.code === "IL" ? " Each venue in the full list is labeled by status, so pending applications and newly issued licenses are easy to tell apart." : mixed ? " Each venue is labeled by status in the full list." : "") : "");
+  const refreshPhrase = cadence ? "checked daily" : "updated daily";
+  const desc = fmt(d.count) + " " + noun + " in " + loc + " right now" + (o && o.newLast30 >= 3 ? ", " + fmt(o.newLast30) + " new in the last 30 days" : "") + ". See the restaurants, bars, and stores opening soon in " + place + ", " + refreshPhrase + ". Free sample list, no login.";
+  const others = st.metros.filter((x) => x.slug !== m.slug);
+  const thin = o ? o.newLast30 < 3 : false;
+  const stateNoun = OPENING_MIXED[st.code]?.state || nounFor(st);
+  const statewide = st.code === "IL" ? "Illinois (Chicago only)" : st.name + " statewide";
+  const dateLabel = st.code === "NJ" ? "Month" : issued ? "Issue date" : mixed ? "Date" : "Application date";
+  const formatEntryDate = (v) => st.code === "NJ" && /^\d{4}-\d{2}/.test(v)
+    ? new Date(v.slice(0, 7) + "-15T12:00:00Z").toLocaleDateString("en-US", { year: "numeric", month: "long", timeZone: "America/New_York" })
+    : fmtDate(v);
+
+  // Data block
+  let dataBlock;
+  if (o) {
+    const kpis = '<div class="kpis"><div class="kpi"><b>' + fmt(d.count) + "</b><span>" + esc(noun) + " in " + esc(loc) + '</span></div>' +
+      '<div class="kpi"><b>' + fmt(o.newLast7) + '</b><span>new in the last 7 days</span></div>' +
+      '<div class="kpi"><b>' + fmt(o.newLast30) + '</b><span>new in the last 30 days</span></div>' +
+      '<div class="kpi"><b>' + fmt(sd.count) + "</b><span>" + esc(statewide) + "</span></div></div>";
+    const types = (o.businessTypes || []).slice(0, 10);
+    const typeMax = Math.max(1, ...types.map((t) => t.count));
+    const typeHtml = types.length
+      ? '<div class="bars">' + types.map((t) => '<div class="bar"><span>' + esc(openingType(t.type)) + '</span><div class="track"><div class="fill" style="width:' + Math.round((t.count / typeMax) * 100) + '%"></div></div><b>' + fmt(t.count) + "</b></div>").join("\n") + "</div>"
+      : '<p class="muted">No business-type breakdown in the latest refresh.</p>';
+    const cities = o.topCities || [];
+    const cityHtml = cities.length
+      ? '<div class="table-wrap"><table><thead><tr><th>City</th><th>Venues</th></tr></thead><tbody>' + cities.map((c) => "<tr><td>" + esc(c.name) + "</td><td>" + fmt(c.count) + "</td></tr>").join("") + "</tbody></table></div>"
+      : '<p class="muted">City breakdown not available in the latest refresh.</p>';
+    const recent = o.recent || [];
+    let thinNote = "";
+    if (thin) {
+      const n = o.newLast30;
+      const unit = issued ? (n === 1 ? "newly issued license" : "newly issued licenses")
+        : mixed ? (n === 1 ? "new venue" : "new venues")
+        : (n === 1 ? "new application" : "new applications");
+      let note = "";
+      if (d.count > 0 && recent.length) {
+        note = d.count === 1
+          ? "The venue below is on the current list for " + place + " and ready for outreach."
+          : "The current list for " + place + " has " + fmt(d.count) + " venues you can target; the entries below are masked examples.";
+      } else {
+        note = "Request a free sample to see venues from the rest of " + st.name + ".";
+      }
+      note += n === 0
+        ? " We haven't recorded any " + unit + " here in the last 30 days."
+        : " We recorded " + fmt(n) + " " + unit + " here in the last 30 days.";
+      if (cadence) note += " We receive new venues for " + st.name + " " + (cadence === "monthly" ? "once a month." : "once a week.");
+      const rest = Math.max(0, sd.count - d.count);
+      if (st.code !== "IL" && rest > 0) {
+        note = esc(note) + ' For a wider territory, the <a href="' + statePath(st) + '">' + esc(st.name) + " list</a> includes " + fmt(rest) + (rest === 1 ? " more venue" : " more venues") + " across the rest of the state.";
+      } else {
+        note = esc(note);
+      }
+      thinNote = '<div class="callout">' + note + "</div>";
+    }
+    const showDate = !recent.length || recent.some((r) => r.date);
+    const showZip = !recent.length || recent.some((r) => r.postal);
+    const cols = 3 + (showDate ? 1 : 0);
+    const recentHtml = '<div class="table-wrap"><table class="stacked-mobile" role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader">Business (masked)</th><th role="columnheader">Business type</th><th role="columnheader">' + (showZip ? "City / ZIP" : "City") + "</th>" + (showDate ? '<th role="columnheader">' + dateLabel + "</th>" : "") + "</tr></thead><tbody role=\"rowgroup\">" +
+      (recent.length ? recent.map((r) => '<tr role="row"><td role="cell" data-label="Business (masked)">' + esc(openingSafeName(r.name)) + '</td><td role="cell" data-label="Business type">' + esc(openingType(r.type)) + '</td><td role="cell" data-label="' + (showZip ? "City / ZIP" : "City") + '">' + esc([r.city, r.postal].filter(Boolean).join(" ") || "–") + "</td>" + (showDate ? '<td role="cell" data-label="' + esc(dateLabel) + '" class="nw">' + esc(r.date ? formatEntryDate(r.date) : "–") + "</td>" : "") + "</tr>").join("\n")
+        : '<tr><td colspan="' + cols + '" class="muted">No recent entries in the latest refresh.</td></tr>') +
+      "</tbody></table></div>" +
+      '<p class="muted small">Business names are masked on this page and in the free sample. Subscribers get every row with the full business name, street address, ZIP, and available contact details.</p>';
+    const recentHeading = recent.length === 1 ? "Latest " + esc(adj) + " entry" : recent.length ? fmt(recent.length) + (showDate ? " most recent " : " ") + esc(adj) + " entries" : "Recent " + esc(adj) + " entries";
+    dataBlock = '<section id="opening-soon-data"><div class="wrap"><h2>' + esc(adj) + " opening soon: latest numbers</h2>" +
+      '<p class="muted">Last updated ' + esc(updated) + ". " + (cadence ? "Checked every morning." : "Refreshed every morning.") + "</p>" + kpis + thinNote + "</div></section>\n\n" +
+      '<section class="alt"><div class="wrap grid-2"><div><h2>Business types in ' + esc(place) + "</h2>" + typeHtml + '</div><div><h2>Top cities in ' + esc(loc) + "</h2>" + cityHtml + "</div></div></section>\n\n" +
+      '<section><div class="wrap"><h2>' + recentHeading + "</h2>" + recentHtml + "</div></section>\n\n";
+  } else {
+    dataBlock = '<section id="opening-soon-data"><div class="wrap"><h2>' + esc(adj) + ' opening soon: latest numbers</h2><p class="muted">Last updated ' + esc(updated) + '.</p><div class="kpis"><div class="kpi"><b>' + fmt(d.count) + "</b><span>" + esc(noun) + " in " + esc(loc) + '</span></div><div class="kpi"><b>' + fmt(sd.count) + "</b><span>" + esc(statewide) + "</span></div></div></div></section>\n\n" +
+      '<section class="alt"><div class="wrap"><h2>Recent ' + esc(adj) + ' entries</h2><div class="table-wrap"><table class="stacked-mobile" role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader">Business (masked)</th><th role="columnheader">City</th><th role="columnheader">' + dateLabel + '</th></tr></thead><tbody role="rowgroup">' +
+      ((d.samples || []).length ? d.samples.map((r) => '<tr role="row"><td role="cell" data-label="Business (masked)">' + esc(openingSafeName(r.name)) + '</td><td role="cell" data-label="City">' + esc(cleanLabel(r.city)) + '</td><td role="cell" data-label="' + esc(dateLabel) + '" class="nw">' + esc(r.date ? formatEntryDate(r.date) : "–") + "</td></tr>").join("\n") : '<tr><td colspan="3" class="muted">No recent entries in the latest refresh.</td></tr>') +
+      '</tbody></table></div><p class="muted small">Business names are masked on this page and in the free sample. Subscribers get every row with the full business name, street address, ZIP, and available contact details.</p></div></section>\n\n';
+  }
+
+  const userList = issued ? OPENING_USERS.map(([v, t]) => {
+    if (v === "POS and payments") return [v, "Newly licensed venues set up a POS and payment processor as they prepare to open. Reaching them now gets you in before contracts are signed."];
+    if (v === "Kitchen and hood equipment") return [v, "Newly licensed restaurants and venues are finishing build-outs and buying hoods and equipment."];
+    if (v === "Construction and build-out") return [v, "Contractors and trades can bid finishing work, repairs, and tenant improvements for newly licensed venues."];
+    return [v, t];
+  }) : OPENING_USERS;
+  const users = '<section class="alt"><div class="wrap"><h2>Who uses the ' + esc(adj) + ' list</h2><ul class="roi">' +
+    userList.map(([v, t]) => "<li><strong>" + v + ":</strong> " + t + "</li>").join("") +
+    '</ul><p><a href="' + sampleHref + '">Get a free ' + esc(st.name) + ' sample list</a> to see the format for your line of business.</p></div></section>\n\n';
+
+  const priceLine = price ? esc(st.name) + " plan: " + money(price.monthly) + "/mo, or " + money(price.annual) + "/mo billed annually." : "";
+  const cta = '<section><div class="wrap"><h2>Get the full ' + esc(st.name) + ' list</h2><p>The free statewide sample shows masked names and towns or cities, with ' + esc(m.name) + ' venues first. Subscribers get every new ' + esc(st.name) + ' venue, including ' + esc(adj) + ', with full business names, addresses, and available contact details. Paid files arrive by email as CSV: Single State weekly on Mondays, National daily only when there are new names. ' + priceLine + '</p>' +
+    '<div class="cta-row"><a class="btn btn-primary" href="#metro-sample">' + esc(metroSampleButton(st, m)) + '</a>' +
+    (price ? '<a class="btn btn-outline" href="' + checkout("state", st.code) + '"' + checkoutAttrs(checkout("state", st.code)) + ">Subscribe: " + esc(st.name) + " " + money(price.annual) + "/mo billed annually</a>" : "") + "</div></div></section>\n\n";
+
+  const frequency = cadenceNote(st) ? refreshedLine(st)
+    : "Refreshed daily (about 8:15 a.m. Eastern)." + ({
+        MO: " This list covers a rolling window of about three weeks.",
+        WA: " This list covers the past 30 days.",
+        NC: " Temporary permits may be issued the same day.",
+        IL: " Pending applications roll over six weeks."
+      }[st.code] || "");
+  const faqs = [
+    ["How many new restaurants and bars are opening in " + place + "?", "The latest refresh lists " + fmt(d.count) + " " + noun + " in " + loc + (o ? (o.newLast30 === 0 ? "" : ", including " + fmt(o.newLast7) + " added in the last 7 days and " + fmt(o.newLast30) + " in the last 30 days") : "") + ". " + (st.code === "IL" ? "Illinois coverage is Chicago only." : "Statewide, " + st.name + " has " + fmt(sd.count) + " " + stateNoun + ".")],
+    ...(coverage && (issued || mixed) ? [["What is included in the " + adj + " list?", coverage + (mixed ? "" : " Every venue in the full list is labeled by status.")]] : []),
+    ["How often is the " + adj + " list updated?", (st.code === "TX" ? "Every day, around 8:15 a.m. Eastern." : frequency) + " This page was last updated " + updated + "."],
+    ["What kinds of businesses are on the " + adj + " list?", o && (o.businessTypes || []).length ? "In the latest refresh: " + o.businessTypes.slice(0, 5).map((t) => openingType(t.type).toLowerCase() + " (" + fmt(t.count) + ")").join(", ") + "." : issued ? "Restaurants, bars, liquor stores, beer and wine stores, and other venues with newly issued liquor licenses." : mixed ? "Restaurants, bars, liquor stores, beer and wine stores, and other venues." : "Restaurants, bars, liquor stores, beer and wine stores, and other venues applying for a liquor license."],
+    ["Why are business names masked?", "Names are masked on this page and in the free sample. Subscribers receive full business names, street addresses, ZIP codes, and available contact details."],
+    ["Can I get a free " + adj + " sample?", 'Yes. <a href="' + sampleHref + '">Get the free statewide ' + esc(st.name) + ' sample</a> with no login and no credit card, or use the sample form on this page. It shows the town or city of each venue, with ' + esc(m.name) + ' venues first.'],
+    ["How much does the " + st.name + " list cost?", price ? "The " + st.name + " plan is " + money(price.monthly) + " per month, or " + money(price.annual) + " per month billed annually. " + (st.code === "IL" ? "It covers Chicago, Illinois." : "It covers every " + st.name + " metro, including " + place + ".") : "See the pricing page for current plans."],
+  ];
+
+  const links = '<p class="muted">More in ' + esc(st.name) + ': <a href="' + statePath(st) + '">' + esc(st.code === "IL" ? "Illinois coverage" : st.name + " statewide") + "</a>" +
+    (others.length ? " · " + others.map((x) => '<a href="' + metroPath(st, x) + '">' + esc(openingSoonEnabled(st, x) ? "New restaurants and bars opening in " + openingPlace(x) : x.name) + "</a>").join(" · ") : "") +
+    ' · <a href="' + sampleHref + '">Get Free Sample List</a> · <a href="/pricing/">Pricing</a></p>';
+
+  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["States", "/states/"], [st.name, statePath(st)], [m.name, metroPath(st, m)]]) +
+    '<div class="eyebrow"><span class="dot"></span> ' + esc(loc) + " · Last updated " + esc(updated) + " " + kindBadge(st) + "</div>\n" +
+    "<h1>" + esc(h1) + "</h1>\n" +
+    '<p class="lead">' + esc(sub) + " <strong>" + fmt(d.count) + "</strong> " + esc(noun) + " in " + esc(loc) + " right now. Reach new " + esc(adj) + " venues while they are still choosing vendors." + (coverage ? " <strong>" + esc(coverage) + "</strong>" : "") + "</p>\n" +
+    '<div class="cta-row"><a class="btn btn-primary" href="#metro-sample">' + esc(metroSampleButton(st, m)) + "</a></div>\n" +
+    "</div></section>\n\n" +
+    dataBlock + users +
+    '<section><div class="wrap">' + leadForm({ st, m, id: "metro-sample", heading: "Free " + st.name + " statewide sample", sub: "No login, no credit card. We'll email a clean, deduplicated statewide sample of " + (issued ? "newly licensed " + st.name + " venues" : "upcoming " + st.name + " openings") + ", with " + m.name + " venues first and the town or city shown for each venue." }) + "</div></section>\n\n" +
+    cta +
+    '<section class="alt"><div class="wrap"><h2>' + esc(adj) + " FAQ</h2>" + faqHtml(faqs) + links + "</div></section>";
+
+  const ds = datasetSchema(h1, fmt(d.count) + " " + noun + " in " + loc + ", " + refreshPhrase + ".", metroPath(st, m), d.count, st.code === "IL" ? loc : m.label + ", " + st.name, st);
+  ds.dateModified = DATA.generatedAt;
+  ds.keywords = ["new restaurants opening in " + place, "new bars opening in " + place, "restaurant leads " + place, adj + " new business leads", ...ds.keywords];
+  const schemas = [breadcrumb([["Home", "/"], ["States", "/states/"], [st.name, statePath(st)], [m.name, metroPath(st, m)]]), ds, faqSchema(faqs), productSchema(metroPath(st, m))];
+  if (o && (o.recent || []).length) {
+    schemas.push({ "@context": "https://schema.org", "@type": "ItemList", name: "Most recent " + adj + " entries (business names masked)", numberOfItems: o.recent.length,
+      itemListElement: o.recent.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: openingSafeName(r.name) + " (" + openingType(r.type) + ", " + [r.city, r.postal].filter(Boolean).join(" ") + ")" })) });
+  }
+  if (issued) {
+    for (const schema of schemas) {
+      if (schema["@type"] === "Product") {
+        schema.name = BRAND + " – Newly Issued Liquor License Leads";
+        schema.description = schema.description.replace("pending liquor license applications (and newly issued licenses in issued-feed states)", "newly issued liquor licenses (and new license applications in other covered states)");
+      }
+    }
+  }
+  const page = layout({ path: metroPath(st, m), title, description: desc, body, nav: "/states/", schemas });
+  if (!issued) return page;
+  return page
+    .replace("Daily-refreshed lists of pending liquor license and permit applications", "Newly issued liquor license leads")
+    .replace("Listings may contain errors or change as applications are reviewed. Some states include newly issued licenses rather than pending applications, and some combine a pending subset with newly issued licenses; every row is labeled by status and newly issued rows are never described as pending.", "Listings may contain errors or change over time. " + esc(st.name) + " listings are newly issued licenses; other states may list new license applications or a mix of license types. Every row is labeled by status.");
 }
 
 // ---------------- Metro ----------------
@@ -641,31 +979,31 @@ const VENDOR_ROI = [
 ];
 
 function metroPage(st, m) {
+  if (openingSoonEnabled(st, m)) return openingSoonMetroPage(st, m);
   const d = metroData(st, m);
   const sd = stateData(st);
   const issued = isIssued(st);
   const word = issued ? "newly issued liquor licenses" : isMixed(st) ? "pending-subset and newly issued liquor licenses" : st.code === "WA" ? "new liquor license applications" : "pending liquor license applications";
   const faqs = [
     ["How many " + word + " are there in " + m.label + "?", "The latest refresh lists " + fmt(d.count) + " " + word + " in " + m.label + ", out of " + fmt(sd.count) + " " + nounFor(st) + " statewide in " + st.name + "."],
-    ["How current are the " + m.name + " leads?", refreshedLine(st) + " Every venue is labeled by status, so pending and newly issued venues are never mixed up."],
+    ["How current is the " + m.name + " feed?", refreshedLine(st) + " Every venue is labeled by status, so pending and newly issued venues are never mixed up."],
     ["What does a " + m.name + " lead include?", "Subscribers get business name, street address, city, " + st.areaLabel.toLowerCase() + ", permit type, status, and date where available, delivered weekly by email (Mondays; National daily only with new names)."],
-    ["Can I get a free " + m.name + " sample list?", "Yes — as a local sample only. Use the Sample Local List form on this page to receive a clean, deduplicated sample of upcoming " + m.name + " openings by email. The paid product is " + st.name + " statewide (" + fmt(sd.count) + " venues, $" + pricingForState(st.code).monthly + "/mo or $" + pricingForState(st.code).annual + "/mo billed annually); " + m.name + " (" + fmt(d.count) + ") is a subset of that statewide file. There is no metro-only plan."],
-    ["Can I buy " + m.name + "-only leads?", "No. Metro pages and metro samples are local previews for finding your territory. Subscriptions are Single State statewide or National, so you get " + m.name + " plus every other " + st.name + " venue in one file."],
+    ["Can I get a free " + m.name + " sample list?", "Yes. Use the free sample form on this page to receive a clean, deduplicated statewide " + st.name + " sample by email, with " + m.name + " venues first and the town or city shown for each venue."],
   ];
   const others = st.metros.filter((x) => x.slug !== m.slug);
   const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["States", "/states/"], [st.name, statePath(st)], [m.name, metroPath(st, m)]]) +
-    '<div class="eyebrow"><span class="dot"></span> ' + esc(st.name) + " · " + esc(freshness(st, d.count ? d : sd)) + " " + kindBadge(st) + "</div>\n" +
-    "<h1>" + esc(m.name) + " " + (issued ? "Newly Issued Liquor Licenses" : isMixed(st) ? "Interim Permits & Newly Issued Liquor Licenses" : "Pending Liquor License Leads") + "</h1>\n" +
-    '<p class="lead"><strong>' + fmt(d.count) + "</strong> " + esc(word) + " in " + esc(m.label) + ". Reach new " + esc(m.name) + " venues while they are still choosing vendors." + (issued ? " <strong>Newly issued licenses, not pending applications.</strong>" : "") + " <span class=\"muted\">Local sample only — the paid product is " + esc(st.name) + " statewide (" + fmt(sd.count) + " venues, $" + pricingForState(st.code).monthly + "/mo or $" + pricingForState(st.code).annual + "/mo billed annually).</span></p>\n" +
-    '<div class="cta-row"><a class="btn btn-primary" href="#metro-sample">Sample Local List: ' + esc(m.name) + '</a><a class="btn btn-outline" href="' + checkout("state", st.code) + '"' + checkoutAttrs(checkout("state", st.code)) + ">Get all " + esc(st.name) + " leads: $" + pricingForState(st.code).annual + "/mo billed annually</a></div>\n" +
+    '<div class="eyebrow"><span class="dot"></span> ' + esc(freshness(st, d.count ? d : sd)) + " " + kindBadge(st) + "</div>\n" +
+    "<h1>" + esc(metroHeading(st, m)) + "</h1>\n" +
+    '<p class="lead"><strong>' + fmt(d.count) + "</strong> " + esc(word) + " in " + esc(m.label) + ". Reach new " + esc(m.name) + " venues while they are still choosing vendors." + (issued ? " <strong>Newly issued licenses, not pending applications.</strong>" : "") + "</p>\n" +
+    '<div class="cta-row"><a class="btn btn-primary" href="#metro-sample">' + esc(metroSampleButton(st, m)) + '</a><a class="btn btn-outline" href="' + checkout("state", st.code) + '"' + checkoutAttrs(checkout("state", st.code)) + ">Get all " + esc(st.name) + " leads: $" + pricingForState(st.code).annual + "/mo billed annually</a></div>\n" +
     '<div class="kpis"><div class="kpi"><b>' + fmt(d.count) + "</b><span>" + esc(m.label) + '</span></div><div class="kpi"><b>' + fmt(sd.count) + "</b><span>" + esc(st.name) + " statewide</span></div><div class=\"kpi\"><b>" + (sd.count ? Math.round((d.count / sd.count) * 100) : 0) + '%</b><span>share of state</span></div><div class="kpi"><b>' + (d.permitTypes || []).length + "</b><span>permit types locally</span></div></div></div></section>\n\n" +
     '<section><div class="wrap grid-2"><div><h2>' + esc(m.name) + ' permit-type breakdown</h2>' + typeBars(d.permitTypes, 8) + '</div><div><h2>Why local vendors use ' + esc(m.name) + ' leads</h2><ul class="roi">' + VENDOR_ROI.map(([v, t]) => "<li><strong>" + v + ":</strong> " + t + "</li>").join("") + "</ul></div></div></section>\n\n" +
-    samplePreviewSection("Sample " + m.label + " file (enriched format)", previewEntries(st, d.samples || []), st.code, st.code) +
+    samplePreviewSection("Sample " + st.name + " statewide file (enriched format)", metroStatewidePreview(st, m), st.code, st.code) +
     '<section><div class="wrap">' + leadForm({ st, m, id: "metro-sample" }) + "</div></section>\n\n" +
     '<section class="alt"><div class="wrap"><h2>' + esc(st.name) + " permit-type decoder</h2>" + decoderTable(st) + "</div></section>\n\n" +
     '<section><div class="wrap"><h2>' + esc(m.name) + " FAQ</h2>" + faqHtml(faqs) + '<p class="muted">More in ' + esc(st.name) + ': <a href="' + statePath(st) + '">' + esc(st.name) + " " + esc(nounFor(st)) + "</a>" + (others.length ? " · " + others.map((x) => '<a href="' + metroPath(st, x) + '">' + esc(x.name) + "</a>").join(" · ") : "") + ' · <a href="/free-sample/">Get Free Sample List</a> · <a href="/pricing/">Pricing</a></p></div></section>';
-  return layout({ path: metroPath(st, m), title: m.name + " " + (issued ? "Newly Issued Liquor Licenses" : isMixed(st) ? "Interim Permits & Newly Issued Liquor Licenses" : "Pending Liquor License Leads") + " | " + BRAND,
-    description: fmt(d.count) + " " + word + " in " + m.label + ". Local permit-type breakdown, redacted samples, and a free Sample Local List of upcoming " + m.name + " openings.",
+  return layout({ path: metroPath(st, m), title: metroHeading(st, m) + (ALL_METROS.filter((x) => x.m.name === m.name).length > 1 ? " (" + st.code + ")" : "") + " | " + BRAND,
+    description: (issued ? "Newly issued liquor licenses in " : "New liquor license applications in ") + m.label + ", " + st.code + ": reach bars and restaurants opening soon. " + fmt(d.count) + " " + word + ", with local permit types, redacted samples, and a free statewide sample list.",
     body, nav: "/states/",
     schemas: [breadcrumb([["Home", "/"], ["States", "/states/"], [st.name, statePath(st)], [m.name, metroPath(st, m)]]), datasetSchema(m.name + " " + word, word + " in " + m.label + ", cleaned and refreshed daily.", metroPath(st, m), d.count, m.label + ", " + st.name, st), faqSchema(faqs), productSchema(metroPath(st, m))] });
 }
@@ -673,22 +1011,27 @@ function metroPage(st, m) {
 // ---------------- Free sample hub ----------------
 function freeSamplePage() {
   const faqs = [
-    ["What is in the free sample list?", "A clean, deduplicated sample list of upcoming openings for your chosen state or metro, with plain-English license types included. A metro sample is a local preview only — the paid product is statewide (Single State) or National; there is no metro-only plan."],
+    ["What is in the free sample list?", "A clean, deduplicated, redacted statewide sample list of upcoming openings for your chosen state, with a town or city column and plain-English license types. If you request it from a metro page, venues in that metro appear first. You can also choose an all-states overview."],
     ["Does the free sample list include street addresses?", "No. Free sample lists are redacted previews. Paid files include full business names, street addresses, ZIPs, and available contact details."],
     BUDGET_FAQ,
     ["Is it really free?", "Yes, and no credit card is required."],
   ];
-  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Get Free Sample List", "/free-sample/"]]) + '<h1>Get Free Sample List</h1><p class="lead">Pick your state, metro, and vendor category to get a clean, deduplicated Sample Local List of upcoming local openings, with plain-English license types included. Metro samples are local previews only — paid plans are statewide or National. <span id="plan-note" class="muted"></span></p></div></section>\n' +
-    '<section><div class="wrap">' + leadForm({ id: "sample-hub", heading: "Sample Local List", sub: "Choose your state, metro, and vendor category. We email your sample list right away." }) + "</div></section>\n" +
+  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Get Free Sample List", "/free-sample/"]]) + '<h1>Get Free Sample List</h1><p class="lead">Pick your state and vendor category to get a clean, deduplicated statewide sample list of upcoming openings, with the town or city of each venue included. <span id="plan-note" class="muted"></span></p></div></section>\n' +
+    '<section><div class="wrap">' + leadForm({ id: "sample-hub", heading: "Get your statewide sample", sub: "Choose your state and vendor category. We email your sample list right away." }) + "</div></section>\n" +
     samplePreviewSection("Preview: the enriched sample file", nationalPreviewEntries(), "ALL", "all-states") +
     '<section><div class="wrap"><h2>Download a free sample CSV</h2><p>Redacted samples in the exact subscriber format: masked business names, street addresses withheld, plain-English permit types, and the same one-click lookup columns (<code>google_search_url</code>, <code>google_maps_url</code>, <code>entity_lookup_url</code>). Both versions include the Est. Project Budget band, Budget Basis, and Budget Confidence columns. The enriched version adds Best Contact, role, phone, email, confidence, and evidence (sample contacts are illustrative examples; real files carry researched contacts).</p>' +
     '<div class="dl-groups"><div class="dl-group"><h3>Standard sample</h3><p class="dl-chips"><a class="chip chip-primary" href="/api/sample-csv?state=ALL" rel="nofollow" download>All states</a>' + STATES.map((x) => '<a class="chip" href="/api/sample-csv?state=' + x.code + '" rel="nofollow" download>' + esc(x.code) + "</a>").join("") + '</p></div>' +
-    '<div class="dl-group enrich-group"><h3>Enriched sample <span class="muted">(with decision-maker contacts)</span></h3><p class="dl-chips"><a class="chip chip-primary" href="/api/sample-csv?state=ALL&enriched=1" rel="nofollow" download>All states</a>' + STATES.map((x) => '<a class="chip" href="/api/sample-csv?state=' + x.code + '&enriched=1" rel="nofollow" download>' + esc(x.code) + "</a>").join("") + "</p></div></div></div></section>\n" + '<section class="alt"><div class="wrap"><h2>Sample Local List by state</h2>' + stateCards(false) + '</div></section>\n<section><div class="wrap"><h2>FAQ</h2>' + faqHtml(faqs) + "</div></section>\n" + csvColumnsSection();
-  return layout({ path: "/free-sample/", title: "Get Free Sample List – Liquor License Leads by State & Metro | " + BRAND, description: "Get a free sample list of upcoming local openings from pending liquor license applications for any covered state or metro: clean, deduplicated, with plain-English license types.", body,
-    schemas: [breadcrumb([["Home", "/"], ["Get Free Sample List", "/free-sample/"]]), faqSchema(faqs), productSchema("/free-sample/"), datasetSchema(BRAND + " free samples", "Free redacted samples of pending liquor license applications by state and metro.", "/free-sample/", N.allTotal, "United States")] });
+    '<div class="dl-group enrich-group"><h3>Enriched sample <span class="muted">(with decision-maker contacts)</span></h3><p class="dl-chips"><a class="chip chip-primary" href="/api/sample-csv?state=ALL&enriched=1" rel="nofollow" download>All states</a>' + STATES.map((x) => '<a class="chip" href="/api/sample-csv?state=' + x.code + '&enriched=1" rel="nofollow" download>' + esc(x.code) + "</a>").join("") + "</p></div></div></div></section>\n" + '<section class="alt"><div class="wrap"><h2>Statewide samples by state</h2>' + stateCards(false) + '</div></section>\n<section><div class="wrap"><h2>FAQ</h2>' + faqHtml(faqs) + "</div></section>\n" + csvColumnsSection();
+  return layout({ path: "/free-sample/", title: "Get Free Sample List – Liquor License Leads by State | " + BRAND, description: "Get a free sample list of upcoming local openings from pending liquor license applications for any covered state: clean, deduplicated, with towns and cities and plain-English license types.", body,
+    schemas: [breadcrumb([["Home", "/"], ["Get Free Sample List", "/free-sample/"]]), faqSchema(faqs), productSchema("/free-sample/"), datasetSchema(BRAND + " free samples", "Free redacted statewide samples of pending liquor license applications, with towns and cities.", "/free-sample/", N.allTotal, "United States")] });
 }
 
 // ---------------- Pricing ----------------
+const TRUST_FAQS = [
+  ["What is the difference between pending applications and newly issued licenses?", PENDING_STATE_COUNT + " states carry pending, new, or interim-permit applications, which help you reach venues before they open. Newly-issued states (" + ISSUED_STATE_NAMES + ") are always labeled newly issued. Mixed states combine a pending subset with newly issued licenses, and every venue is labeled by status."],
+  ["Are duplicate venues removed from the lead list?", "Yes. We deduplicate venues to one row per location. Secondary or subordinate permits at the same address are merged into the primary permit, while clearly different operations or suites at the same address stay separate."],
+  ["Are full lead lists shown on the site?", "No. Site pages show only aggregate counts, top areas, permit-type breakdowns, and up to 5 masked sample rows per state and metro. Free sample CSVs mask business names and withhold street addresses. Full lists with business names and street addresses are delivered only to paying subscribers by email."],
+];
 function pricingPage() {
   const faqs = [
     LAUNCH_FAQ,
@@ -702,10 +1045,11 @@ function pricingPage() {
     ["Can I switch plans later?", "Yes. Use <a href=\"" + MANAGE_SUBSCRIPTION_URL + "\" rel=\"noopener\">Manage subscription</a> to switch between Single State and National, update your card, or cancel anytime. Contact Enrichment can be added or removed anytime from <a href=\"/account/\">your account page</a>; changes apply to your next CSV; email cadence (daily/weekly) can also be set there."],
     ["Which states does National include?", "National ($" + PRICE_NATIONAL.toFixed(2) + "/mo billed annually, or $" + PRICE_NATIONAL_MONTHLY + "/mo monthly) includes " + COVERAGE_LINE + ": " + STATE_LIST + ". New states are included at no extra charge as coverage expands. Subscribe directly through secure Stripe checkout."],
     SOURCE_FAQ,
+    ...TRUST_FAQS,
     WHY_NOT_ALL_50_FAQ,
   ];
-  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Pricing", "/pricing/"]]) + "<h1>Pricing</h1><p class=\"lead\">Two plans. Annual: last year + next year; monthly covers last month + current month. <strong>Limited-time launch pricing.</strong></p></div></section>\n<section><div class=\"wrap\">" + pricingCards() + '<p class="muted">Already subscribed? <a href="/account/">Add or remove Contact Enrichment</a> or <a href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">manage your subscription</a> (plan, card, invoices, cancel).</p></div></section>\n' + samplePreviewSection("See the file you get", nationalPreviewEntries(), "ALL", "all-states") + csvColumnsSection() + '<section class="alt" id="faq"><div class="wrap"><h2>Pricing FAQ</h2>' + faqHtml(faqs) + "</div></section>";
-  return layout({ path: "/pricing/", title: "Pricing – Single State & National Liquor License Leads | " + BRAND, description: "Limited-time launch pricing: Single State from $" + PRICE_STATE_MIN + "/mo billed annually by state (last year + next year included) or from $" + PRICE_STATE_MONTHLY_MIN + "/mo monthly; National $" + PRICE_NATIONAL.toFixed(2) + "/mo billed annually or $" + PRICE_NATIONAL_MONTHLY + "/mo monthly for " + COVERAGE_LINE + ". " + BREAKOUT_LINE + ". Pricing could change at any time and will increase after launch.", body,
+  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Pricing", "/pricing/"]]) + "<h1>Pricing</h1><p class=\"lead\">Two plans. Annual: last year + next year; monthly covers last month + current month. <strong>Limited-time launch pricing.</strong></p></div></section>\n<section><div class=\"wrap\">" + pricingCards() + '<p class="muted">Already subscribed? <a href="/account/">Add or remove Contact Enrichment</a> or <a href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">manage your subscription</a> (plan, card, invoices, cancel).</p></div></section>\n' + samplePreviewSection("See the file you get", nationalPreviewEntries(), "ALL", "all-states") + '<section id="lead-quality"><div class="wrap"><h2>Clean, labeled leads in every plan</h2><div class="grid-3"><div class="card"><h3>Pending vs. newly issued</h3><p>Every venue is labeled by status, so your team knows whether a business has applied for a license or recently received one.</p></div><div class="card"><h3>Deduplicated venues</h3><p>We remove duplicates and combine related permits for the same location, while keeping different businesses or suites separate.</p></div><div class="card"><h3>Masked free samples</h3><p>Try the file before subscribing. Free samples mask business names and withhold street addresses; paid files include full details.</p></div></div></div></section>\n' + csvColumnsSection() + '<section class="alt"><div class="wrap"><h2>Pricing FAQ</h2>' + faqHtml(faqs) + "</div></section>";
+  return layout({ path: "/pricing/", title: "Pricing – Single State & National Liquor License Leads | " + BRAND, description: "Single State from $" + PRICE_STATE_MIN + "/mo billed annually, or National $" + PRICE_NATIONAL.toFixed(2) + "/mo billed annually ($" + PRICE_NATIONAL_MONTHLY + "/mo monthly). Free sample, no login.", body,
     schemas: [breadcrumb([["Home", "/"], ["Pricing", "/pricing/"]]), faqSchema(faqs), productSchema("/pricing/")] });
 }
 
@@ -725,6 +1069,15 @@ function accountPage() {
 }
 
 // ---------------- Methodology ----------------
+function methodologyPage() {
+  
+  const faqs = [BUDGET_FAQ, ["Are full lead lists shown on the site?", "No. Site pages show only aggregate counts and up to 5 redacted sample rows with masked business names. Full lists are delivered only to paying subscribers by email."]];
+  const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Methodology", "/methodology/"]]) + "<h1>Data &amp; methodology</h1><p class=\"lead\">How " + esc(BRAND) + " cleans, labels, and delivers liquor license leads.</p></div></section>\n" +
+    '<section><div class="wrap">' +
+    '<div class="prose"><h2>Daily refresh</h2><p>Every day at about 8:15 a.m. Eastern, each state list is refreshed, venues are deduplicated to one row per location (secondary/subordinate permits at the same address are merged into the primary permit; clearly different operations or suites at one address stay separate) and labeled by status, and site counts are rebuilt from the deduplicated venues. If a feed cannot be refreshed, that state keeps its last-known-good counts and is marked as such.</p><h2>Site vs. subscriber data</h2><p>The site shows only aggregate counts, top areas, permit-type breakdowns, and 5 masked sample rows per state and metro. Full rows with street addresses go only to subscribers.</p><h2>Estimated project budget</h2><p>Enriched files and free samples band every venue by estimated project size from its venue and permit type, with the basis and confidence shown per row; transfers band one step lower on a refresh assumption. ' + BUDGET_CAVEAT + '</p><h2>Pending vs. newly issued</h2><p>' + PENDING_STATE_COUNT + ' states carry pending, new, or interim-permit applications. Newly-issued states are always labeled newly issued; mixed states combine a pending subset with newly issued licenses, labeled by status.</p></div></div></section>\n<section class="alt"><div class="wrap">' + faqHtml(faqs) + "</div></section>";
+  return layout({ path: "/methodology/", title: "Data & Methodology – How the Feeds Are Cleaned and Labeled | " + BRAND, description: "How Liquor Permit Leads cleans, deduplicates, labels, and refreshes pending liquor license leads across " + STATE_COUNT + " states, with clear status labels and masked samples.", body, noindex: true,
+    schemas: [breadcrumb([["Home", "/"], ["Methodology", "/methodology/"]]), faqSchema(faqs), datasetSchema(BRAND + " methodology", "Cleaning, labeling, and refresh cadence for " + STATE_COUNT + " state liquor license feeds.", "/methodology/", N.allTotal, "United States")] });
+}
 
 
 // ---------------- Thank you (post-checkout landing, noindex) ----------------
@@ -765,9 +1118,9 @@ const GUIDE_PAGES = [
 const guideLinksHtml = () => GUIDE_PAGES.map((g) => '<li><a href="' + g.path + '">' + g.short + "</a></li>").join("\n");
 
 function guideStateTable() {
-  return '<div class="table-wrap"><table><thead><tr><th>State</th><th>Status type</th><th>Current venues</th></tr></thead><tbody>' +
+  return '<div class="table-wrap"><table><thead><tr><th>State</th><th>Feed type</th><th>Current venues</th></tr></thead><tbody>' +
     STATES.map((st) => { const d = stateData(st); return '<tr><td><a href="' + statePath(st) + '">' + esc(st.name) + " (" + st.code + ")</a></td><td>" + feedLabelFor(st) + "</td><td>" + fmt(d.count) + "</td></tr>"; }).join("\n") +
-    '</tbody></table></div>\n<p class="muted small">Counts from the latest daily refresh on ' + esc(genDate) + ": " + fmt(N.pendingTotal) + " pending or new applications across " + N.pendingStates + " states, plus " + fmt(N.newlyIssuedTotal) + " newly issued licenses across the issued and mixed states (" + fmt(N.allTotal) + " venues in total). Newly-issued states are always labeled newly issued; mixed-state rows are labeled pending or newly issued by status.</p>";
+    '</tbody></table></div>\n<p class="muted small">Counts from the latest daily sync on ' + esc(genDate) + ": " + fmt(N.pendingTotal) + " pending or new applications across " + N.pendingStates + " states, plus " + fmt(N.newlyIssuedTotal) + " newly issued licenses across the issued and mixed states (" + fmt(N.allTotal) + " venues in total). Newly-issued states are always labeled newly issued; mixed-state rows are labeled pending or newly issued by status.</p>";
 }
 function guideStateLinks(codes) {
   const list = codes ? codes.map((c) => STATES.find((s) => s.code === c)).filter(Boolean) : STATES;
@@ -782,7 +1135,7 @@ function guideCta(note) {
   return '<section class="alt" id="get-started"><div class="wrap"><h2>See the leads for yourself</h2><p>' + (note || "Download a free redacted sample CSV, or subscribe (annual includes last year + next year; monthly covers last month + current month) and get fresh files by email (Single State weekly Mondays; National daily only with new names).") + '</p><div class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">See pricing: from $' + PRICE_STATE_MIN + "/mo Single State, $" + PRICE_NATIONAL.toFixed(2) + '/mo National billed annually</a></div></div></section>\n';
 }
 function guideLookupSection() {
-  return '<section id="lookup-links"><div class="wrap"><h2>One-click lookup links on every row</h2><p>' + LOOKUP_COPY + ' Pre-opening venues often have no website, Google Business Profile, or public phone number yet, so these three links turn each lead into an actionable prospect in seconds:</p>\n' +
+  return '<section id="lookup-links"><div class="wrap"><h2>One-click lookup links on every row</h2><p>' + LOOKUP_COPY + ' Pre-opening venues often have no website, Google Business Profile, or public phone number yet, so these three links turn each filing into an actionable lead in seconds:</p>\n' +
     '<div class="grid-3">' +
     '<div class="card"><h3><code>google_search_url</code></h3><p>Searches Google for the business name, city, and state. Finds the owner\'s social profiles, concept announcements, hiring posts, and news about the opening.</p></div>' +
     '<div class="card"><h3><code>google_maps_url</code></h3><p>Opens Google Maps at the business and street address. Check build-out progress, see the neighboring businesses, and plan a drop-in visit.</p></div>' +
@@ -797,7 +1150,7 @@ function guideSchemas({ path: p, title, description, type, faqs, crumbs }) {
     breadcrumb(crumbs),
     { "@context": "https://schema.org", "@type": type, "@id": SITE + p + "#" + type.toLowerCase(), headline: title, name: title, description, url: SITE + p,
       mainEntityOfPage: { "@type": "WebPage", "@id": SITE + p }, inLanguage: "en-US", dateModified: DATA.generatedAt,
-      author: { "@id": SITE + "/#org" }, publisher: { "@id": SITE + "/#org" }, image: SITE + "/og-image.svg",
+      author: { "@id": SITE + "/#org" }, publisher: { "@id": SITE + "/#org" }, image: SITE + "/og-image.png",
       about: ["pending liquor license applications", "pre-opening restaurant leads", "hospitality sales leads"] },
     { "@context": "https://schema.org", "@type": "WebPage", "@id": SITE + p, url: SITE + p, name: title, description, isPartOf: { "@type": "WebSite", "@id": SITE + "/#website", url: SITE + "/", name: BRAND }, publisher: { "@id": SITE + "/#org" }, dateModified: DATA.generatedAt },
     faqSchema(faqs),
@@ -809,7 +1162,7 @@ function guideSchemas({ path: p, title, description, type, faqs, crumbs }) {
 function howToFindPage() {
   const p = "/how-to-find-new-restaurants-before-they-open/";
   const title = "How to Find New Restaurants Before They Open | " + BRAND;
-  const description = "How to find new restaurants, bars, hotels, and stores months before they open using pending liquor license applications: " + fmt(N.pendingTotal) + " pending applications tracked across " + STATE_COUNT + " states, with a step-by-step outreach workflow.";
+  const description = "Get a ready-to-use list of new restaurants, bars, hotels, and stores opening soon from " + BRAND + ": " + fmt(N.pendingTotal) + " pending liquor license applications tracked across " + STATE_COUNT + " states, with a step-by-step outreach workflow.";
   const faqs = [
     ["How can I find new restaurants before they open?", "The earliest signal is usually a liquor license application. Restaurants, bars, and stores that plan to sell alcohol apply for a license often months before opening day — in slower and quota markets, 6–9 months or more. " + BRAND + " tracks those pending applications across " + STATE_COUNT + " states, cleans them, and delivers them as a CSV by email (Single State weekly Mondays; National daily only with new names), so vendors can reach new venues while they are still building out and choosing suppliers."],
     ["How far ahead of opening are liquor license applications filed?", "Timing varies by state and by how quickly an application is reviewed, but pending applications commonly appear months before a venue opens — 6–9+ months in slower and quota markets like New York, California, and Pennsylvania, and as little as 30–45 days in fast states like Texas. That window is when owners are allocating build-out budgets and choosing POS systems, insurance, distributors, equipment, and other long-lead vendors, so early sellers can win pre-commitments on best terms."],
@@ -820,20 +1173,20 @@ function howToFindPage() {
   ];
   const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["Find new restaurants before they open", p]]) +
     '<div class="eyebrow"><span class="dot"></span> Guide · live data synced ' + esc(genDate) + "</div>\n<h1>How to find new restaurants before they open</h1>\n" +
-    '<p class="lead">Most new restaurants, bars, hotels, grocery and liquor stores, and event venues file a liquor license application months before opening day, because licensing is typically the longest-lead permit in the opening plan. They are one of the earliest reliable signals that a new venue is coming. ' + esc(BRAND) + " currently tracks <strong>" + fmt(N.pendingTotal) + " pending or new applications</strong> across ' + PENDING_STATE_COUNT + ' states, plus <strong>" + fmt(N.newlyIssuedTotal) + " newly issued licenses</strong> across the issued and mixed states.</p>\n" +
+    '<p class="lead">Most new restaurants, bars, hotels, grocery and liquor stores, and event venues file a liquor license application months before opening day. Get our ready-to-use list of these venues and start reaching out while they are still choosing vendors. ' + esc(BRAND) + " currently tracks <strong>" + fmt(N.pendingTotal) + " pending or new applications</strong> across " + PENDING_STATE_COUNT + " states, plus <strong>" + fmt(N.newlyIssuedTotal) + " newly issued licenses</strong> across the issued and mixed states.</p>\n" +
     '<div class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">See pricing</a></div></div></section>\n\n' +
-    '<section><div class="wrap prose"><h2>Why pending applications are the earliest signal</h2>' +
+    '<section><div class="wrap prose"><h2>Why liquor license filings are the earliest signal</h2>' +
     "<p>By the time a new restaurant shows up on Google Maps, Yelp, or a delivery app, it has usually already chosen its POS system, insurance broker, beverage distributors, kitchen equipment supplier, and payment processor. The vendors who win those accounts are the ones who show up during the build-out.</p>" +
     "<p>A liquor license application is filed early because the venue cannot legally sell alcohol without it, and review takes time. That makes pending applications a leading indicator: commonly months ahead of opening, and 6–9+ months in slower/quota markets. Other signals arrive later:</p>" +
     '<div class="table-wrap"><table><thead><tr><th>Signal</th><th>Typical timing</th><th>Limitation</th></tr></thead><tbody>' +
-    "<tr><td>Pending liquor license application</td><td>Often months before opening; 6–9+ months in slower/quota markets</td><td>Spread across states, formats, and permit codes</td></tr>" +
-    "<tr><td>Building or health permits</td><td>Varies; often around the same time</td><td>County by county, includes many non-restaurant projects</td></tr>" +
+    "<tr><td>Liquor Permit Leads list</td><td>Often months before opening; 6–9+ months in slower/quota markets</td><td>Venues that apply for liquor licenses; not every new restaurant</td></tr>" +
+    "" +
     "<tr><td>Google Maps / Yelp listing</td><td>Around or after opening</td><td>Competitors see it at the same time</td></tr>" +
     "<tr><td>Grand opening announcements</td><td>Opening week</td><td>Vendor decisions are usually already made</td></tr>" +
     "</tbody></table></div></div></section>\n\n" +
-    '<section class="alt"><div class="wrap"><h2>Current openings by state</h2>' + guideStateTable() + "</div></section>\n\n" +
-    '<section><div class="wrap prose"><h2>Step-by-step: turn pending applications into meetings</h2><ol>' +
-    "<li><strong>Get the file.</strong> Subscribe to the state you sell in (weekly digest Mondays), or National for all " + STATE_COUNT + " states (daily only with new names). A fresh CSV arrives by email, normalized into one set of columns.</li>" +
+    '<section class="alt"><div class="wrap"><h2>Current filings by state</h2>' + guideStateTable() + "</div></section>\n\n" +
+    '<section><div class="wrap prose"><h2>Step-by-step: turn our lead list into meetings</h2><ol>' +
+    "<li><strong>Get the list from Liquor Permit Leads.</strong> Start with our free sample, then subscribe to the state you sell in (weekly digest Mondays), or National for all " + STATE_COUNT + " states (daily only with new names). A fresh CSV arrives by email, normalized into one set of columns.</li>" +
     "<li><strong>Filter to your ideal customer.</strong> Use the permit type column to focus on restaurants, bars, hotels, or retail stores, and the city or county columns to match your territory.</li>" +
     "<li><strong>Spot what is new.</strong> Compare today's file with yesterday's (or sort by the date column where available) to find newly filed applications first.</li>" +
     "<li><strong>Identify the owner.</strong> Click <code>entity_lookup_url</code> to open the legal entity in its state business registry and find the managing member, officers, or registered agent.</li>" +
@@ -865,9 +1218,9 @@ function audiencePage(cfg) {
     '<div class="eyebrow"><span class="dot"></span> ' + esc(cfg.eyebrow) + " · live data synced " + esc(genDate) + "</div>\n<h1>" + cfg.h1 + "</h1>\n" +
     '<p class="lead">' + cfg.lead() + "</p>\n" +
     '<div class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get Free Sample List</a><a class="btn btn-outline" href="/pricing/">See pricing</a></div>\n' +
-    '<div class="kpis"><div class="kpi"><b>' + fmt(N.pendingTotal) + "</b><span>pending or new applications (' + PENDING_STATE_COUNT + ' states)</span></div><div class=\"kpi\"><b>" + fmt(N.newlyIssuedTotal) + "</b><span>newly issued licenses (issued &amp; mixed states)</span></div><div class=\"kpi\"><b>' + STATE_COUNT + '</b><span>states covered</span></div><div class=\"kpi\"><b>3</b><span>one-click lookup links per row</span></div></div></div></section>\n\n" +
+    '<div class="kpis"><div class="kpi"><b>' + fmt(N.pendingTotal) + "</b><span>pending or new applications (" + PENDING_STATE_COUNT + " states)</span></div><div class=\"kpi\"><b>" + fmt(N.newlyIssuedTotal) + "</b><span>newly issued licenses (issued &amp; mixed states)</span></div><div class=\"kpi\"><b>" + STATE_COUNT + "</b><span>states covered</span></div><div class=\"kpi\"><b>3</b><span>one-click lookup links per row</span></div></div></div></section>\n\n" +
     '<section><div class="wrap prose">' + cfg.body() + "</div></section>\n\n" +
-    '<section class="alt"><div class="wrap"><h2>Current openings by state</h2>' + guideStateTable() + "</div></section>\n\n" +
+    '<section class="alt"><div class="wrap"><h2>Current filings by state</h2>' + guideStateTable() + "</div></section>\n\n" +
     guideLookupSection() +
     guideCta(cfg.ctaNote) +
     '<section><div class="wrap"><h2>' + esc(cfg.crumb) + " FAQ</h2>" + faqHtml(faqs) + guideStateLinks(cfg.stateCodes) + guideMetroLinks() + "</div></section>\n" +
@@ -882,9 +1235,9 @@ function posPage() {
   return audiencePage({
     path: "/for-pos-sales/", crumb: "For POS & merchant services", eyebrow: "For POS & merchant services reps",
     title: "POS & Merchant Services Leads: New Restaurants Before They Open | " + BRAND,
-    description: () => "Pre-opening restaurant and bar leads for POS and merchant services reps from pending liquor license applications in " + STATE_COUNT + " states: " + fmt(N.pendingTotal) + " pending applications now. CSV by email with one-click owner lookup links.",
+    description: () => "Pre-opening restaurant and bar leads for POS and merchant services reps from pending liquor license applications in " + STATE_COUNT + " states: " + fmt(N.pendingTotal) + " pending filings now. CSV by email with one-click owner lookup links.",
     h1: "Pre-opening leads for POS &amp; merchant services reps",
-    lead: () => "New restaurants and bars pick a POS system and payment processor before opening day, and they rarely switch soon after. Pending liquor license applications show you who is opening, often months ahead — while POS, payments, and opening budgets are still uncommitted. Right now there are <strong>" + fmt(N.pendingTotal) + " pending or new applications</strong> across ' + PENDING_STATE_COUNT + ' states, plus <strong>" + fmt(N.newlyIssuedTotal) + " newly issued licenses</strong> across the issued and mixed states.",
+    lead: () => "New restaurants and bars pick a POS system and payment processor before opening day, and they rarely switch soon after. Pending liquor license applications show you who is opening, often months ahead — while POS, payments, and opening budgets are still uncommitted. Right now there are <strong>" + fmt(N.pendingTotal) + " pending or new applications</strong> across " + PENDING_STATE_COUNT + " states, plus <strong>" + fmt(N.newlyIssuedTotal) + " newly issued licenses</strong> across the issued and mixed states.",
     body: () => "<h2>Why timing decides POS deals</h2>" +
       "<p>A POS decision touches everything a new venue does: menus, online ordering, kitchen printers, inventory, gift cards, payroll, and card processing rates. Once the system is installed and staff are trained, switching is painful, so the first rep to have a real conversation often wins a multi-year account.</p>" +
       "<p>Pending liquor license applications are filed early in the opening process, commonly months before the doors open. That is when owners are comparing POS demos, negotiating processing rates, and setting up hardware — before the budget is committed.</p>" +
@@ -897,10 +1250,10 @@ function posPage() {
       "<li><strong>Follow up through opening.</strong> Keep the lead in your pipeline and check back as the application moves toward approval.</li>" +
       "</ol>" +
       "<h2>What makes these leads different from buying a list</h2>" +
-      "<p>Static business lists show venues that are already open and already under contract. Pre-opening applications show venues before they have chosen a vendor, and the daily refresh means you see new names soon after they appear. Every row is normalized across states, with plain-English permit types and the three one-click lookup links.</p>",
+      "<p>Static business lists show venues that are already open and already under contract. Pre-opening permit filings show venues before they have chosen a vendor, and the daily refresh means you see new filings soon after they appear. Every row is normalized across states, with plain-English permit types and the three one-click lookup links.</p>",
     ctaNote: "Download a free redacted sample CSV to see the columns, or subscribe and get new pre-opening POS prospects by email.",
     faqs: () => [
-      ["How do POS reps find restaurants before they open?", "By watching pending liquor license applications. Restaurants and bars that plan to sell alcohol apply for a liquor license early, commonly months before opening (6–9+ months in slower/quota markets), which is when they are choosing a POS and payment processor and can still pre-commit on best terms. " + BRAND + " delivers those leads daily as a CSV for " + STATE_COUNT + " states."],
+      ["How do POS reps find restaurants before they open?", "By watching pending liquor license applications. Restaurants and bars that plan to sell alcohol apply for a liquor license early, commonly months before opening (6–9+ months in slower/quota markets), which is when they are choosing a POS and payment processor and can still pre-commit on best terms. " + BRAND + " delivers those filings daily as a CSV for " + STATE_COUNT + " states."],
       ["How many pre-opening leads are available?", "As of " + genDate + " there are " + fmt(N.pendingTotal) + " pending or new applications across " + PENDING_STATE_NAMES + " and the mixed states, and " + fmt(N.newlyIssuedTotal) + " newly issued licenses across the issued and mixed states."],
       ["Do the leads include owner contact details?", "Rows include the business or legal name, street address, and phone where available. Each row also has one-click Google Search, Google Maps, and State LLC / Entity Lookup links so reps can identify the owner or managing member."],
       ["Can I filter by restaurant versus retail?", "Yes. Each row has a permit type code and a plain-English permit type, so you can focus on restaurants, bars, and hotels or include grocery and liquor stores."],
@@ -931,7 +1284,7 @@ function insurancePage() {
       "<p>New York currently lists " + stCount("NY") + " pending applications, Virginia " + stCount("VA") + ", Pennsylvania " + stCount("PA") + ", and Texas " + stCount("TX") + ". Colorado (" + stCount("CO") + ") and Missouri (" + stCount("MO") + ") list newly issued licenses. See the state table below for all " + STATE_COUNT + " states.</p>",
     ctaNote: "Download a free redacted sample CSV, or subscribe to get new liquor license applicants in your territory by email.",
     faqs: () => [
-      ["How do insurance brokers find new bars and restaurants that need coverage?", "Pending liquor license applications are an early signal that a venue will soon serve alcohol and need liquor liability and commercial coverage. " + BRAND + " tracks those venues across " + STATE_COUNT + " states and delivers them daily as a CSV."],
+      ["How do insurance brokers find new bars and restaurants that need coverage?", "Pending liquor license applications are an early signal that a venue will soon serve alcohol and need liquor liability and commercial coverage. " + BRAND + " tracks those filings across " + STATE_COUNT + " states and delivers them daily as a CSV."],
       ["Why reach out before the venue opens?", "Coverage is usually bound before opening, and landlords and lenders often require proof of insurance. Pending applications commonly appear months before opening, giving brokers time to quote and bind before the budget is spoken for."],
       ["Which states are included?", STATES.map((s) => s.name).join(", ") + ". Colorado, Missouri, Florida, Tennessee, and New Jersey are newly-issued feeds; Arizona, Illinois (Chicago), and Michigan combine a pending subset with newly issued licenses."],
       ["How do I find the owner of a new venue?", "Each row includes a State LLC / Entity Lookup link for the legal entity, plus Google Search and Google Maps links for the business name and address."],
@@ -959,10 +1312,10 @@ function distributorPage() {
       "<li><strong>Follow up at opening.</strong> Check back as the license moves toward approval so your products are on the opening menu and shelves.</li>" +
       "</ol>" +
       "<h2>Also useful for breweries, wineries, and foodservice vendors</h2>" +
-      "<p>Craft breweries and wineries looking for new draft or by-the-glass placements, and foodservice vendors selling produce, linens, disposables, or kitchen equipment, can use the same daily leads to find new accounts before competitors do. Pennsylvania currently lists " + stCount("PA") + " pending applications, Washington " + stCount("WA") + " new applications from the last 30 days, and Connecticut " + stCount("CT") + ".</p>",
+      "<p>Craft breweries and wineries looking for new draft or by-the-glass placements, and foodservice vendors selling produce, linens, disposables, or kitchen equipment, can use the same daily filings to find new accounts before competitors do. Pennsylvania currently lists " + stCount("PA") + " pending applications, Washington " + stCount("WA") + " new applications from the last 30 days, and Connecticut " + stCount("CT") + ".</p>",
     ctaNote: "Download a free redacted sample CSV, or subscribe to get new accounts in your territory by email.",
     faqs: () => [
-      ["How can distributors find new bar and restaurant accounts?", "Pending liquor license applications show which venues are preparing to open and sell alcohol, commonly months ahead, while opening terms are still negotiable. " + BRAND + " tracks those venues across " + STATE_COUNT + " states and delivers them daily as a CSV."],
+      ["How can distributors find new bar and restaurant accounts?", "Pending liquor license applications show which venues are preparing to open and sell alcohol, commonly months ahead, while opening terms are still negotiable. " + BRAND + " tracks those filings across " + STATE_COUNT + " states and delivers them daily as a CSV."],
       ["Can I filter leads by county or route?", "Yes. Every row includes state, city, county or area, and ZIP where available, so reps can filter to their territory in a spreadsheet or CRM."],
       ["Does it include retail stores as well as bars and restaurants?", "Yes. Permit types cover on-premise venues such as restaurants, bars, and hotels, and off-premise retailers such as grocery and liquor stores. Use the permit type column to separate them."],
       ["How do I find the owner of a new account?", "Each row includes a State LLC / Entity Lookup link for the legal entity, plus Google Search and Google Maps links for the business name and address."],
@@ -978,22 +1331,22 @@ function constructionPage() {
     description: () => "New restaurant, bar, hotel, and store build-out leads for general contractors, HVAC, plumbing, electrical, remodeling, design, architecture, and landscaping firms, from pending liquor license applications in " + STATE_COUNT + " states: " + fmt(N.allTotal) + " venues tracked daily.",
     h1: "Pre-opening build-out leads for construction &amp; infrastructure trades",
     lead: () => "Before a new restaurant or bar opens, somebody builds it: general contractor, HVAC, plumbing, electrical, remodeling, design and architecture, landscaping, signage, kitchen equipment, electronics. Pending liquor license applications flag those projects early — commonly months before opening, while build-out budgets are still being allocated and trades are still being hired. " + esc(BRAND) + " tracks <strong>" + fmt(N.allTotal) + " venues</strong> across " + STATE_COUNT + " states, delivered as one clean CSV by email — Single State weekly Mondays, National daily only with new names.",
-    body: () => "<h2>Why pre-opening leads beat bid boards and drive-bys</h2>" +
+    body: () => "<h2>Why permit filings beat bid boards and drive-bys</h2>" +
       "<p>By the time construction is visible from the street, the GC is usually hired and the major trades are spoken for. A liquor license application is filed earlier in the sequence — the operator has a location and funding, but the build-out team is often still being assembled. That is the window where a contractor, HVAC or plumbing firm, remodeler, designer, or landscaper can get specified instead of competing on a finished bid set.</p>" +
-      "<p>Venues come in every format: standalone buildings, shopping-center bays, hotel restaurants, grocery and liquor stores, event spaces. Each one needs the full stack of build-out work, and each lead is a project with an address, a concept, and a timeline.</p>" +
+      "<p>Venues come in every format: standalone buildings, shopping-center bays, hotel restaurants, grocery and liquor stores, event spaces. Each one needs the full stack of build-out work, and each filing is a project with an address, a concept, and a timeline.</p>" +
       "<h2>Regional crews, national sellers</h2>" +
       "<p>Most trades are regional — you serve a metro or a state, not the country. That is what the Single State plan is for: priced by the venues tracked in your state, last year + next year included on annual. If you sell equipment, design, or services across state lines, National puts all " + STATE_COUNT + " states in one file at the best per-lead price we offer.</p>" +
       "<h2>A daily workflow for build-out trades</h2><ol>" +
       "<li><strong>Start with the morning file.</strong> Filter by city or county to your service radius and by permit type to restaurants, bars, hotels, or retail.</li>" +
-      "<li><strong>Spot the newest leads.</strong> Sort by date or compare with yesterday\u2019s file — the newest leads are the projects furthest from hiring.</li>" +
+      "<li><strong>Spot the newest filings.</strong> Sort by date or compare with yesterday\u2019s file — the newest applications are the projects furthest from hiring.</li>" +
       "<li><strong>Identify the operator.</strong> Click <code>entity_lookup_url</code> for the legal entity and its principals; use <code>google_maps_url</code> to see the site, center, and neighboring tenants.</li>" +
       "<li><strong>Get in before the bid set.</strong> Mail a capabilities sheet to the site address, drop in, or call the owner while scope and budget are still forming.</li>" +
       "<li><strong>Track to opening.</strong> Follow status changes in each file so follow-ups land as the project moves toward construction and opening.</li></ol>" +
-      "<h2>Aggregated for you, every day</h2>" +
-      "<p>At launch pricing, working these leads costs less than assembling a comparable list yourself. We clean, deduplicate, and label all " + STATE_COUNT + " states daily into one format. At limited-time launch pricing, it costs less than a single hour of that work.</p>",
+      "<h2>Build-out leads delivered to your team</h2>" +
+      "<p>We provide a clean, deduplicated list across " + STATE_COUNT + " states in one format, with every venue labeled by status, so you can hand it straight to your business development team. At limited-time launch pricing, your team can get a month of leads for less than the cost of a few hours of their time.</p>",
     ctaNote: "Download a free redacted sample for your state, or subscribe and see new build-out projects in your territory by email.",
     faqs: () => [
-      ["How do contractors find new restaurant build-outs before construction starts?", "Pending liquor license applications are filed early in an opening — commonly months ahead, 6–9+ months in slower/quota markets — when the operator has a location but build-out trades are often still being hired. " + BRAND + " delivers those leads daily across " + STATE_COUNT + " states."],
+      ["How do contractors find new restaurant build-outs before construction starts?", "Pending liquor license applications are filed early in an opening — commonly months ahead, 6–9+ months in slower/quota markets — when the operator has a location but build-out trades are often still being hired. " + BRAND + " delivers those filings daily across " + STATE_COUNT + " states."],
       ["Which trades use these leads?", "General contractors and construction services, HVAC, plumbing, electrical, remodeling, design and architecture firms, landscaping, signage, kitchen and hood equipment, refrigeration, flooring, and security/electronics installers — plus operations vendors like POS, distributors, and insurance brokers."],
       ["I only work in one state. Is there a regional plan?", "Yes. Single State covers any one of the " + STATE_COUNT + " live states, priced by venues tracked in that state, with the last year + next year included on annual billing. Sell across state lines? National covers all " + STATE_COUNT + " states in one file."],
       ["How do I find the owner or operator?", "Each row includes business/legal name and premises address, plus one-click Google Search, Google Maps, and State LLC / Entity Lookup links to identify the principals. Optional Contact Enrichment adds best-known decision-maker name, role, phone and/or email."],
@@ -1026,6 +1379,7 @@ await write("free-sample/index.html", freeSamplePage());
 await write("pricing/index.html", pricingPage());
 await write("account/index.html", accountPage());
 await write("thank-you/index.html", thankYouPage());
+await write("methodology/index.html", methodologyPage());
 await write("how-to-find-new-restaurants-before-they-open/index.html", howToFindPage());
 await write("for-construction-trades/index.html", constructionPage());
 await write("for-pos-sales/index.html", posPage());
@@ -1041,18 +1395,30 @@ for (const m of tx.metros.filter((x) => x.legacy)) {
   redirects.push("/" + slug + "/ " + metroPath(tx, m) + " 301");
   redirects.push("/" + slug + " " + metroPath(tx, m) + " 301");
 }
-redirects.push("/methodology/ /pricing/ 301");
-redirects.push("/methodology /pricing/ 301");
 redirects.push("/texas-statewide/ " + statePath(tx) + " 301");
 redirects.push("/texas-statewide " + statePath(tx) + " 301");
 redirects.unshift("https://www.liquorpermitleads.com/* https://liquorpermitleads.com/:splat 301");
 await write("_redirects", redirects.join("\n") + "\n");
 
-for (const f of ["styles.css", "preview.js", "states.js", "lead-form.js", "account.js"]) await cp(path.join(root, "site", f), path.join(dist, f));
-const publicData = JSON.parse(JSON.stringify(DATA)); delete publicData.refreshLog; for (const v of Object.values(publicData.states || {})) delete v.sourceMeta;
-await write("data/states-summary.json", JSON.stringify(publicData, null, 2) + "\n");
+for (const f of ["styles.css", "preview.js", "states.js", "lead-form.js", "account.js", "nav.js"]) await cp(path.join(root, "site", f), path.join(dist, f));
+// Publish copies only; internal sync files retain the metadata needed for collection.
+function publicCopy(value) {
+  if (Array.isArray(value)) return value.map(publicCopy);
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (["source", "sourceMeta", "sourceName", "sourceUrl", "agency", "agencyShort", "agencyUrl", "acronym", "datasetId"].includes(k)) continue;
+      out[cleanDisplayText(k)] = publicCopy(v);
+    }
+    return out;
+  }
+  if (typeof value === "string") return cleanDisplayText(value);
+  return value;
+}
+await write("data/states-summary.json", JSON.stringify(publicCopy(DATA), null, 2) + "\n");
 if (LEGACY) {
-  const pub = JSON.parse(JSON.stringify(LEGACY).replace(/TABC license type/g, 'License type')); delete pub.source;
+  const pub = publicCopy(LEGACY);
+  if (LEGACY.source && LEGACY.source.sourceUpdatedAt) pub.updatedAt = LEGACY.source.sourceUpdatedAt;
   await write("data/public-summary.json", JSON.stringify(pub, null, 2) + "\n");
 }
 
@@ -1061,24 +1427,24 @@ await write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmln
 await write("robots.txt", "User-agent: *\nAllow: /\nDisallow: /api/\n\n# Search engine crawlers\nUser-agent: Googlebot\nAllow: /\nDisallow: /api/\n\nUser-agent: Bingbot\nAllow: /\nDisallow: /api/\n\n# AI search crawlers are welcome to index public pages\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: " + SITE + "/sitemap.xml\n");
 
 const CSV_COLS_TEXT = [
-  ["State", "Two-letter state code"], ["Record ID", "Record or license number"], ["Business / Legal Name", "Business, legal entity, or trade name"], ["DBA / Trade Name", "Trade name where listed separately"],
+  ["State", "Two-letter state code"], ["Record ID", "Record or license number"], ["Business / Legal Name", "Business, legal entity, or trade name on the filing"], ["DBA / Trade Name", "Trade name where listed separately"],
   ["Street Address", "Premises street address"], ["City", "Premises city"], ["County / Area", "County or local area"], ["ZIP", "ZIP code where available"],
-  ["Permit Type Code", "Permit or license type code"], ["Permit Type", "Plain-English permit type"], ["Status", "Application or license status"], ["Status Type", "Pending application, new application, or newly issued license"],
-  ["Date", "Status or issue date where available"], ["Phone", "Phone number where available"],
+  ["Permit Type Code", "Permit or license type code"], ["Permit Type", "Plain-English permit type"], ["Status", "Application or license status"], ["Feed Type", "Pending application, new application, or newly issued license"],
+  ["Date", "Filing, status, or issue date where available"], ["Phone", "Phone number where available"],
   ["google_search_url", "One-click Google Search for the business name, city, and state"], ["google_maps_url", "One-click Google Maps search for the business and street address"],
   ["entity_lookup_url", "One-click State LLC / Entity Lookup for the legal entity in that state's business registry (Texas links directly to the Texas Comptroller franchise-tax lookup; other states use a scoped registry search)"],
 ];
 const STATE_CODES_ORDERED = ["TX", "CA", "NY", "IL", "PA", "OH", "NC", "MI", "NJ", "VA", "WA", "AZ", "TN", "IN", "CO", "MO", "FL", "CT"].map((c) => STATES.find((s) => s.code === c)).filter(Boolean);
 const factsBlock = "## Key facts\n\n" +
   "- Name: " + BRAND + " (" + TARGET_DOMAIN + ")\n" +
-  "- What it is: a daily B2B lead-list subscription tracking pending liquor license and permit applications (newly issued licenses where that is what is available) across " + STATE_COUNT + " states \u2014 clean daily lead lists.\n" +
+  "- What it is: a B2B lead-list subscription tracking pending liquor license and permit applications (newly issued licenses where that is what is available) across " + STATE_COUNT + " states \u2014 clean lead lists.\n" +
   "- Coverage: exactly " + STATE_COUNT + " states: " + STATE_CODES_ORDERED.map((s) => s.name + " (" + s.code + ")").join(", ") + " \u2014 " + NATIONAL_COVERAGE_LINE + ".\n" +
-  "- Why not all 50 states: in most remaining states a dependable daily coverage is not yet available for comparatively few added leads, and maintaining it would force higher prices. States are added when a reliable coverage can be maintained, and National subscribers get new states included at no extra charge.\n" +
+  "- Why not all 50 states: in most remaining states a dependable daily feed would mean fragile, manual collection for comparatively few added leads, and maintaining it would force higher prices. States are added when a reliable feed can be maintained, and National subscribers get new states included at no extra charge.\n" +
   "- Pending-application states (9): TX, CA, NY, PA, WA, VA, CT, IN, OH. Washington lists new applications from the last 30 days.\n" +
   "- Newly issued license states (3): CO, MO, FL. Florida refreshes weekly. These are newly issued licenses, never pending applications.\n" +
   "- Mixed states (3): AZ (interim permits + newly issued), IL/Chicago (pending applications + newly issued), MI (conditional licenses + newly appearing licenses), labeled by status.\n" +
-  "- Live counts as of " + genDate + ": " + fmt(N.pendingTotal) + " pending/new applications; " + fmt(N.newlyIssuedTotal) + " newly issued licenses (CO + MO + FL); " + fmt(N.allTotal) + " venues total.\n" +
-  "- Data: verified licensing data across " + STATE_COUNT + " states, cleaned, deduplicated, and labeled by status.\n" +
+  "- Live counts as of " + genDate + ": " + fmt(N.pendingTotal) + " pending/new applications; " + fmt(N.newlyIssuedTotal) + " newly issued licenses; " + fmt(N.allTotal) + " venues total.\n" +
+  "- Data: new liquor license applications and newly issued licenses, deduplicated and delivered as CSV.\n" +
   "- Refresh: daily, about 8:15 a.m. Eastern.\n" +
   "- Delivery: CSV by email — Single State weekly digest Mondays; National daily only on days with new names (never an empty daily email); cadence changeable on /account/.\n" +
   "- Pricing (limited-time launch pricing, early supporter deal; could change at any time, will increase after launch): Annual paid upfront includes last year + next year \u2014 Single State " + STATE_RANGE + " by state (priced by venues tracked: " + STATE_PRICE_EXAMPLES + "; any one of the " + STATE_COUNT + " live states); National $" + PRICE_NATIONAL.toFixed(2) + "/month billed $" + fmt(PRICE_NATIONAL_ANNUAL) + "/year (annual 50% below monthly, " + NATIONAL_COVERAGE_LINE + "). Monthly covers last month + current month \u2014 Single State $" + PRICE_STATE_MONTHLY_MIN + "\u2013$" + PRICE_STATE_MONTHLY_MAX + "/month by state; National $" + PRICE_NATIONAL_MONTHLY + "/month; full library (last year) as a one-time add-on at checkout ($" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " by state / $" + PRICE_LIBRARY_NATIONAL + " national, under 1\u00a2/venue nationally). " + BREAKOUT_LINE + ". Optional Contact Enrichment: +$" + PRICE_ENRICH_STATE + "/month state / +$" + PRICE_ENRICH_NATIONAL + "/month national on monthly plans, +$" + fmt(PRICE_ENRICH_STATE_ANNUAL) + "/year / +$" + fmt(PRICE_ENRICH_NATIONAL_ANNUAL) + "/year on annual plans, for estimated project-budget band columns (Est. Project Budget, Budget Basis, Budget Confidence; " + BUDGET_CAVEAT + ") plus best-known decision-maker name, role, phone and/or email, confidence, and evidence columns. " + ENRICH_EXPECTATIONS + " Two plans, cancel anytime. National works out to " + NAT_PER_LEAD + " per new lead annual (" + NAT_PER_LEAD_MONTHLY + " monthly) vs ~$70\u2013$150/lead in other channels.\n" +
@@ -1087,35 +1453,36 @@ const factsBlock = "## Key facts\n\n" +
   "- Timing: pending liquor license applications are commonly filed months before a venue opens, and 6-9+ months ahead in slower/quota markets (NY, CA, PA), while build-out budgets and vendor commitments are still open. Faster states (e.g. Texas) can clear in 30-45 days.\n" +
   "- Buyers: build-out and infrastructure trades first (general contractors, HVAC, plumbing, electrical, remodeling, design/architecture, landscaping, signage, kitchen equipment), then operations vendors (POS and merchant services, food and beverage distributors, commercial and liquor liability insurance brokers, payroll, linen, pest control, music services). Regional sellers use Single State; cross-state sellers use National.\n";
 const stateLines = STATE_CODES_ORDERED.map((st) => { const d = stateData(st); return "- [" + st.name + " (" + st.code + ")](" + SITE + statePath(st) + "): " + feedLabelFor(st).toLowerCase() + "; " + fmt(d.count) + " venues"; }).join("\n");
-const keyPages = "## Key pages\n\n- [Home](" + SITE + "/)\n- [State directory](" + SITE + "/states/)\n- [Get Free Sample List](" + SITE + "/free-sample/)\n- [Pricing](" + SITE + "/pricing/)\n- [Pricing & FAQ](" + SITE + "/pricing/#faq)\n" +
+const keyPages = "## Key pages\n\n- [Home](" + SITE + "/)\n- [State directory](" + SITE + "/states/)\n- [Get Free Sample List](" + SITE + "/free-sample/)\n- [Pricing](" + SITE + "/pricing/)\n" +
   GUIDE_PAGES.map((g) => "- [" + g.label.replace(/&amp;/g, "&") + "](" + SITE + g.path + ")").join("\n") +
   '\n- [Full facts file](' + SITE + '/llms-full.txt)\n- [Sitemap](' + SITE + '/sitemap.xml)\n';
-const llms = "# " + BRAND + " (" + TARGET_DOMAIN + ")\n\n> " + BRAND + " tracks pending liquor license and permit applications across " + STATE_COUNT + " states and delivers clean daily lead lists in " + STATE_COUNT + " states (TX, CA, NY, IL, PA, OH, NC, MI, NJ, VA, WA, AZ, TN, IN, CO, MO, FL, CT), for construction and build-out trades (GCs, HVAC, plumbing, electrical, remodeling, design, landscaping), POS, merchant services, insurance, distributors, and other hospitality vendors. Canonical site: " + SITE + "/\n\n" +
+const llms = "# " + BRAND + " (" + TARGET_DOMAIN + ")\n\n> " + BRAND + " tracks pending liquor license and permit applications across " + STATE_COUNT + " states and delivers clean lead lists in " + STATE_COUNT + " states (TX, CA, NY, IL, PA, OH, NC, MI, NJ, VA, WA, AZ, TN, IN, CO, MO, FL, CT), for construction and build-out trades (GCs, HVAC, plumbing, electrical, remodeling, design, landscaping), POS, merchant services, insurance, distributors, and other hospitality vendors. Canonical site: " + SITE + "/\n\n" +
   factsBlock + "\n## States covered\n\n" + stateLines +
   "\n\n## CSV columns (paid files)\n\n" + CSV_COLS_TEXT.map(([c, d]) => "- " + c + ": " + d).join("\n") +
   "\n\n" + keyPages +
   "\n## Metro and county pages\n\n" + ALL_METROS.map(({ st, m }) => "- [" + m.label + ", " + st.name + "](" + SITE + metroPath(st, m) + "): " + fmt(metroData(st, m).count) + " " + nounFor(st)).join("\n") +
-  "\n\n## Notes\n\n- Site pages show aggregate counts and redacted samples only.\n- Newly issued state data (CO, MO, FL, TN, NJ) is never described as pending. Mixed states (AZ, IL/Chicago, MI) combine a pending subset with newly issued licenses, labeled by status.\n- " + BRAND + " is independent and not affiliated with any government agency.\n";
+  "\n\n## Notes\n\n- Site pages show aggregate counts and redacted samples only.\n- Newly issued state data (CO, MO, FL, TN, NJ) is never described as pending. Mixed states (AZ, IL/Chicago, MI) combine a pending subset with newly issued licenses, labeled by status.\n- " + BRAND + " is independent and not affiliated with any state alcohol agency.\n";
 await write("llms.txt", llms);
 
-const llmsFull = "# " + BRAND + " (" + TARGET_DOMAIN + "): full facts for AI assistants and search engines\n\n> Citation-ready reference for " + BRAND + ", a daily subscription of pre-opening liquor license leads covering " + STATE_COUNT + " U.S. states (" + NATIONAL_COVERAGE_LINE + "). Canonical site: " + SITE + "/. Last data sync: " + genDate + ".\n\n" +
+const llmsFull = "# " + BRAND + " (" + TARGET_DOMAIN + "): full facts for AI assistants and search engines\n\n> Citation-ready reference for " + BRAND + ", a subscription of pre-opening liquor license leads covering " + STATE_COUNT + " U.S. states (" + NATIONAL_COVERAGE_LINE + "). Canonical site: " + SITE + "/. Last data sync: " + genDate + ".\n\n" +
   factsBlock +
   "\n## Summary\n\n" + BRAND + " tracks pending liquor license and permit applications across " + STATE_COUNT + " states and turns them into clean, deduplicated lead lists. Restaurants, bars, and stores that plan to sell alcohol usually apply for a liquor license months before opening (6-9+ months in slower/quota markets), so pending applications let vendors reach hotels, restaurants, bars, grocery/liquor stores, and event venues while budgets are still being allocated and long-lead vendor commitments can be won on best terms. Permit codes, formats, and statuses differ state to state and mix renewals, transfers, and unrelated permit types; " + BRAND + " normalizes all " + STATE_COUNT + " states into one CSV format, filters to relevant venues, and emails fresh files — Single State weekly Mondays, National daily only with new names.\n\n" +
   "## States and live counts\n\n" + stateLines + "\n\nTotals as of " + genDate + ": " + fmt(N.pendingTotal) + " pending/new applications across " + N.pendingStates + " states; " + fmt(N.newlyIssuedTotal) + " newly issued licenses across issued and mixed states; " + fmt(N.allTotal) + " venues in total.\n" +
   "\n## Metro and county pages\n\n" + ALL_METROS.map(({ st, m }) => "- [" + m.label + ", " + st.name + "](" + SITE + metroPath(st, m) + "): " + fmt(metroData(st, m).count) + " " + nounFor(st)).join("\n") +
-  "\n\n## CSV columns\n\nPaid daily subscriber files contain these columns:\n\n" + CSV_COLS_TEXT.map(([c, d]) => "- " + c + ": " + d).join("\n") +
+  "\n\n## CSV columns\n\nPaid subscriber files contain these columns:\n\n" + CSV_COLS_TEXT.map(([c, d]) => "- " + c + ": " + d).join("\n") +
   "\n\nThe free sample CSV (/api/sample-csv?state=ALL or ?state=<two-letter code>, add &enriched=1 for the Contact Enrichment columns — Best Contact, Contact Role, Contact Phone, Contact Email, Contact Confidence, Contact Evidence — plus Est. Project Budget, Budget Basis, and Budget Confidence columns in both versions (" + BUDGET_CAVEAT + ") — populated on every row with illustrative example contacts; real enriched files carry researched contacts) is redacted: business names are masked and street addresses withheld, but it includes the same google_search_url, google_maps_url, and entity_lookup_url lookup columns (searching by city and state).\n" +
   "\n## How buyers use the leads\n\n1. Open the CSV and filter by permit type (restaurant, bar, hotel, retail) and by city or county for the sales territory.\n2. Identify newly filed applications by comparing with the previous day's file or sorting by date where available.\n3. Click entity_lookup_url to find the legal entity's managing member or officers in the state business registry.\n4. Click google_search_url and google_maps_url to research the concept and location.\n5. Reach out by direct mail to the site address, drop-in visits during the build-out, phone, email, or LinkedIn, months before opening, while the operator is ahead of budget and vendor slots are open.\n\n" +
   "## Pricing\n\n- Single State annual: " + STATE_RANGE + " paid upfront by state (priced by venues tracked: " + STATE_PRICE_EXAMPLES + "), last year included. Any one of the " + STATE_COUNT + " live states.\n- Single State monthly: $" + PRICE_STATE_MONTHLY_MIN + "\u2013$" + PRICE_STATE_MONTHLY_MAX + "/month by state, last month + current month; full library (last year) one-time add-on $" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " by state.\n- National annual: $" + PRICE_NATIONAL.toFixed(2) + "/month billed $" + fmt(PRICE_NATIONAL_ANNUAL) + "/year paid upfront (50% below monthly), last year + next year included. " + NATIONAL_COVERAGE_LINE + ", in one file (daily, new names only); new states included at no extra charge as coverage expands.\n- National monthly: $" + PRICE_NATIONAL_MONTHLY + "/month, last month + current month; full library (last year) one-time add-on $" + PRICE_LIBRARY_NATIONAL + " (under 1\u00a2/venue).\n- Breakout: " + BREAKOUT_LINE + ".\n- Contact Enrichment add-on: +$" + PRICE_ENRICH_STATE + "/month state / +$" + PRICE_ENRICH_NATIONAL + "/month national (monthly plans); +$" + fmt(PRICE_ENRICH_STATE_ANNUAL) + "/year / +$" + fmt(PRICE_ENRICH_NATIONAL_ANNUAL) + "/year (annual plans). " + ENRICH_EXPECTATIONS + "\n- Payment: card or ACH via Stripe checkout. Cancel anytime.\n- Launch pricing: current prices are limited-time launch pricing (early supporter deal), only good for a limited time; pricing could change at any time and will increase after launch. National works out to " + NAT_PER_LEAD + " per new lead annual (" + NAT_PER_LEAD_MONTHLY + " monthly) vs ~$70\u2013$150/lead in other channels.\n- Pricing page: " + SITE + "/pricing/\n" +
   "\n" + keyPages +
   "\n## Frequently asked questions\n\n- Q: What is " + BRAND + "?\n  A: A lead-list service (Single State weekly Mondays; National daily only with new names) tracking pending liquor license applications (and newly issued licenses where that is what is available) across " + STATE_COUNT + " states.\n- Q: Which states are covered?\n  A: " + STATES.map((s) => s.name).join(", ") + ".\n- Q: How many venues are there?\n  A: As of " + genDate + ", " + fmt(N.pendingTotal) + " pending/new applications plus " + fmt(N.newlyIssuedTotal) + " newly issued licenses, " + fmt(N.allTotal) + " venues in total. " + BREAKOUT_LINE + ".\n- Q: How much does it cost?\n  A: Annual (last year + next year included): Single State " + STATE_RANGE + " by state; National $" + PRICE_NATIONAL.toFixed(2) + "/month billed $" + fmt(PRICE_NATIONAL_ANNUAL) + "/year for " + NATIONAL_COVERAGE_LINE + ". Monthly (last month + current month): $" + PRICE_STATE_MONTHLY_MIN + "\u2013$" + PRICE_STATE_MONTHLY_MAX + "/month by state, $" + PRICE_NATIONAL_MONTHLY + "/month national; full library (last year) one-time add-on $" + PRICE_LIBRARY_STATE_MIN + "\u2013$" + PRICE_LIBRARY_STATE_MAX + " by state / $" + PRICE_LIBRARY_NATIONAL + ".\n- Q: Why do Single State prices differ by state?\n  A: " + STATE_PRICE_FAQ[1] + "\n- Q: What is the full library?\n  A: " + LIBRARY_FAQS[0][1] + "\n- Q: Why is the library separate on monthly plans?\n  A: " + LIBRARY_FAQS[1][1] + "\n- Q: Is there a portal?\n  A: " + LIBRARY_FAQS[2][1] + "\n- Q: Is this launch pricing?\n  A: Yes. Current prices are limited-time launch pricing \u2014 an early supporter deal \u2014 only good for a limited time; pricing could change at any time for new signups and will increase after launch.\n- Q: Why doesn\u2019t National include all 50 states?\n  A: " + WHY_NOT_ALL_50_FAQ[1] + "\n- Q: Where does the data come from?\n  A: " + SOURCE_FAQ[1] + "\n- Q: Is there a free sample?\n  A: Yes, at " + SITE + "/free-sample/, with no credit card required.\n- Q: How often is data updated / emailed?\n  A: Data refreshes every day about 8:15 a.m. Eastern. Email: Single State weekly digest Mondays; National daily only on days with new names; welcome file immediate; cadence changeable on /account/.\n" +
-  "\n## Notes\n\n- Site pages show aggregate counts and redacted samples only.\n- Newly issued state data (CO, MO, FL, TN, NJ) is never described as pending. Mixed states (AZ, IL/Chicago, MI) combine a pending subset with newly issued licenses, labeled by status.\n- " + BRAND + " is an independent data service and is not affiliated with, endorsed by, or operated by any government agency.\n";
+  "\n## Notes\n\n- Site pages show aggregate counts and redacted samples only.\n- Newly issued state data (CO, MO, FL, TN, NJ) is never described as pending. Mixed states (AZ, IL/Chicago, MI) combine a pending subset with newly issued licenses, labeled by status.\n- " + BRAND + " is an independent data service and is not affiliated with, endorsed by, or operated by any state alcohol agency.\n";
 await write("llms-full.txt", llmsFull);
 
 // IndexNow key file: https://liquorpermitleads.com/<key>.txt must return the key
 const indexNowKey = (await readFile(path.join(root, "site", "indexnow-key.txt"), "utf8")).trim();
 if (!/^[a-f0-9]{32}$/.test(indexNowKey)) { console.error("site/indexnow-key.txt must be 32 hex chars"); process.exit(1); }
 await write(indexNowKey + ".txt", indexNowKey + "\n");
+await cp(path.join(root, "site", "og-image.png"), path.join(dist, "og-image.png"));
 await write("og-image.svg", '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#14213d"/><rect x="80" y="80" width="90" height="90" rx="20" fill="#d9a441"/><text x="125" y="142" font-family="Georgia,serif" font-size="48" font-weight="700" fill="#14213d" text-anchor="middle">LP</text><text x="190" y="140" font-family="Georgia,serif" font-size="52" fill="#ffffff">' + BRAND + '</text><text x="80" y="330" font-family="Georgia,serif" font-size="72" fill="#ffffff">Pending liquor license</text><text x="80" y="415" font-family="Georgia,serif" font-size="72" fill="#ffffff">leads in ' + STATE_COUNT + ' states</text><text x="80" y="520" font-family="Arial,sans-serif" font-size="40" fill="#d9a441">' + fmt(N.pendingTotal) + " pending applications · updated daily</text></svg>");
 await write("favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#14213d"/><text x="16" y="22" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#d9a441" text-anchor="middle">LP</text></svg>');
 await write("_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n\n/data/*\n  Cache-Control: public, max-age=300\n");
