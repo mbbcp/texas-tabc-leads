@@ -1,9 +1,10 @@
 // POST /api/sample-lead
 // Free lead-magnet capture: validates the request, stores it in Supabase
 // public.sample_leads when the service role key is configured, and emails the
-// requester a redacted state/metro summary plus the agency permit-code cheat sheet
+// requester a redacted statewide summary plus the permit-code cheat sheet
 // via Resend. Only public redacted data (dist/data/states-summary.json) is used.
 import type { Env as BaseEnv } from "../_lib/shared";
+import { STATES as STATE_META } from "../../scripts/lib/states-meta.mjs";
 
 interface Env extends BaseEnv {
   LEAD_NOTIFY_EMAIL?: string;
@@ -12,25 +13,25 @@ interface Env extends BaseEnv {
 
 const BRAND = "Liquor Permit Leads";
 
-const STATES: Record<string, { slug: string; name: string; acronym: string; agency: string; feedKind: "pending" | "newly-issued" | "mixed" }> = {
-  TX: { slug: "texas", name: "Texas", acronym: "TABC", agency: "Texas Alcoholic Beverage Commission", feedKind: "pending" },
-  CA: { slug: "california", name: "California", acronym: "CA ABC", agency: "California Department of Alcoholic Beverage Control", feedKind: "pending" },
-  NY: { slug: "new-york", name: "New York", acronym: "NY SLA", agency: "New York State Liquor Authority", feedKind: "pending" },
-  VA: { slug: "virginia", name: "Virginia", acronym: "Virginia ABC", agency: "Virginia Alcoholic Beverage Control Authority", feedKind: "pending" },
-  PA: { slug: "pennsylvania", name: "Pennsylvania", acronym: "PLCB", agency: "Pennsylvania Liquor Control Board", feedKind: "pending" },
-  CT: { slug: "connecticut", name: "Connecticut", acronym: "CT DCP", agency: "Connecticut Department of Consumer Protection, Liquor Control Division", feedKind: "pending" },
-  IN: { slug: "indiana", name: "Indiana", acronym: "Indiana ATC", agency: "Indiana Alcohol and Tobacco Commission", feedKind: "pending" },
-  WA: { slug: "washington", name: "Washington", acronym: "WSLCB", agency: "Washington State Liquor and Cannabis Board", feedKind: "pending" },
-  CO: { slug: "colorado", name: "Colorado", acronym: "CO LED", agency: "Colorado Liquor Enforcement Division", feedKind: "newly-issued" },
-  MO: { slug: "missouri", name: "Missouri", acronym: "MO ATC", agency: "Missouri Division of Alcohol and Tobacco Control", feedKind: "newly-issued" },
-  FL: { slug: "florida", name: "Florida", acronym: "FL DBPR", agency: "Florida DBPR Division of Alcoholic Beverages and Tobacco", feedKind: "newly-issued" },
-  OH: { slug: "ohio", name: "Ohio", acronym: "OH DOLC", agency: "Ohio Division of Liquor Control", feedKind: "pending" },
-  NC: { slug: "north-carolina", name: "North Carolina", acronym: "NC ABC", agency: "North Carolina Alcoholic Beverage Control Commission", feedKind: "pending" },
-  AZ: { slug: "arizona", name: "Arizona", acronym: "AZ DLLC", agency: "Arizona Department of Liquor Licenses and Control", feedKind: "mixed" },
-  IL: { slug: "illinois", name: "Illinois", acronym: "Chicago BACP", agency: "City of Chicago BACP", feedKind: "mixed" },
-  MI: { slug: "michigan", name: "Michigan", acronym: "MLCC", agency: "Michigan Liquor Control Commission", feedKind: "mixed" },
-  TN: { slug: "tennessee", name: "Tennessee", acronym: "TABC", agency: "Tennessee Alcoholic Beverage Commission", feedKind: "newly-issued" },
-  NJ: { slug: "new-jersey", name: "New Jersey", acronym: "NJ ABC", agency: "New Jersey Division of Alcoholic Beverage Control", feedKind: "newly-issued" },
+const STATES: Record<string, { slug: string; name: string; feedKind: "pending" | "newly-issued" | "mixed" }> = {
+  TX: { slug: "texas", name: "Texas", feedKind: "pending" },
+  CA: { slug: "california", name: "California", feedKind: "pending" },
+  NY: { slug: "new-york", name: "New York", feedKind: "pending" },
+  VA: { slug: "virginia", name: "Virginia", feedKind: "pending" },
+  PA: { slug: "pennsylvania", name: "Pennsylvania", feedKind: "pending" },
+  CT: { slug: "connecticut", name: "Connecticut", feedKind: "pending" },
+  IN: { slug: "indiana", name: "Indiana", feedKind: "pending" },
+  WA: { slug: "washington", name: "Washington", feedKind: "pending" },
+  CO: { slug: "colorado", name: "Colorado", feedKind: "newly-issued" },
+  MO: { slug: "missouri", name: "Missouri", feedKind: "newly-issued" },
+  FL: { slug: "florida", name: "Florida", feedKind: "newly-issued" },
+  OH: { slug: "ohio", name: "Ohio", feedKind: "pending" },
+  NC: { slug: "north-carolina", name: "North Carolina", feedKind: "pending" },
+  AZ: { slug: "arizona", name: "Arizona", feedKind: "mixed" },
+  IL: { slug: "illinois", name: "Illinois", feedKind: "mixed" },
+  MI: { slug: "michigan", name: "Michigan", feedKind: "mixed" },
+  TN: { slug: "tennessee", name: "Tennessee", feedKind: "newly-issued" },
+  NJ: { slug: "new-jersey", name: "New Jersey", feedKind: "newly-issued" },
 };
 const METROS: Record<string, Record<string, string>> = {
   TX: { houston: "Houston (Harris County)", dallas: "Dallas County", austin: "Austin (Travis County)", "san-antonio": "San Antonio (Bexar County)", "fort-worth": "Fort Worth (Tarrant County)", "el-paso": "El Paso County" },
@@ -91,7 +92,72 @@ async function loadSummary(env: Env, request: Request): Promise<any | null> {
   }
 }
 
-function summaryHtml(summary: any, state: string, metro: string, site: string): string {
+const sampleKey = (r: any) => [r.name, r.permitType, r.city, r.area, r.status, r.date].join("|");
+const fmtCount = (n: number) => Number(n).toLocaleString("en-US");
+
+function metroDefinition(state: string, metro: string): { name: string; areas: string[] } | null {
+  const def: any = STATE_META.find((x: any) => x.code === state);
+  return def?.metros?.find((m: any) => m.slug === metro) || null;
+}
+
+function statewideSampleRows(d: any, state: string, origin: string): { rows: any[]; shownLocal: number } {
+  const base: any[] = (d?.samples || []).slice(0, 5);
+  if (!origin) return { rows: base, shownLocal: 0 };
+  const metro: any = d?.metros?.[origin];
+  if (!metro) return { rows: base, shownLocal: 0 };
+  const areas = new Set((metroDefinition(state, origin)?.areas || []).map((a) => String(a).toLowerCase()));
+  const localKeys = new Set((metro.samples || []).map(sampleKey));
+  const isLocal = (r: any) => localKeys.has(sampleKey(r)) || areas.has(String(r.area || "").toLowerCase());
+
+  const seen = new Set<string>();
+  const local: any[] = [];
+  const rest: any[] = [];
+  const pool = [
+    ...(d?.samples || []),
+    ...(metro.samples || []),
+    ...Object.values(d?.metros || {}).flatMap((m: any) => m?.samples || []),
+  ];
+  for (const r of [...(metro.samples || []), ...pool]) {
+    const k = sampleKey(r);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    if (isLocal(r)) local.push(r);
+  }
+  const restSeen = new Set(local.map(sampleKey));
+  for (const r of pool) {
+    const k = sampleKey(r);
+    if (restSeen.has(k)) continue;
+    restSeen.add(k);
+    if (!isLocal(r)) rest.push(r);
+  }
+  const limit = 5;
+  const total = Math.min(limit, local.length + rest.length);
+  // Show the origin metro first, while leaving room for the rest of the state.
+  const reserved = Math.min(2, rest.length);
+  const localCount = Math.min(local.length, total - reserved);
+  const rows = [...local.slice(0, localCount), ...rest.slice(0, total - localCount)];
+  return { rows, shownLocal: localCount };
+}
+
+function originLine(d: any, state: string, origin: string, shownLocal: number): string {
+  const metro = d?.metros?.[origin];
+  if (!metro || !Number.isFinite(Number(d?.count)) || d?.count == null || metro.count == null) return "";
+  const total = Number(d.count);
+  const local = Number(metro.count);
+  if (!Number.isFinite(total) || !Number.isFinite(local)) return "";
+  const name = metro.name || metroDefinition(state, origin)?.name || METROS[state][origin];
+  const st = STATES[state].name;
+  const rest = Math.max(0, total - local);
+  if (local === 0) {
+    return "No leads in " + esc(name) + " in this refresh. This sample covers " + esc(st) + " statewide: " + fmtCount(total) + " leads, all included in the " + esc(st) + " plan.";
+  }
+  if (rest === 0) {
+    return fmtCount(local) + " in " + esc(name) + (shownLocal ? " shown first" : "") + ", and all current " + esc(st) + " leads are included in the " + esc(st) + " plan.";
+  }
+  return fmtCount(local) + " in " + esc(name) + (shownLocal ? " shown first" : "") + ", plus " + fmtCount(rest) + " more across " + esc(st) + ", all included in the " + esc(st) + " plan.";
+}
+
+function summaryHtml(summary: any, state: string, origin: string, site: string): string {
   if (state === "ALL") {
     const n = summary?.national;
     const rows = Object.entries(STATES).map(([code, s]) => {
@@ -103,21 +169,24 @@ function summaryHtml(summary: any, state: string, metro: string, site: string): 
   }
   const st = STATES[state];
   const d = summary?.states?.[state];
-  const m = metro && metro !== "statewide" ? d?.metros?.[metro] : null;
-  const scope = m ? METROS[state][metro] : st.name + " statewide";
-  const count = m ? m.count : d?.count;
-  const types: any[] = (m ? m.permitTypes : d?.permitTypes) || [];
-  const samples: any[] = (m ? m.samples : d?.samples) || [];
+  const scope = st.name + " statewide";
+  const count = d?.count;
+  const types: any[] = d?.permitTypes || [];
+  const { rows: samples, shownLocal } = statewideSampleRows(d, state, origin);
   const noun = st.feedKind === "newly-issued" ? "newly issued licenses" : st.feedKind === "mixed" ? "pending interim permits and newly issued licenses" : "pending applications";
   let html = "<p><strong>" + esc(scope) + ":</strong> " + esc(count ?? "–") + " " + noun + " in the latest refresh" + (st.feedKind === "newly-issued" ? " (newly issued, not pending applications)" : st.feedKind === "mixed" ? " (mixed feed: pending subset plus newly issued licenses, labeled by status)" : "") + ".</p>";
+  if (origin) {
+    const line = originLine(d, state, origin, shownLocal);
+    if (line) html += "<p><strong>" + line + "</strong></p>";
+  }
   if (types.length) {
     html += "<h3>Top permit types</h3><ul>" + types.slice(0, 6).map((t) => "<li>" + esc(t.type) + ": " + esc(t.count) + "</li>").join("") + "</ul>";
   }
   if (samples.length) {
-    html += "<h3>Redacted sample rows</h3><table cellpadding=\"6\" style=\"border-collapse:collapse\" border=\"1\"><tr><th>Business (masked)</th><th>Permit type</th><th>City</th><th>Status</th></tr>" +
-      samples.slice(0, 5).map((r) => "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.permitType) + "</td><td>" + esc(r.city || r.area) + "</td><td>" + esc(r.status) + "</td></tr>").join("") + "</table>";
+    html += "<h3>Redacted sample rows</h3><table cellpadding=\"6\" style=\"border-collapse:collapse\" border=\"1\"><tr><th>Business (masked)</th><th>Permit type</th><th>Town / city</th><th>Status</th></tr>" +
+      samples.slice(0, 5).map((r) => "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.permitType) + "</td><td>" + esc(r.city || r.area || "–") + "</td><td>" + esc(r.status) + "</td></tr>").join("") + "</table>";
   }
-  html += '<p>See the live page: <a href="' + site + "/states/" + st.slug + "/" + (m ? metro + "/" : "") + '">' + esc(scope) + " leads</a></p>";
+  html += '<p>See the live page: <a href="' + site + "/states/" + st.slug + '/">' + esc(scope) + " leads</a></p>";
   return html;
 }
 
@@ -150,10 +219,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const stateRaw = str(body.state, 40);
   const state = stateRaw.toUpperCase() === "ALL" ? "ALL" : STATE_NAMES[stateRaw.toLowerCase()];
   if (!state) return json({ error: "Please choose a valid state." }, 400);
-  let metro = str(body.metro, 60).toLowerCase() || "statewide";
-  if (metro !== "statewide" && metro !== "all") {
-    if (state === "ALL" || !METROS[state]?.[metro]) return json({ error: "Please choose a valid metro for that state." }, 400);
-  } else metro = "statewide";
+  // Origin only controls sort order and the email note. Every sample is statewide.
+  // Older cached forms may still send "metro"; treat it as an origin, never a filter.
+  const originRaw = (str(body.origin, 60) || str(body.metro, 60)).toLowerCase();
+  const origin = state !== "ALL" && METROS[state] && Object.prototype.hasOwnProperty.call(METROS[state], originRaw) ? originRaw : "";
+  const metro = origin || "statewide";
   const vendorRaw = str(body.vendor_type, 40).toLowerCase();
   const vendor = vendorRaw && VENDORS.has(vendorRaw) ? vendorRaw : vendorRaw ? "other" : null;
   const source = str(body.source_page, 200) || null;
@@ -179,10 +249,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     try {
       const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, "");
       const summary = await loadSummary(env, request);
-      const place = state === "ALL" ? "all 18 states" : metro !== "statewide" ? METROS[state][metro] : STATES[state].name;
+      const place = state === "ALL" ? "all 18 states" : STATES[state].name + " statewide";
       const notify = env.LEAD_NOTIFY_EMAIL || "breezelichen87@mail.grokbot.com";
       const html = '<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><h2>Your free ' + esc(place) + " sample list from " + BRAND + "</h2>" +
-        summaryHtml(summary, state, metro, site) + decoderHtml(state) +
+        summaryHtml(summary, state, origin, site) + decoderHtml(state) +
         "<p>Free sample lists are clean, deduplicated, and redacted, with license types shown in plain English. Subscribers receive every row with full business names, street addresses, and available contact details, delivered by email — Single State weekly Mondays, National daily only with new names. " +
         '<a href="' + site + '/pricing/">See plans</a>.</p><p>— ' + BRAND + "</p></div>";
       const payload: Record<string, unknown> = {
@@ -212,4 +282,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   });
 };
 
-export const onRequestGet: PagesFunction<Env> = async () => json({ error: "POST a JSON body with email, state, and metro." }, 405);
+export const onRequestGet: PagesFunction<Env> = async () => json({ error: "POST a JSON body with email and state." }, 405);

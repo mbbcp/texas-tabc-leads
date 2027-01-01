@@ -8,24 +8,44 @@
   if(note&&plan==='state') note.innerHTML='Want one state? <a href="/pricing/">Subscribe to Single State (from $9.99/mo billed annually by state, last year + next year included)</a> and choose your state. Or request a free sample below.';
   forms.forEach(function(form){
     var stateSel=form.querySelector('select[name=state]');
-    var metroSel=form.querySelector('select[name=metro]');
+    var originField=form.querySelector('input[name=origin]');
     var status=form.querySelector('.form-status');
     var src=form.querySelector('input[name=source_page]');
     if(src) src.value=location.pathname+(plan?'?plan='+plan:'');
     if(plan==='national'&&stateSel&&!form.getAttribute('data-state')) stateSel.value='ALL';
-    function filterMetros(){
-      if(!stateSel||!metroSel) return;
-      var st=stateSel.value;
-      var keep=false;
-      Array.prototype.forEach.call(metroSel.options,function(o){
-        if(o.value==='statewide'){o.hidden=false;return;}
-        var show=!st||st==='ALL'||o.getAttribute('data-state')===st;
-        o.hidden=!show;
-        if(show&&o.selected) keep=true;
-      });
-      if(!keep) metroSel.value='statewide';
+    if(stateSel&&!form.getAttribute('data-state')){
+      var qState=(params.get('state')||'').trim().toUpperCase();
+      if(qState){
+        Array.prototype.forEach.call(stateSel.options,function(o){if(o.value&&o.value===qState) stateSel.value=o.value;});
+      }
+      var qOrigin=(params.get('origin')||params.get('metro')||'').trim().toLowerCase();
+      if(qOrigin&&originField&&originField.getAttribute('data-metros')){
+        try{
+          var known=JSON.parse(originField.getAttribute('data-metros'));
+          var selected=stateSel.value;
+          if(known[selected]&&Object.prototype.hasOwnProperty.call(known[selected],qOrigin)){
+            originField.value=qOrigin;
+            originField.defaultValue=qOrigin;
+            originField.setAttribute('data-state',selected);
+            originField.setAttribute('data-metro-name',known[selected][qOrigin]);
+            var heading=form.parentNode.querySelector('h2');
+            if(heading) heading.textContent='Get the free '+stateSel.options[stateSel.selectedIndex].textContent.replace(/ \((newly issued|interim \+ newly issued)\)$/,'')+' sample';
+          }
+        }catch(err){}
+      }
     }
-    if(stateSel){stateSel.addEventListener('change',filterMetros);filterMetros();}
+    function currentOrigin(){
+      return originField&&stateSel&&originField.value&&originField.getAttribute('data-state')===stateSel.value?originField.value:'';
+    }
+    function updateSampleButton(){
+      var submit=form.querySelector('button[type=submit]');
+      if(!submit||!originField||!originField.defaultValue||!stateSel) return;
+      if(currentOrigin()){
+        var stName=stateSel.options[stateSel.selectedIndex].textContent.replace(/ \((newly issued|interim \+ newly issued)\)$/,'');
+        submit.textContent='Get the free '+stName+' sample ('+originField.getAttribute('data-metro-name')+' first)';
+      }else submit.textContent='Get Free Sample List';
+    }
+    if(stateSel){stateSel.addEventListener('change',updateSampleButton);updateSampleButton();}
     form.addEventListener('submit',function(e){
       e.preventDefault();
       var email=(form.querySelector('input[name=email]')||{}).value||'';
@@ -34,7 +54,7 @@
       var payload={
         email:email.trim(),
         state:stateSel.value,
-        metro:metroSel?metroSel.value:'statewide',
+        origin:currentOrigin(),
         vendor_type:(form.querySelector('select[name=vendor_type]')||{}).value||'',
         source_page:src?src.value:location.pathname,
         company_website:(form.querySelector('input[name=company_website]')||{}).value||''
@@ -46,7 +66,7 @@
       fetch(form.getAttribute('action')||'/api/sample-lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
         .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
         .then(function(res){
-          if(res.ok){status.textContent=res.j.message||'Thanks! Check your inbox for your free sample list.';status.className='form-status ok';form.reset();filterMetros();}
+          if(res.ok){status.textContent=res.j.message||'Thanks! Check your inbox for your free sample list.';status.className='form-status ok';form.reset();updateSampleButton();}
           else{status.textContent=(res.j&&res.j.error)||'Something went wrong. Please try again.';status.className='form-status err';}
         })
         .catch(function(){status.textContent='Network error. Please try again.';status.className='form-status err';})
