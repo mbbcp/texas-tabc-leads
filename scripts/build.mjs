@@ -17,7 +17,7 @@ const cfg = JSON.parse(await readFile(path.join(root, "site", "config.json"), "u
 // Content-hash versioned asset URLs: unversioned /lead-form.js + /styles.css
 // let browsers run a stale cached script against new markup (toggle moved,
 // card text never updated). Hash changes only when the file changes.
-const ASSET_V = Object.fromEntries(["styles.css", "preview.js", "states.js", "lead-form.js", "account.js"].map((f) =>
+const ASSET_V = Object.fromEntries(["styles.css", "preview.js", "states.js", "lead-form.js", "account.js", "nav.js"].map((f) =>
   [f, createHash("sha256").update(readFileSync(path.join(root, "site", f))).digest("hex").slice(0, 8)]));
 const asset = (f) => "/" + f + "?v=" + ASSET_V[f];
 const SITE = (process.env.SITE_URL || cfg.siteUrl).replace(/\/$/, "");
@@ -209,6 +209,13 @@ const org = {
   description: "Lead lists tracking pending liquor license and permit applications (and newly issued licenses where that is what is available) across " + COVERAGE_LINE + " \u2014 clean lead lists for hospitality vendors.",
 };
 
+function mobileHeader(navItems, nav) {
+  return '<a class="btn btn-primary mobile-sample" href="/free-sample/">Free sample</a>\n' +
+    '<details class="mobile-menu"><summary aria-expanded="false" aria-controls="mobile-menu-links"><span class="menu-icon" aria-hidden="true"></span><span class="menu-open">Menu</span><span class="menu-close">Close</span></summary>\n' +
+    '<nav class="mobile-menu-links" id="mobile-menu-links" aria-label="Mobile">\n' +
+    navItems.filter(([h]) => h !== "/free-sample/").map(([h, t]) => '<a href="' + h + '"' + (nav === h ? ' aria-current="page"' : "") + ">" + t + "</a>").join("\n") +
+    '\n<a href="/pricing/">Subscribe</a>\n<a href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">Manage subscription</a>\n</nav></details>\n';
+}
 function layout({ path: p, title, description, body, schemas = [], nav = p, noindex = false, scripts = [] }) {
   const url = SITE + p;
   if (!noindex) pages.push({ path: p, title, description });
@@ -226,7 +233,7 @@ function layout({ path: p, title, description, body, schemas = [], nav = p, noin
 schemas.map(jsonLd).join("\n") + '\n</head>\n<body>\n<a class="skip" href="#main">Skip to content</a>\n' +
 '<header class="site"><div class="wrap nav">\n<a class="brand" href="/"><span class="mark">LP</span><span>' + esc(BRAND) + "<small>Pre-opening liquor license leads</small></span></a>\n" +
 '<nav class="main" aria-label="Main">\n' + navItems.map(([h, t]) => '<a href="' + h + '"' + (nav === h ? ' aria-current="page"' : "") + ">" + t + "</a>").join("\n") +
-'\n<a class="btn btn-outline" href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">Manage subscription</a>\n<a class="btn btn-primary" href="/pricing/">Subscribe</a>\n</nav>\n</div></header>\n<main id="main">\n' + body + "\n</main>\n" +
+'\n<a class="btn btn-outline" href="' + MANAGE_SUBSCRIPTION_URL + '" rel="noopener">Manage subscription</a>\n<a class="btn btn-primary" href="/pricing/">Subscribe</a>\n</nav>\n' + mobileHeader(navItems, nav) + '</div></header>\n<main id="main">\n' + body + "\n</main>\n" +
 '<footer class="site"><div class="wrap">\n<div class="foot-grid">\n' +
 "<div><h4>" + esc(BRAND) + "</h4><p>Daily-refreshed lists of pending liquor license and permit applications for hospitality vendors: POS, distributors, insurance, commercial kitchen equipment, merchant services, signage, and more.</p></div>\n" +
 '<div><h4>States</h4><ul>\n' + STATES.map((st) => '<li><a href="' + statePath(st) + '">' + st.name + (isIssued(st) ? " (newly issued)" : isMixed(st) ? " (interim + newly issued)" : "") + "</a></li>").join("\n") +
@@ -235,7 +242,7 @@ schemas.map(jsonLd).join("\n") + '\n</head>\n<body>\n<a class="skip" href="#main
 '<div><h4>Texas metros</h4><ul>\n' + STATES[0].metros.map((m) => '<li><a href="' + metroPath(STATES[0], m) + '">' + (openingSoonEnabled(STATES[0], m) ? "New restaurants and bars opening in " + esc(m.name) : esc(m.name) + " pending applications") + "</a></li>").join("\n") +
 '\n<li><a href="/states/texas/">Texas statewide</a></li></ul></div>\n' +
 "</div>\n<p class=\"legal\">" + esc(BRAND) + " is an independent data service and is not affiliated with, endorsed by, or operated by any government agency. Listings may contain errors or change as applications are reviewed. Some states include newly issued licenses rather than pending applications, and some combine a pending subset with newly issued licenses; every row is labeled by status and newly issued rows are never described as pending. Use lead data in compliance with applicable marketing, privacy, and anti-spam laws. &copy; " + new Date().getFullYear() + " " + esc(BRAND) + ".</p>\n</div></footer>\n" +
-'<script src="' + asset("lead-form.js") + '" defer><\/script>\n' + scripts.map((s) => '<script src="' + asset(s.replace(/^\//, "")) + '" defer><\/script>').join("\n") + "\n</body>\n</html>\n";
+'<script src="' + asset("lead-form.js") + '" defer><\/script>\n' + scripts.map((s) => '<script src="' + asset(s.replace(/^\//, "")) + '" defer><\/script>').join("\n") + "" + '<script src="' + asset("nav.js") + '" defer><\/script>' + "\n</body>\n</html>\n";
 }
 
 const faqSchema = (faqs) => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } })) });
@@ -334,7 +341,7 @@ function csvPreview(entries) {
       '<td class="enrich nw">' + esc(phone || "–") + "</td>" +
       '<td class="enrich nw">' + esc(email || "–") + "</td></tr>";
   }).join("\n");
-  return '<div class="table-wrap csv-preview"><table>' +
+  return '<div class="table-wrap csv-preview" tabindex="0" role="region" aria-label="Sample CSV preview"><table>' +
     '<thead><tr class="group-row"><th colspan="6">Every plan — lead file</th><th colspan="5" class="enrich-head">+ Contact Enrichment add-on</th></tr>' +
     "<tr><th>State</th><th>Date</th><th>Business (masked in sample)</th><th>Permit type</th><th>City</th><th>Status</th>" +
     '<th class="enrich-head">Est. Project Budget</th><th class="enrich-head">Best Contact</th><th class="enrich-head">Role</th><th class="enrich-head">Phone</th><th class="enrich-head">Email</th></tr></thead>' +
@@ -549,16 +556,22 @@ function homePage() {
     ["How often will I get email?", "Data refreshes every day at about 8:15 a.m. Eastern. Single State plans get a weekly digest every Monday with the full window file and new-this-week names tagged; National gets a daily update only on days with new names — never a daily email with nothing new. Your first (welcome) file comes right after checkout regardless. Change cadence anytime on your account page."],
     ["How often is the data updated?", "The site and subscriber files refresh every day at about 8:15 a.m. Eastern. If a state's data is temporarily unavailable, its last-known-good counts stay up until it recovers."],
   ];
-  const body = '<section class="hero"><div class="wrap hero-grid">\n<div>\n<div class="eyebrow"><span class="dot"></span> Pre-opening liquor license leads</div>\n' +
+  const body = '<section class="hero home-hero"><div class="wrap home-hero-inner">\n' +
     "<h1>New liquor license applications and pre-opening restaurant leads</h1>\n" +
-    '<p class="lead">Pre-vetted, highly targeted leads: daily-refreshed lists of pending liquor license applications — hotels, restaurants, bars, grocery and liquor stores, and event venues that have committed to a location but not yet to their vendors. Licensing is the longest-lead permit in an opening, so these operators surface months before doors open (6–9+ months in slower markets like NY, CA, and PA), while build-out budgets are still being allocated and long-lead contracts can still be won on best terms. These operators have budget and willingness to spend, opening in the next 1\u20139 months \u2014 there is no more qualified lead than that. Launch pricing will increase; the low price is an early-supporter deal, not a reflection of lead quality. <strong>' + fmt(TOTAL_RECORDS) + ' venues in the process of opening right now</strong> \u2014 <strong>' + fmt(NEW30) + ' new in the last 30 days (' + NEW30_PCT + '% current month)</strong> plus a <strong>' + fmt(LIBRARY_RECORDS) + '-venue full library (last year) (' + LIBRARY_PCT + '%)</strong> of open applications and newly issued licenses.</p>\n' +
+    '<p class="lead">Reach new restaurants, bars, and stores before they open and choose their vendors.</p>\n' +
+    '<div class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get a free sample — no login</a><a class="btn btn-outline" href="/pricing/">See pricing</a></div>\n' +
+    '</div></section>\n\n' +
+    '<section class="home-overview"><div class="wrap hero-grid"><div>\n<h2>Reach new venues while they are still choosing vendors</h2>\n' +
+    '<p>Pre-vetted, highly targeted leads: daily-refreshed lists of pending liquor license applications — hotels, restaurants, bars, grocery and liquor stores, and event venues that have committed to a location but not yet to their vendors.</p><p>Licensing is the longest-lead permit in an opening, so these operators surface months before doors open (6–9+ months in slower markets like NY, CA, and PA), while build-out budgets are still being allocated and long-lead contracts can still be won on best terms.</p><p>These operators have budget and willingness to spend, opening in the next 1\u20139 months \u2014 there is no more qualified lead than that.</p><p>Launch pricing will increase; the low price is an early-supporter deal, not a reflection of lead quality.</p><p><strong>' + fmt(TOTAL_RECORDS) + ' venues in the process of opening right now</strong> \u2014 <strong>' + fmt(NEW30) + ' new in the last 30 days (' + NEW30_PCT + '% current month)</strong> plus a <strong>' + fmt(LIBRARY_RECORDS) + '-venue full library (last year) (' + LIBRARY_PCT + '%)</strong> of open applications and newly issued licenses.</p>\n' +
     '<p class="coverage-line">Most of the US market where new venues open, in one file.</p>\n' +
     '<p class="muted">We clean and label new venues every day and deliver them in one consistent file, ready for your sales team. At launch pricing, it\u2019s an easy yes.</p>\n' +
-    '<div class="cta-row"><a class="btn btn-primary" href="/free-sample/">Get a free sample for your territory</a><a class="btn btn-outline" href="/pricing/">Single State from $' + PRICE_STATE_MIN + '/mo · National $' + PRICE_NATIONAL.toFixed(2) + '/mo billed annually</a></div>\n<p class="muted">Free sample by state, metro, and vendor category. No credit card. Paid files arrive by email — Single State weekly Mondays, National daily only with new names; annual plans include last year + next year, monthly plans cover last month + current month. Cancel anytime. <strong>Limited-time launch pricing \u2014 could change at any time; after launch, pricing will increase.</strong></p>\n</div>\n' +
+    '<p><a href="/pricing/">Single State from $' + PRICE_STATE_MIN + '/mo · National $' + PRICE_NATIONAL.toFixed(2) + '/mo billed annually</a></p>\n<p class="muted">Free sample by state, metro, and vendor category. No credit card. Paid files arrive by email — Single State weekly Mondays, National daily only with new names; annual plans include last year + next year, monthly plans cover last month + current month. Cancel anytime. <strong>Limited-time launch pricing \u2014 could change at any time; after launch, pricing will increase.</strong></p>\n' +
+    '</div>\n' +
     '<aside class="stat-card" aria-label="Live national counts"><div class="big">' + fmt(TOTAL_RECORDS) + '</div><div class="lbl">venues opening or just opened</div>\n<div class="mini-stats">\n' +
     "<div><b>" + fmt(NEW30) + "</b><span>new last 30 days (" + NEW30_PCT + "% current month)</span></div>\n<div><b>" + fmt(LIBRARY_RECORDS) + "</b><span>full library (last year) (" + LIBRARY_PCT + "%)</span></div>\n" +
     "<div><b>" + fmt(N.pendingTotal) + "</b><span>open applications</span></div>\n<div><b>" + fmt(N.newlyIssuedTotal) + "</b><span>newly issued licenses</span></div>\n</div>\n" +
-    '<p class="src">Synced ' + esc(genDate) + ".</p></aside>\n</div></section>\n\n" +
+    '<p class="src">Synced ' + esc(genDate) + ".</p></aside>\n" +
+    '</div></section>\n\n' +
     '<section class="alt" id="states"><div class="wrap"><div class="section-head"><h2>Live counts by state</h2><p class="muted">Pending application states are labeled separately from newly issued license states. Pick a state to see top counties and metros, the permit-type decoder, and redacted samples.</p></div>\n' +
     stateCards(true) + '\n<p class="muted"><a href="/states/">Browse the full state directory →</a></p></div></section>\n\n' +
     '<section><div class="wrap"><div class="section-head"><h2>Who this is for</h2><p class="muted">A new bar or restaurant buys almost everything before it opens — standalone or in a shopping center. If you sell into the build-out or the operation, these filings are your earliest pipeline.</p></div><div class="grid-2">\n' +
@@ -855,8 +868,8 @@ function openingSoonMetroPage(st, m) {
     const showDate = !recent.length || recent.some((r) => r.date);
     const showZip = !recent.length || recent.some((r) => r.postal);
     const cols = 3 + (showDate ? 1 : 0);
-    const recentHtml = '<div class="table-wrap"><table><thead><tr><th>Business (masked)</th><th>Business type</th><th>' + (showZip ? "City / ZIP" : "City") + "</th>" + (showDate ? "<th>" + dateLabel + "</th>" : "") + "</tr></thead><tbody>" +
-      (recent.length ? recent.map((r) => "<tr><td>" + esc(openingSafeName(r.name)) + "</td><td>" + esc(openingType(r.type)) + "</td><td>" + esc([r.city, r.postal].filter(Boolean).join(" ") || "–") + "</td>" + (showDate ? '<td class="nw">' + esc(r.date ? formatEntryDate(r.date) : "–") + "</td>" : "") + "</tr>").join("\n")
+    const recentHtml = '<div class="table-wrap"><table class="stacked-mobile" role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader">Business (masked)</th><th role="columnheader">Business type</th><th role="columnheader">' + (showZip ? "City / ZIP" : "City") + "</th>" + (showDate ? '<th role="columnheader">' + dateLabel + "</th>" : "") + "</tr></thead><tbody role=\"rowgroup\">" +
+      (recent.length ? recent.map((r) => '<tr role="row"><td role="cell" data-label="Business (masked)">' + esc(openingSafeName(r.name)) + '</td><td role="cell" data-label="Business type">' + esc(openingType(r.type)) + '</td><td role="cell" data-label="' + (showZip ? "City / ZIP" : "City") + '">' + esc([r.city, r.postal].filter(Boolean).join(" ") || "–") + "</td>" + (showDate ? '<td role="cell" data-label="' + esc(dateLabel) + '" class="nw">' + esc(r.date ? formatEntryDate(r.date) : "–") + "</td>" : "") + "</tr>").join("\n")
         : '<tr><td colspan="' + cols + '" class="muted">No recent entries in the latest refresh.</td></tr>') +
       "</tbody></table></div>" +
       '<p class="muted small">Business names are masked on this page and in the free sample. Subscribers get every row with the full business name, street address, ZIP, and available contact details.</p>';
@@ -867,8 +880,8 @@ function openingSoonMetroPage(st, m) {
       '<section><div class="wrap"><h2>' + recentHeading + "</h2>" + recentHtml + "</div></section>\n\n";
   } else {
     dataBlock = '<section id="opening-soon-data"><div class="wrap"><h2>' + esc(adj) + ' opening soon: latest numbers</h2><p class="muted">Last updated ' + esc(updated) + '.</p><div class="kpis"><div class="kpi"><b>' + fmt(d.count) + "</b><span>" + esc(noun) + " in " + esc(loc) + '</span></div><div class="kpi"><b>' + fmt(sd.count) + "</b><span>" + esc(statewide) + "</span></div></div></div></section>\n\n" +
-      '<section class="alt"><div class="wrap"><h2>Recent ' + esc(adj) + ' entries</h2><div class="table-wrap"><table><thead><tr><th>Business (masked)</th><th>City</th><th>' + dateLabel + '</th></tr></thead><tbody>' +
-      ((d.samples || []).length ? d.samples.map((r) => "<tr><td>" + esc(openingSafeName(r.name)) + "</td><td>" + esc(cleanLabel(r.city)) + '</td><td class="nw">' + esc(r.date ? formatEntryDate(r.date) : "–") + "</td></tr>").join("\n") : '<tr><td colspan="3" class="muted">No recent entries in the latest refresh.</td></tr>') +
+      '<section class="alt"><div class="wrap"><h2>Recent ' + esc(adj) + ' entries</h2><div class="table-wrap"><table class="stacked-mobile" role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader">Business (masked)</th><th role="columnheader">City</th><th role="columnheader">' + dateLabel + '</th></tr></thead><tbody role="rowgroup">' +
+      ((d.samples || []).length ? d.samples.map((r) => '<tr role="row"><td role="cell" data-label="Business (masked)">' + esc(openingSafeName(r.name)) + '</td><td role="cell" data-label="City">' + esc(cleanLabel(r.city)) + '</td><td role="cell" data-label="' + esc(dateLabel) + '" class="nw">' + esc(r.date ? formatEntryDate(r.date) : "–") + "</td></tr>").join("\n") : '<tr><td colspan="3" class="muted">No recent entries in the latest refresh.</td></tr>') +
       '</tbody></table></div><p class="muted small">Business names are masked on this page and in the free sample. Subscribers get every row with the full business name, street address, ZIP, and available contact details.</p></div></section>\n\n';
   }
 
@@ -1373,7 +1386,7 @@ redirects.push("/texas-statewide " + statePath(tx) + " 301");
 redirects.unshift("https://www.liquorpermitleads.com/* https://liquorpermitleads.com/:splat 301");
 await write("_redirects", redirects.join("\n") + "\n");
 
-for (const f of ["styles.css", "preview.js", "states.js", "lead-form.js", "account.js"]) await cp(path.join(root, "site", f), path.join(dist, f));
+for (const f of ["styles.css", "preview.js", "states.js", "lead-form.js", "account.js", "nav.js"]) await cp(path.join(root, "site", f), path.join(dist, f));
 // Publish copies only; internal sync files retain the metadata needed for collection.
 function publicCopy(value) {
   if (Array.isArray(value)) return value.map(publicCopy);
