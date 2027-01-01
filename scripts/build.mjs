@@ -1378,11 +1378,6 @@ function constructionPage() {
 
 async function write(rel, content) {
   const f = path.join(dist, rel);
-  if (rel.endsWith(".html") && typeof content === "string" && cfg.cloudflareWebAnalyticsToken && !content.includes("static.cloudflareinsights.com/beacon.min.js")) {
-    const beacon = ['<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="', esc(JSON.stringify({ token: cfg.cloudflareWebAnalyticsToken })), '"><\/script>', String.fromCharCode(10)].join('');
-    if (content.includes("</body>")) content = content.replace("</body>", beacon + "</body>");
-    else content += beacon;
-  }
   await mkdir(path.dirname(f), { recursive: true });
   await writeFile(f, content);
 }
