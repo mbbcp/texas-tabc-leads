@@ -1039,8 +1039,8 @@ for (const m of tx.metros.filter((x) => x.legacy)) {
   redirects.push("/" + slug + "/ " + metroPath(tx, m) + " 301");
   redirects.push("/" + slug + " " + metroPath(tx, m) + " 301");
 }
-redirects.push("/methodology/ /pricing/#faq 301");
-redirects.push("/methodology /pricing/#faq 301");
+redirects.push("/methodology/ /pricing/ 301");
+redirects.push("/methodology /pricing/ 301");
 redirects.push("/texas-statewide/ " + statePath(tx) + " 301");
 redirects.push("/texas-statewide " + statePath(tx) + " 301");
 redirects.unshift("https://www.liquorpermitleads.com/* https://liquorpermitleads.com/:splat 301");
