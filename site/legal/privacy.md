@@ -6,7 +6,7 @@ This Privacy Policy explains how [LEGAL ENTITY NAME], doing business as Liquor P
 
 ## 1. Information we collect
 
-**Free sample requests.** When you request a free sample, we collect your work email address and the choices you make on the form: state, metro or county, and your type of business. We also record the page the request came from. We store these requests in our database.
+**Free sample requests.** When you request a free sample, we collect your work email address and the choices you make on the form: state, metro or county, and your type of business. We also record the page the request came from, along with the visit information described under "Visit information," and store these requests in our database.
 
 **Account page.** If you use the account page, we collect the subscription email you enter so we can send you a sign-in link.
 
@@ -14,7 +14,9 @@ This Privacy Policy explains how [LEGAL ENTITY NAME], doing business as Liquor P
 
 **Delivery records.** We keep a log of the lead files we email to subscribers, including the recipient address, date, number of rows, and whether delivery succeeded.
 
-**Technical information.** Our Site is hosted on Cloudflare. Like most hosting providers, Cloudflare processes technical information such as IP address, browser type, pages requested, and time of request to deliver and protect the Site. We do not currently use advertising trackers or third-party analytics tools on the Site, and our own pages do not set cookies.
+**Technical information.** Our Site is hosted on Cloudflare. Like most hosting providers, Cloudflare processes technical information such as IP address, browser type, pages requested, and time of request to deliver and protect the Site. We use Cloudflare Web Analytics to understand overall traffic to the Site. It is cookieless and provides aggregate statistics, such as page views, referring websites, and page performance. We do not use advertising trackers or Google Analytics on the Site, and our own pages do not set cookies.
+
+**Visit information.** When you first open the Site in a browser session, the Site saves in your browser's session storage the referring website and page path (without query strings or fragments), the first page you visited, any campaign tags in the link you followed (utm_source, utm_medium, utm_campaign, utm_content, and utm_term), the time of that first page view, and a count of pages viewed. This information is first-party and remains in your browser for that session. It is sent to us only if you request a free sample. We then save it with your request, together with a general category such as search engine, AI assistant, social website, other referring website, or direct visit, and include it in our internal notification of the request. Your free-sample form works even if your browser blocks this storage.
 
 **Messages you send us.** If you email us, we receive your email address and the contents of your message.
 
@@ -23,6 +25,7 @@ This Privacy Policy explains how [LEGAL ENTITY NAME], doing business as Liquor P
 We use personal information to:
 
 - send the free sample you requested;
+- understand, in aggregate and from sample requests, how visitors find and use the Site;
 - process subscriptions and payments, and manage billing through Stripe;
 - deliver lead files and service emails, such as confirmations, sign-in links, and billing notices;
 - respond to questions and support requests;
@@ -37,14 +40,14 @@ We **do not sell** personal information, and we do not share it for cross-contex
 - **Stripe** for checkout, payments, subscription billing, and the billing portal;
 - **Resend** for sending sample, delivery, and account emails;
 - **Supabase** for storing sample requests, subscriber records, and delivery logs;
-- **Cloudflare** for hosting, security, and delivery of the Site; and
+- **Cloudflare** for hosting, security, delivery of the Site, and cookieless aggregate web analytics; and
 - **GitHub** for running our scheduled data refresh and delivery jobs.
 
 We may also disclose information if required by law, to protect our rights or the safety of others, or as part of a merger, acquisition, or sale of assets, in which case this Policy will continue to apply to the information.
 
 ## 4. Retention
 
-We keep sample-request information for as long as needed to send your sample and follow up about the Service, or until you ask us to delete it. We keep subscriber and billing records for as long as your subscription is active and afterward as needed for accounting, tax, legal, and dispute purposes. Delivery logs are kept for troubleshooting and record-keeping. Stripe keeps payment and consent records under its own policies and legal obligations.
+We keep sample-request information, including any visit information saved with the request, for as long as needed to send your sample and follow up about the Service, or until you ask us to delete it. We keep subscriber and billing records for as long as your subscription is active and afterward as needed for accounting, tax, legal, and dispute purposes. Delivery logs are kept for troubleshooting and record-keeping. Stripe keeps payment and consent records under its own policies and legal obligations.
 
 ## 5. Your privacy rights and requests
 
