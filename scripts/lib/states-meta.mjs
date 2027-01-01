@@ -86,8 +86,8 @@ export const STATES = [
       ["RW / AX", "Retail Wine License", "Premises selling wine for on-premise consumption."],
       ["EB / A", "Grocery Store Beer / Beer & Wine Products", "Grocery and drug stores selling beer (and wine products) to go."],
       ["L", "Package / Liquor Store", "Retail stores selling liquor and wine for off-premise consumption."],
-      ["340 / 240", "Restaurant (class codes in the SLA feed)", "Restaurant applications, the largest on-premises group in the pending list."],
-      ["81", "Grocery Store (class code in the SLA feed)", "Grocery store beer license applications."],
+      ["340 / 240", "Restaurant (class codes 340 / 240)", "Restaurant applications, the largest on-premises group in the pending list."],
+      ["81", "Grocery Store (class code 81)", "Grocery store beer license applications."],
     ],
     metros: [
       { slug: "manhattan", name: "Manhattan", label: "Manhattan (New York County)", areas: ["New York"] },
