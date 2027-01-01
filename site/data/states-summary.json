@@ -1,16 +1,16 @@
 {
   "brand": "Liquor Permit Leads",
-  "generatedAt": "2027-01-01T01:48:29.057Z",
+  "generatedAt": "2027-01-01T02:38:01.849Z",
   "national": {
     "statesCovered": 18,
     "pendingStates": 13,
     "newlyIssuedStates": 8,
     "pendingTotal": 13265,
-    "newlyIssuedTotal": 2130,
-    "allTotal": 15395,
+    "newlyIssuedTotal": 1960,
+    "allTotal": 15225,
     "queueOpen": 13265,
-    "newLast7": 658,
-    "newLast30": 1966,
+    "newLast7": 647,
+    "newLast30": 1905,
     "trackingNote": "newLast7/newLast30 count records first seen in that window (filing date where published, else first daily snapshot containing the record). Backfilled undated records are excluded until observed turnover accumulates."
   },
   "refreshLog": [
@@ -82,7 +82,7 @@
     {
       "state": "AZ",
       "status": "fresh",
-      "count": 275
+      "count": 105
     },
     {
       "state": "IL",
@@ -113,7 +113,7 @@
       "feedKind": "pending",
       "count": 490,
       "freshestDate": "2026-12-31",
-      "fetchedAt": "2027-01-01T01:48:30.373630+00:00",
+      "fetchedAt": "2027-01-01T02:38:03.000339+00:00",
       "sourceMeta": {
         "rawRows": 675
       },
@@ -1657,7 +1657,7 @@
       "newLast7": 72,
       "newLast30": 328,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:48:30.373630+00:00"
+      "lastGoodAt": "2027-01-01T02:38:03.000339+00:00"
     },
     "CA": {
       "code": "CA",
@@ -1666,7 +1666,7 @@
       "feedKind": "pending",
       "count": 5429,
       "freshestDate": "",
-      "fetchedAt": "2027-01-01T01:48:40.274595+00:00",
+      "fetchedAt": "2027-01-01T02:38:10.482823+00:00",
       "sourceMeta": {
         "rawRows": 129464,
         "pendingTypeRows": 7058,
@@ -2731,7 +2731,7 @@
       "newLast7": 141,
       "newLast30": 141,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:48:40.274595+00:00"
+      "lastGoodAt": "2027-01-01T02:38:10.482823+00:00"
     },
     "NY": {
       "code": "NY",
@@ -2740,7 +2740,7 @@
       "feedKind": "pending",
       "count": 2929,
       "freshestDate": "2026-12-31",
-      "fetchedAt": "2027-01-01T01:48:31.810015+00:00",
+      "fetchedAt": "2027-01-01T02:38:04.212011+00:00",
       "sourceMeta": {
         "rawRows": 3003
       },
@@ -3802,7 +3802,7 @@
       "newLast7": 108,
       "newLast30": 257,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:48:31.810015+00:00"
+      "lastGoodAt": "2027-01-01T02:38:04.212011+00:00"
     },
     "VA": {
       "code": "VA",
@@ -3811,7 +3811,7 @@
       "feedKind": "pending",
       "count": 987,
       "freshestDate": "",
-      "fetchedAt": "2027-01-01T01:48:54.000810+00:00",
+      "fetchedAt": "2027-01-01T02:38:23.668226+00:00",
       "sourceMeta": {
         "rawRows": 68378,
         "applicationRows": 1688,
@@ -4654,7 +4654,7 @@
       "newLast7": 94,
       "newLast30": 94,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:48:54.000810+00:00"
+      "lastGoodAt": "2027-01-01T02:38:23.668226+00:00"
     },
     "PA": {
       "code": "PA",
@@ -4663,7 +4663,7 @@
       "feedKind": "pending",
       "count": 712,
       "freshestDate": "",
-      "fetchedAt": "2027-01-01T01:49:05.390960+00:00",
+      "fetchedAt": "2027-01-01T02:38:35.159486+00:00",
       "sourceMeta": {
         "rawRows": 61522
       },
@@ -5255,7 +5255,7 @@
       "newLast7": 18,
       "newLast30": 18,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:49:05.390960+00:00"
+      "lastGoodAt": "2027-01-01T02:38:35.159486+00:00"
     },
     "CT": {
       "code": "CT",
@@ -5264,7 +5264,7 @@
       "feedKind": "pending",
       "count": 181,
       "freshestDate": "",
-      "fetchedAt": "2027-01-01T01:49:06.286233+00:00",
+      "fetchedAt": "2027-01-01T02:38:36.036533+00:00",
       "sourceMeta": {
         "rawRows": 369
       },
@@ -5789,7 +5789,7 @@
       "newLast7": 12,
       "newLast30": 12,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:49:06.286233+00:00"
+      "lastGoodAt": "2027-01-01T02:38:36.036533+00:00"
     },
     "IN": {
       "code": "IN",
@@ -5798,7 +5798,7 @@
       "feedKind": "pending",
       "count": 209,
       "freshestDate": "2026-12-23",
-      "fetchedAt": "2027-01-01T01:49:21.077460+00:00",
+      "fetchedAt": "2027-01-01T02:38:46.328163+00:00",
       "sourceMeta": {
         "rawRows": 17078
       },
@@ -6352,7 +6352,7 @@
       "newLast7": 0,
       "newLast30": 34,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:49:21.077460+00:00"
+      "lastGoodAt": "2027-01-01T02:38:46.328163+00:00"
     },
     "WA": {
       "code": "WA",
@@ -6361,7 +6361,7 @@
       "feedKind": "pending",
       "count": 121,
       "freshestDate": "2026-12-31",
-      "fetchedAt": "2027-01-01T01:49:22.171826+00:00",
+      "fetchedAt": "2027-01-01T02:38:47.332635+00:00",
       "sourceMeta": {
         "sectionRecords": 2142,
         "cannabisExcluded": 13,
@@ -6939,7 +6939,7 @@
       "newLast7": 23,
       "newLast30": 121,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:49:22.171826+00:00"
+      "lastGoodAt": "2027-01-01T02:38:47.332635+00:00"
     },
     "CO": {
       "code": "CO",
@@ -6948,7 +6948,7 @@
       "feedKind": "newly-issued",
       "count": 375,
       "freshestDate": "2026-11-30",
-      "fetchedAt": "2027-01-01T01:49:22.868349+00:00",
+      "fetchedAt": "2027-01-01T02:38:48.206146+00:00",
       "sourceMeta": {
         "rawRows": 527,
         "tobaccoOrEventExcluded": 97
@@ -7516,7 +7516,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:49:22.868349+00:00"
+      "lastGoodAt": "2027-01-01T02:38:48.206146+00:00"
     },
     "MO": {
       "code": "MO",
@@ -7525,7 +7525,7 @@
       "feedKind": "newly-issued",
       "count": 186,
       "freshestDate": "2026-12-30",
-      "fetchedAt": "2027-01-01T01:49:23.528306+00:00",
+      "fetchedAt": "2027-01-01T02:38:49.012749+00:00",
       "sourceMeta": {
         "rawRows": 332,
         "closedOrInactiveExcluded": 37
@@ -8112,7 +8112,7 @@
       "newLast7": 75,
       "newLast30": 186,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:49:23.528306+00:00"
+      "lastGoodAt": "2027-01-01T02:38:49.012749+00:00"
     },
     "FL": {
       "code": "FL",
@@ -8121,7 +8121,7 @@
       "feedKind": "newly-issued",
       "count": 1064,
       "freshestDate": "2026-12-30",
-      "fetchedAt": "2027-01-01T01:49:24.341729+00:00",
+      "fetchedAt": "2027-01-01T02:38:49.862646+00:00",
       "sourceMeta": {
         "rawRows": 52631,
         "windowDays": 90,
@@ -9340,7 +9340,7 @@
       "newLast7": 49,
       "newLast30": 279,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:49:24.341729+00:00"
+      "lastGoodAt": "2027-01-01T02:38:49.862646+00:00"
     },
     "OH": {
       "code": "OH",
@@ -9349,7 +9349,7 @@
       "feedKind": "pending",
       "count": 1520,
       "freshestDate": "2026-12-30",
-      "fetchedAt": "2027-01-01T01:50:28.238823+00:00",
+      "fetchedAt": "2027-01-01T02:39:57.729073+00:00",
       "sourceMeta": {
         "modelName": "DOLC Public Data Model",
         "lastRefreshTime": "2026-12-31T13:07:14.663",
@@ -10868,7 +10868,7 @@
       "newLast7": 19,
       "newLast30": 159,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:50:28.238823+00:00"
+      "lastGoodAt": "2027-01-01T02:39:57.729073+00:00"
     },
     "NC": {
       "code": "NC",
@@ -10877,7 +10877,7 @@
       "feedKind": "pending",
       "count": 320,
       "freshestDate": "2026-12-31",
-      "fetchedAt": "2027-01-01T01:53:27.432948+00:00",
+      "fetchedAt": "2027-01-01T02:42:56.099486+00:00",
       "sourceMeta": {
         "searchTotalVenuePending": 323,
         "uniqueItemIds": 323,
@@ -11642,155 +11642,94 @@
       "newLast7": 18,
       "newLast30": 158,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:53:27.432948+00:00"
+      "lastGoodAt": "2027-01-01T02:42:56.099486+00:00"
     },
     "AZ": {
       "code": "AZ",
       "slug": "arizona",
       "name": "Arizona",
       "feedKind": "mixed",
-      "count": 275,
+      "count": 105,
       "freshestDate": "2026-12-31",
-      "fetchedAt": "2027-01-01T01:56:05.852711+00:00",
+      "fetchedAt": "2027-01-01T02:44:56.943213+00:00",
       "sourceMeta": {
-        "rawRows90d": 5748,
-        "classification": {
-          "venue_renewal_transfer_amendment": 3092,
-          "venue_not_active": 151,
-          "excluded_nonvenue_addon": 2224,
-          "pending_interim": 104,
-          "new_venue_issued": 176,
-          "interim_not_active": 1
-        },
+        "rawRows90d": 0,
+        "classification": {},
         "inpRows120d": 129,
         "inpActive": 110,
         "issuedWindowDays": 90,
         "inpWindowDays": 120,
         "cadence": "DLLC guest search live database; no pending feed published"
       },
-      "areaCount": 13,
+      "areaCount": 12,
       "topAreas": [
         {
           "name": "Maricopa",
-          "count": 161
+          "count": 66
         },
         {
           "name": "Pima",
-          "count": 22
-        },
-        {
-          "name": "Yuma",
-          "count": 14
-        },
-        {
-          "name": "Pinal",
-          "count": 12
+          "count": 6
         },
         {
           "name": "Yavapai",
-          "count": 12
+          "count": 6
         },
         {
-          "name": "Cochise",
-          "count": 10
-        },
-        {
-          "name": "Coconino",
-          "count": 10
-        },
-        {
-          "name": "Mohave",
-          "count": 10
-        },
-        {
-          "name": "Santa Cruz",
-          "count": 9
+          "name": "Pinal",
+          "count": 5
         },
         {
           "name": "Gila",
-          "count": 5
+          "count": 4
         },
         {
-          "name": "Navajo",
-          "count": 5
+          "name": "Santa Cruz",
+          "count": 4
+        },
+        {
+          "name": "Cochise",
+          "count": 3
+        },
+        {
+          "name": "Coconino",
+          "count": 3
+        },
+        {
+          "name": "Mohave",
+          "count": 3
         },
         {
           "name": "La Paz",
-          "count": 4
+          "count": 2
+        },
+        {
+          "name": "Yuma",
+          "count": 2
+        },
+        {
+          "name": "Navajo",
+          "count": 1
         }
       ],
       "permitTypes": [
         {
-          "type": "012 Restaurant",
-          "count": 112
-        },
-        {
           "type": "INP Interim Permit",
           "count": 105
-        },
-        {
-          "type": "010 Beer and Wine Store",
-          "count": 35
-        },
-        {
-          "type": "007 Beer and Wine Bar",
-          "count": 5
-        },
-        {
-          "type": "011 Hotel / Motel",
-          "count": 4
-        },
-        {
-          "type": "006 Bar",
-          "count": 3
-        },
-        {
-          "type": "013 Farm Winery",
-          "count": 3
-        },
-        {
-          "type": "003 In State Microbrewery",
-          "count": 2
-        },
-        {
-          "type": "009 Liquor Store",
-          "count": 2
-        },
-        {
-          "type": "018 Craft Distiller",
-          "count": 2
-        },
-        {
-          "type": "014 Club",
-          "count": 1
-        },
-        {
-          "type": "019 Tasting Room",
-          "count": 1
         }
       ],
       "statuses": {
-        "Issued (new)": 170,
         "Pending (Interim Permit)": 105
       },
       "venueCategories": {
-        "Bar / on-premise": 113,
-        "Restaurant": 112,
-        "Grocery": 35,
-        "Producer (brewery/winery/distillery)": 7,
-        "Hotel": 4,
-        "Liquor / package store": 2,
-        "Other / unclassified": 1,
-        "Private club": 1
+        "Bar / on-premise": 105
       },
       "pendingCount": 105,
-      "issuedCount": 170,
+      "issuedCount": 0,
       "statusStages": {
-        "issued": 170,
         "in_review": 105
       },
       "eventTypes": {
-        "newly_issued": 170,
         "new_application": 105
       },
       "queueOpen": 105,
@@ -11812,28 +11751,28 @@
           "status": "Pending (Interim Permit)"
         },
         {
-          "date": "2026-12-30",
-          "name": "TA•••• AR•••• PI••• C•• I••",
-          "permitType": "012 Restaurant",
-          "city": "Tucson",
-          "area": "Pima",
-          "status": "Issued (new)"
+          "date": "2026-12-29",
+          "name": "SH•••• HO•••• L••",
+          "permitType": "INP Interim Permit",
+          "city": "Chandler",
+          "area": "Maricopa",
+          "status": "Pending (Interim Permit)"
         },
         {
-          "date": "2026-12-30",
-          "name": "LI•••• L••",
-          "permitType": "012 Restaurant",
-          "city": "Gilbert",
+          "date": "2026-12-29",
+          "name": "TH•• BE•••• L••",
+          "permitType": "INP Interim Permit",
+          "city": "Phoenix",
           "area": "Maricopa",
-          "status": "Issued (new)"
+          "status": "Pending (Interim Permit)"
         },
         {
-          "date": "2026-12-30",
-          "name": "FU•• GL••• GR••• L••",
-          "permitType": "012 Restaurant",
-          "city": "Queen Creek",
-          "area": "Maricopa",
-          "status": "Issued (new)"
+          "date": "2026-12-28",
+          "name": "L•• VE•••• L••",
+          "permitType": "INP Interim Permit",
+          "city": "Casa Grande",
+          "area": "Pinal",
+          "status": "Pending (Interim Permit)"
         }
       ],
       "metros": {
@@ -11841,39 +11780,11 @@
           "slug": "phoenix",
           "name": "Phoenix",
           "label": "Phoenix (Maricopa County)",
-          "count": 161,
+          "count": 66,
           "permitTypes": [
-            {
-              "type": "012 Restaurant",
-              "count": 75
-            },
             {
               "type": "INP Interim Permit",
               "count": 66
-            },
-            {
-              "type": "010 Beer and Wine Store",
-              "count": 14
-            },
-            {
-              "type": "011 Hotel / Motel",
-              "count": 2
-            },
-            {
-              "type": "007 Beer and Wine Bar",
-              "count": 1
-            },
-            {
-              "type": "009 Liquor Store",
-              "count": 1
-            },
-            {
-              "type": "014 Club",
-              "count": 1
-            },
-            {
-              "type": "018 Craft Distiller",
-              "count": 1
             }
           ],
           "samples": [
@@ -11894,96 +11805,72 @@
               "status": "Pending (Interim Permit)"
             },
             {
-              "date": "2026-12-30",
-              "name": "LI•••• L••",
-              "permitType": "012 Restaurant",
-              "city": "Gilbert",
+              "date": "2026-12-29",
+              "name": "SH•••• HO•••• L••",
+              "permitType": "INP Interim Permit",
+              "city": "Chandler",
               "area": "Maricopa",
-              "status": "Issued (new)"
+              "status": "Pending (Interim Permit)"
             },
             {
-              "date": "2026-12-30",
-              "name": "FU•• GL••• GR••• L••",
-              "permitType": "012 Restaurant",
-              "city": "Queen Creek",
+              "date": "2026-12-29",
+              "name": "TH•• BE•••• L••",
+              "permitType": "INP Interim Permit",
+              "city": "Phoenix",
               "area": "Maricopa",
-              "status": "Issued (new)"
+              "status": "Pending (Interim Permit)"
             },
             {
-              "date": "2026-12-30",
-              "name": "MA•••• M•• LI••• GU•••• A•• GL•••• L••",
-              "permitType": "012 Restaurant",
-              "city": "Glendale",
+              "date": "2026-12-24",
+              "name": "OT•• TO•••• L••",
+              "permitType": "INP Interim Permit",
+              "city": "Scottsdale",
               "area": "Maricopa",
-              "status": "Issued (new)"
+              "status": "Pending (Interim Permit)"
             }
           ],
           "freshestDate": "2026-12-31",
           "opening": {
-            "newLast7": 11,
-            "newLast30": 68,
+            "newLast7": 4,
+            "newLast30": 29,
             "businessTypes": [
               {
-                "type": "Restaurant",
-                "count": 75
-              },
-              {
                 "type": "Bar / on-premise",
-                "count": 67
-              },
-              {
-                "type": "Grocery",
-                "count": 14
-              },
-              {
-                "type": "Hotel",
-                "count": 2
-              },
-              {
-                "type": "Liquor / package store",
-                "count": 1
-              },
-              {
-                "type": "Private club",
-                "count": 1
-              },
-              {
-                "type": "Producer (brewery/winery/distillery)",
-                "count": 1
+                "count": 66
               }
             ],
             "topCities": [
               {
                 "name": "Phoenix",
-                "count": 54
+                "count": 18
               },
               {
                 "name": "Mesa",
-                "count": 19
-              },
-              {
-                "name": "Scottsdale",
-                "count": 19
+                "count": 9
               },
               {
                 "name": "Gilbert",
-                "count": 12
-              },
-              {
-                "name": "Tempe",
-                "count": 12
+                "count": 8
               },
               {
                 "name": "Glendale",
-                "count": 11
+                "count": 7
+              },
+              {
+                "name": "Scottsdale",
+                "count": 6
+              },
+              {
+                "name": "Tempe",
+                "count": 6
               },
               {
                 "name": "Chandler",
-                "count": 5
+                "count": 3
               },
               {
-                "name": "Peoria",
-                "count": 5
+                "name": "Cave Creek",
+                "count": 2
               }
             ],
             "recent": [
@@ -12002,27 +11889,6 @@
                 "postal": "85212"
               },
               {
-                "date": "2026-12-30",
-                "name": "LI•••• L••",
-                "type": "Restaurant",
-                "city": "Gilbert",
-                "postal": "85296"
-              },
-              {
-                "date": "2026-12-30",
-                "name": "FU•• GL••• GR••• L••",
-                "type": "Restaurant",
-                "city": "Queen Creek",
-                "postal": "85142"
-              },
-              {
-                "date": "2026-12-30",
-                "name": "MA•••• M•• LI••• GU•••• A•• GL•••• L••",
-                "type": "Restaurant",
-                "city": "Glendale",
-                "postal": "85301"
-              },
-              {
                 "date": "2026-12-29",
                 "name": "SH•••• HO•••• L••",
                 "type": "Bar / on-premise",
@@ -12037,25 +11903,46 @@
                 "postal": "85042"
               },
               {
-                "date": "2026-12-29",
-                "name": "RE•••• L•• MA•••• DO•••• L••",
-                "type": "Restaurant",
-                "city": "Phoenix",
-                "postal": "85013"
-              },
-              {
-                "date": "2026-12-29",
-                "name": "JU•••• RI••• O•• AV•••• L••",
-                "type": "Restaurant",
-                "city": "Avondale",
-                "postal": "85323"
-              },
-              {
-                "date": "2026-12-29",
-                "name": "RE•••• SE•••• VE•••• L••",
-                "type": "Restaurant",
+                "date": "2026-12-24",
+                "name": "OT•• TO•••• L••",
+                "type": "Bar / on-premise",
                 "city": "Scottsdale",
-                "postal": "85254"
+                "postal": "85251"
+              },
+              {
+                "date": "2026-12-24",
+                "name": "R•• VE••• CO•••• CL•• I••",
+                "type": "Bar / on-premise",
+                "city": "Rio Verde",
+                "postal": "85263"
+              },
+              {
+                "date": "2026-12-24",
+                "name": "LO••• EN•••• ••• W•• BE•• L••",
+                "type": "Bar / on-premise",
+                "city": "Glendale",
+                "postal": "85308"
+              },
+              {
+                "date": "2026-12-23",
+                "name": "TO••• MO•••• TE••• L••",
+                "type": "Bar / on-premise",
+                "city": "Tempe",
+                "postal": "85282"
+              },
+              {
+                "date": "2026-12-23",
+                "name": "HO•••• AR•••• L••",
+                "type": "Bar / on-premise",
+                "city": "Mesa",
+                "postal": "85201"
+              },
+              {
+                "date": "2026-12-23",
+                "name": "RA•••• BU•••• B•• ME•• L••",
+                "type": "Bar / on-premise",
+                "city": "Mesa",
+                "postal": "85201"
               }
             ]
           }
@@ -12064,46 +11951,14 @@
           "slug": "tucson",
           "name": "Tucson",
           "label": "Tucson (Pima County)",
-          "count": 22,
+          "count": 6,
           "permitTypes": [
-            {
-              "type": "012 Restaurant",
-              "count": 10
-            },
             {
               "type": "INP Interim Permit",
               "count": 6
-            },
-            {
-              "type": "007 Beer and Wine Bar",
-              "count": 2
-            },
-            {
-              "type": "010 Beer and Wine Store",
-              "count": 2
-            },
-            {
-              "type": "011 Hotel / Motel",
-              "count": 2
             }
           ],
           "samples": [
-            {
-              "date": "2026-12-30",
-              "name": "TA•••• AR•••• PI••• C•• I••",
-              "permitType": "012 Restaurant",
-              "city": "Tucson",
-              "area": "Pima",
-              "status": "Issued (new)"
-            },
-            {
-              "date": "2026-12-29",
-              "name": "I•• SA••• L••",
-              "permitType": "012 Restaurant",
-              "city": "Tucson",
-              "area": "Pima",
-              "status": "Issued (new)"
-            },
             {
               "date": "2026-12-28",
               "name": "T•• RA••• ST•••• L••",
@@ -12113,77 +11968,59 @@
               "status": "Pending (Interim Permit)"
             },
             {
-              "date": "2026-12-21",
-              "name": "L•• CO•••• ME•••• FO•• LI••••",
-              "permitType": "012 Restaurant",
-              "city": "Green Valley",
-              "area": "Pima",
-              "status": "Issued (new)"
-            },
-            {
-              "date": "2026-12-15",
-              "name": "VA•••• OR•••• V•• L••",
-              "permitType": "011 Hotel / Motel",
+              "date": "2026-11-03",
+              "name": "EQ•••• VI•••• D•• L••",
+              "permitType": "INP Interim Permit",
               "city": "Tucson",
               "area": "Pima",
-              "status": "Issued (new)"
+              "status": "Pending (Interim Permit)"
+            },
+            {
+              "date": "2026-10-22",
+              "name": "H•• TH••• SM••• SH•• L••",
+              "permitType": "INP Interim Permit",
+              "city": "Tucson",
+              "area": "Pima",
+              "status": "Pending (Interim Permit)"
+            },
+            {
+              "date": "2026-10-13",
+              "name": "QU•••• PI••• GO•• L••",
+              "permitType": "INP Interim Permit",
+              "city": "Marana",
+              "area": "Pima",
+              "status": "Pending (Interim Permit)"
+            },
+            {
+              "date": "2026-10-08",
+              "name": "GR•• N•• G•• BE•••• L••",
+              "permitType": "INP Interim Permit",
+              "city": "Tucson",
+              "area": "Pima",
+              "status": "Pending (Interim Permit)"
             }
           ],
-          "freshestDate": "2026-12-30",
+          "freshestDate": "2026-12-28",
           "opening": {
-            "newLast7": 3,
-            "newLast30": 5,
+            "newLast7": 1,
+            "newLast30": 1,
             "businessTypes": [
               {
-                "type": "Restaurant",
-                "count": 10
-              },
-              {
                 "type": "Bar / on-premise",
-                "count": 8
-              },
-              {
-                "type": "Grocery",
-                "count": 2
-              },
-              {
-                "type": "Hotel",
-                "count": 2
+                "count": 6
               }
             ],
             "topCities": [
               {
                 "name": "Tucson",
-                "count": 18
+                "count": 5
               },
               {
                 "name": "Marana",
-                "count": 2
-              },
-              {
-                "name": "Green Valley",
-                "count": 1
-              },
-              {
-                "name": "Vail",
                 "count": 1
               }
             ],
             "recent": [
-              {
-                "date": "2026-12-30",
-                "name": "TA•••• AR•••• PI••• C•• I••",
-                "type": "Restaurant",
-                "city": "Tucson",
-                "postal": "85750"
-              },
-              {
-                "date": "2026-12-29",
-                "name": "I•• SA••• L••",
-                "type": "Restaurant",
-                "city": "Tucson",
-                "postal": "85745"
-              },
               {
                 "date": "2026-12-28",
                 "name": "T•• RA••• ST•••• L••",
@@ -12192,62 +12029,48 @@
                 "postal": "85710"
               },
               {
-                "date": "2026-12-21",
-                "name": "L•• CO•••• ME•••• FO•• LI••••",
-                "type": "Restaurant",
-                "city": "Green Valley",
-                "postal": "85614"
-              },
-              {
-                "date": "2026-12-15",
-                "name": "VA•••• OR•••• V•• L••",
-                "type": "Hotel",
-                "city": "Tucson",
-                "postal": "85741"
-              },
-              {
-                "date": "2026-12-01",
-                "name": "CA•• RO•••• RE•••• & SU••• MA•••• L••",
-                "type": "Restaurant",
-                "city": "Marana",
-                "postal": "85653"
-              },
-              {
-                "date": "2026-12-01",
-                "name": "TU•••• PE•••• L••",
-                "type": "Grocery",
-                "city": "Tucson",
-                "postal": "85711"
-              },
-              {
-                "date": "2026-11-16",
-                "name": "TI•• MI•••• I••",
-                "type": "Grocery",
-                "city": "Tucson",
-                "postal": "85747"
-              },
-              {
-                "date": "2026-11-06",
-                "name": "PU•••• VI•• BR•••• CO•••• L••",
+                "date": "2026-11-03",
+                "name": "EQ•••• VI•••• D•• L••",
                 "type": "Bar / on-premise",
                 "city": "Tucson",
                 "postal": "85701"
               },
               {
-                "date": "2026-11-04",
-                "name": "FI••• CR•• TU•••• ••• L••",
-                "type": "Restaurant",
+                "date": "2026-10-22",
+                "name": "H•• TH••• SM••• SH•• L••",
+                "type": "Bar / on-premise",
                 "city": "Tucson",
-                "postal": "85741"
+                "postal": "85711"
+              },
+              {
+                "date": "2026-10-13",
+                "name": "QU•••• PI••• GO•• L••",
+                "type": "Bar / on-premise",
+                "city": "Marana",
+                "postal": "85652"
+              },
+              {
+                "date": "2026-10-08",
+                "name": "GR•• N•• G•• BE•••• L••",
+                "type": "Bar / on-premise",
+                "city": "Tucson",
+                "postal": "85756"
+              },
+              {
+                "date": "2026-10-08",
+                "name": "FO•••• PA••• A•• PI••• L••",
+                "type": "Bar / on-premise",
+                "city": "Tucson",
+                "postal": "85719"
               }
             ]
           }
         }
       },
-      "newLast7": 17,
-      "newLast30": 97,
+      "newLast7": 6,
+      "newLast30": 36,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:56:05.852711+00:00"
+      "lastGoodAt": "2027-01-01T02:44:56.943213+00:00"
     },
     "IL": {
       "code": "IL",
@@ -12256,7 +12079,7 @@
       "feedKind": "mixed",
       "count": 88,
       "freshestDate": "2026-12-29",
-      "fetchedAt": "2027-01-01T01:56:06.950992+00:00",
+      "fetchedAt": "2027-01-01T02:44:58.871419+00:00",
       "sourceMeta": {
         "issuedRawRows": 67,
         "issuedWindowDays": 90,
@@ -12511,7 +12334,7 @@
       "newLast7": 4,
       "newLast30": 34,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:56:06.950992+00:00"
+      "lastGoodAt": "2027-01-01T02:44:58.871419+00:00"
     },
     "MI": {
       "code": "MI",
@@ -12520,7 +12343,7 @@
       "feedKind": "mixed",
       "count": 238,
       "freshestDate": "",
-      "fetchedAt": "2027-01-01T01:56:11.071170+00:00",
+      "fetchedAt": "2027-01-01T02:45:02.710436+00:00",
       "sourceMeta": {
         "rawVenueRows": 28013,
         "venueBusinesses": 17209,
@@ -13102,7 +12925,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:56:11.071170+00:00"
+      "lastGoodAt": "2027-01-01T02:45:02.710436+00:00"
     },
     "TN": {
       "code": "TN",
@@ -13111,7 +12934,7 @@
       "feedKind": "newly-issued",
       "count": 209,
       "freshestDate": "2026-12-30",
-      "fetchedAt": "2027-01-01T01:56:31.972548+00:00",
+      "fetchedAt": "2027-01-01T02:45:27.363164+00:00",
       "sourceMeta": {
         "rawRows": 66318,
         "uniqueLicenses": 14239,
@@ -14030,7 +13853,7 @@
       "newLast7": 8,
       "newLast30": 48,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:56:31.972548+00:00"
+      "lastGoodAt": "2027-01-01T02:45:27.363164+00:00"
     },
     "NJ": {
       "code": "NJ",
@@ -14039,7 +13862,7 @@
       "feedKind": "newly-issued",
       "count": 62,
       "freshestDate": "2026-12-01",
-      "fetchedAt": "2027-01-01T01:56:36.050710+00:00",
+      "fetchedAt": "2027-01-01T02:45:31.506018+00:00",
       "sourceMeta": {
         "snapshots": [
           "2026-09-08",
@@ -14774,7 +14597,7 @@
       "newLast7": 0,
       "newLast30": 0,
       "refreshStatus": "fresh",
-      "lastGoodAt": "2027-01-01T01:56:36.050710+00:00"
+      "lastGoodAt": "2027-01-01T02:45:31.506018+00:00"
     }
   }
 }
