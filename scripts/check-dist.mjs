@@ -227,13 +227,12 @@ for (const st of STATES) {
   }
 }
 
-// Every built page includes one Cloudflare Web Analytics beacon and the first-party source script on normal pages.
-const analyticsCfg = JSON.parse(await readFile(path.join(root, "site", "config.json"), "utf8"));
+// Cloudflare automatically injects Web Analytics on the production domain.
+// The build must not add a second beacon; every normal page loads source tracking.
 for (const f of files.filter((x) => x.endsWith(".html"))) {
   const html = await readFile(f, "utf8");
   const rel = path.relative(dist, f);
-  const beacons = (html.match(/static\.cloudflareinsights\.com\/beacon\.min\.js/g) || []).length;
-  if (beacons !== 1 || !html.includes(analyticsCfg.cloudflareWebAnalyticsToken)) errors.push(rel + ": expected one Cloudflare Web Analytics beacon");
+  if (html.includes("static.cloudflareinsights.com/beacon.min.js")) errors.push(rel + ": duplicate Cloudflare Web Analytics beacon");
   if (/googletagmanager\.com|google-analytics\.com/.test(html)) errors.push(rel + ": unexpected Google Analytics");
   if (!html.includes('http-equiv="refresh"') && !html.includes('src="/lead-form.js')) errors.push(rel + ": missing source tracking script");
 }
