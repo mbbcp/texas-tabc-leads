@@ -731,6 +731,48 @@ const OPENING_USERS = [
 ];
 const money = (n) => "$" + Number(n).toFixed(2).replace(/\.00$/, "");
 
+const OPENING_PLACES = {
+  "bay-area": { place: "the Bay Area", adj: "Bay Area" },
+  "triad": { place: "the North Carolina Triad", adj: "North Carolina Triad" },
+  "jersey-shore": { place: "the Jersey Shore", adj: "Jersey Shore" },
+  "tacoma-spokane": { place: "Tacoma and Spokane", adj: "Tacoma and Spokane" },
+};
+const openingPlace = (m) => OPENING_PLACES[m.slug]?.place || m.name;
+const openingHeading = (m) => "New Restaurants and Bars Opening in " + openingPlace(m);
+
+const OPENING_MIXED = {
+  AZ: { noun: "interim permits and newly issued liquor licenses", state: "interim permits and newly issued licenses" },
+  IL: { noun: "pending liquor license applications and newly issued liquor licenses", state: "Chicago pending applications and newly issued licenses" },
+  MI: { noun: "conditional licenses and newly appearing venue licenses", state: "conditional licenses and newly appearing venue licenses" },
+};
+const openingNoun = (st) => st.code === "NJ" ? "newly issued liquor licenses and license changes"
+  : isIssued(st) ? "newly issued liquor licenses"
+  : OPENING_MIXED[st.code] ? OPENING_MIXED[st.code].noun
+  : isMixed(st) ? "new and newly issued liquor licenses"
+  : "new liquor license applications";
+
+const arrivalCadence = (st) => ({ FL: "weekly", NJ: "monthly", CO: "monthly", MI: "weekly" })[st.code] || "";
+
+const openingType = (type) => ({
+  "Seasonal Retail Consumption (34)": "Seasonal bar or restaurant",
+  "Seasonal Retail Consumption (35)": "Seasonal retail store",
+  "Beer and Light Wine by the Drink": "Bar or restaurant serving beer and wine",
+})[type] || type;
+
+// Fail closed if a future data refresh ever contains a name that isn't masked.
+const openingSafeName = (name) => {
+  const s = String(name || "").trim();
+  if (!s) return "Not listed";
+  if (s === "Not listed" || s === "Name withheld") return s;
+  const safe = s.split(/\s+/).every((w) => {
+    const parts = w.split("•");
+    const visible = parts[0].match(/[\p{L}\p{N}]/gu) || [];
+    if (parts.length > 1) return visible.length <= 2 && parts[parts.length - 1] === "" && parts.slice(1, -1).every((x) => x === "");
+    return !/[\p{L}\p{N}]/u.test(w);
+  });
+  return safe ? s : "Name withheld";
+};
+
 function openingSoonMetroPage(st, m) {
   const d = metroData(st, m);
   const sd = stateData(st);
@@ -740,97 +782,164 @@ function openingSoonMetroPage(st, m) {
   const price = pricingForState(st.code);
   const sampleHref = "/free-sample/?state=" + st.code;
   const updated = fmtDate(DATA.generatedAt);
-  const areaWord = st.areaLabel.toLowerCase();
-  const h1 = issued ? "Newly Licensed Restaurants and Bars in " + m.name : "New Restaurants and Bars Opening in " + m.name;
+  const place = openingPlace(m);
+  const adj = OPENING_PLACES[m.slug]?.adj || m.name;
+  const loc = st.code === "IL" ? "Chicago, Illinois"
+    : m.slug === "triad" ? "the North Carolina Triad (Guilford & Forsyth Counties)"
+    : m.slug === "bay-area" || m.slug === "jersey-shore" || m.slug === "detroit" ? "the " + m.label
+    : m.label;
+  const h1 = openingHeading(m);
   const title = h1 + " | " + BRAND;
-  const noun = issued ? "newly issued liquor licenses" : mixed ? "new and newly issued liquor licenses" : "new liquor license applications";
-  const sub = issued
-    ? "Updated daily with newly issued liquor licenses for restaurants, bars, and stores in " + m.label + "."
-    : "Updated daily from new liquor license applications for restaurants, bars, and stores in " + m.label + ".";
-  const desc = fmt(d.count) + " " + noun + " in " + m.label + " right now" + (o ? ", " + fmt(o.newLast30) + " new in the last 30 days" : "") + ". See the restaurants, bars, and stores opening soon in " + m.name + ", updated daily. Free sample list, no login.";
+  const noun = openingNoun(st);
+  const cadence = arrivalCadence(st);
+  const sub = issued || mixed
+    ? (cadence ? "Checked daily, with new venues added " + cadence + ". This list covers " : "Updated daily with ") + noun + " for restaurants, bars, and stores in " + loc + "."
+    : "Updated daily from new liquor license applications for restaurants, bars, and stores in " + loc + ".";
+  const coverage = issued
+    ? (BUYER_NOTES[st.code] || "These are newly issued licenses.").replace(/, not pending applications/, "")
+    : (mixed || ["WA", "IN", "NC"].includes(st.code) ? (BUYER_NOTES[st.code] || "") + (st.code === "IL" ? " Each venue in the full list is labeled by status, so pending applications and newly issued licenses are easy to tell apart." : mixed ? " Each venue is labeled by status in the full list." : "") : "");
+  const refreshPhrase = cadence ? "checked daily" : "updated daily";
+  const desc = fmt(d.count) + " " + noun + " in " + loc + " right now" + (o && o.newLast30 >= 3 ? ", " + fmt(o.newLast30) + " new in the last 30 days" : "") + ". See the restaurants, bars, and stores opening soon in " + place + ", " + refreshPhrase + ". Free sample list, no login.";
   const others = st.metros.filter((x) => x.slug !== m.slug);
-  const enabledOthers = others.filter((x) => openingSoonEnabled(st, x));
   const thin = o ? o.newLast30 < 3 : false;
+  const stateNoun = OPENING_MIXED[st.code]?.state || nounFor(st);
+  const statewide = st.code === "IL" ? "Illinois (Chicago only)" : st.name + " statewide";
+  const dateLabel = st.code === "NJ" ? "Month" : issued ? "Issue date" : mixed ? "Date" : "Application date";
+  const formatEntryDate = (v) => st.code === "NJ" && /^\d{4}-\d{2}/.test(v)
+    ? new Date(v.slice(0, 7) + "-15T12:00:00Z").toLocaleDateString("en-US", { year: "numeric", month: "long", timeZone: "America/New_York" })
+    : fmtDate(v);
 
   // Data block
   let dataBlock;
   if (o) {
-    const kpis = '<div class="kpis"><div class="kpi"><b>' + fmt(d.count) + "</b><span>" + esc(noun) + " in " + esc(m.label) + '</span></div>' +
+    const kpis = '<div class="kpis"><div class="kpi"><b>' + fmt(d.count) + "</b><span>" + esc(noun) + " in " + esc(loc) + '</span></div>' +
       '<div class="kpi"><b>' + fmt(o.newLast7) + '</b><span>new in the last 7 days</span></div>' +
       '<div class="kpi"><b>' + fmt(o.newLast30) + '</b><span>new in the last 30 days</span></div>' +
-      '<div class="kpi"><b>' + fmt(sd.count) + "</b><span>" + esc(st.name) + " statewide</span></div></div>";
-    const thinNote = thin
-      ? '<div class="callout">' + (o.newLast30 === 0 ? "No new " + esc(m.name) + " applications were added in the last 30 days." : "Only " + fmt(o.newLast30) + " new " + esc(m.name) + " application" + (o.newLast30 === 1 ? " was" : "s were") + " added in the last 30 days.") +
-        " The list below shows the most recent " + esc(m.name) + " venues still in the pipeline" + (others.length ? ', and the statewide ' + esc(st.name) + ' list adds ' + fmt(Math.max(0, sd.count - d.count)) + " more across the rest of the state" : "") + ".</div>"
-      : "";
+      '<div class="kpi"><b>' + fmt(sd.count) + "</b><span>" + esc(statewide) + "</span></div></div>";
     const types = (o.businessTypes || []).slice(0, 10);
     const typeMax = Math.max(1, ...types.map((t) => t.count));
     const typeHtml = types.length
-      ? '<div class="bars">' + types.map((t) => '<div class="bar"><span>' + esc(t.type) + '</span><div class="track"><div class="fill" style="width:' + Math.round((t.count / typeMax) * 100) + '%"></div></div><b>' + fmt(t.count) + "</b></div>").join("\n") + "</div>"
+      ? '<div class="bars">' + types.map((t) => '<div class="bar"><span>' + esc(openingType(t.type)) + '</span><div class="track"><div class="fill" style="width:' + Math.round((t.count / typeMax) * 100) + '%"></div></div><b>' + fmt(t.count) + "</b></div>").join("\n") + "</div>"
       : '<p class="muted">No business-type breakdown in the latest refresh.</p>';
     const cities = o.topCities || [];
     const cityHtml = cities.length
       ? '<div class="table-wrap"><table><thead><tr><th>City</th><th>Venues</th></tr></thead><tbody>' + cities.map((c) => "<tr><td>" + esc(c.name) + "</td><td>" + fmt(c.count) + "</td></tr>").join("") + "</tbody></table></div>"
       : '<p class="muted">City breakdown not available in the latest refresh.</p>';
     const recent = o.recent || [];
-    const recentHtml = '<div class="table-wrap"><table><thead><tr><th>Business (masked)</th><th>Business type</th><th>City / ZIP</th><th>Application date</th></tr></thead><tbody>' +
-      (recent.length ? recent.map((r) => "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.type) + "</td><td>" + esc([r.city, r.postal].filter(Boolean).join(" ") || "–") + '</td><td class="nw">' + esc(r.date ? fmtDate(r.date) : "–") + "</td></tr>").join("\n")
-        : '<tr><td colspan="4" class="muted">No recent entries in the latest refresh.</td></tr>') +
+    let thinNote = "";
+    if (thin) {
+      const n = o.newLast30;
+      const unit = issued ? (n === 1 ? "newly issued license" : "newly issued licenses")
+        : mixed ? (n === 1 ? "new venue" : "new venues")
+        : (n === 1 ? "new application" : "new applications");
+      let note = "";
+      if (d.count > 0 && recent.length) {
+        note = d.count === 1
+          ? "The venue below is on the current list for " + place + " and ready for outreach."
+          : "The current list for " + place + " has " + fmt(d.count) + " venues you can target; the entries below are masked examples.";
+      } else {
+        note = "Request a free sample to see venues from the rest of " + st.name + ".";
+      }
+      note += n === 0
+        ? " We haven't recorded any " + unit + " here in the last 30 days."
+        : " We recorded " + fmt(n) + " " + unit + " here in the last 30 days.";
+      if (cadence) note += " We receive new venues for " + st.name + " " + (cadence === "monthly" ? "once a month." : "once a week.");
+      const rest = Math.max(0, sd.count - d.count);
+      if (st.code !== "IL" && rest > 0) {
+        note = esc(note) + ' For a wider territory, the <a href="' + statePath(st) + '">' + esc(st.name) + " list</a> includes " + fmt(rest) + (rest === 1 ? " more venue" : " more venues") + " across the rest of the state.";
+      } else {
+        note = esc(note);
+      }
+      thinNote = '<div class="callout">' + note + "</div>";
+    }
+    const showDate = !recent.length || recent.some((r) => r.date);
+    const showZip = !recent.length || recent.some((r) => r.postal);
+    const cols = 3 + (showDate ? 1 : 0);
+    const recentHtml = '<div class="table-wrap"><table><thead><tr><th>Business (masked)</th><th>Business type</th><th>' + (showZip ? "City / ZIP" : "City") + "</th>" + (showDate ? "<th>" + dateLabel + "</th>" : "") + "</tr></thead><tbody>" +
+      (recent.length ? recent.map((r) => "<tr><td>" + esc(openingSafeName(r.name)) + "</td><td>" + esc(openingType(r.type)) + "</td><td>" + esc([r.city, r.postal].filter(Boolean).join(" ") || "–") + "</td>" + (showDate ? '<td class="nw">' + esc(r.date ? formatEntryDate(r.date) : "–") + "</td>" : "") + "</tr>").join("\n")
+        : '<tr><td colspan="' + cols + '" class="muted">No recent entries in the latest refresh.</td></tr>') +
       "</tbody></table></div>" +
       '<p class="muted small">Business names are masked on this page and in the free sample. Subscribers get every row with the full business name, street address, ZIP, and available contact details.</p>';
-    dataBlock = '<section id="opening-soon-data"><div class="wrap"><h2>' + esc(m.name) + " opening soon: latest numbers</h2>" +
-      '<p class="muted">Last updated ' + esc(updated) + ". Refreshed every morning.</p>" + kpis + thinNote + "</div></section>\n\n" +
-      '<section class="alt"><div class="wrap grid-2"><div><h2>Business types in ' + esc(m.name) + "</h2>" + typeHtml + '</div><div><h2>Top cities in ' + esc(m.label) + "</h2>" + cityHtml + "</div></div></section>\n\n" +
-      '<section><div class="wrap"><h2>' + (recent.length ? fmt(recent.length) + " most recent " : "Most recent ") + esc(m.name) + " entries</h2>" + recentHtml + "</div></section>\n\n";
+    const recentHeading = recent.length === 1 ? "Latest " + esc(adj) + " entry" : recent.length ? fmt(recent.length) + (showDate ? " most recent " : " ") + esc(adj) + " entries" : "Recent " + esc(adj) + " entries";
+    dataBlock = '<section id="opening-soon-data"><div class="wrap"><h2>' + esc(adj) + " opening soon: latest numbers</h2>" +
+      '<p class="muted">Last updated ' + esc(updated) + ". " + (cadence ? "Checked every morning." : "Refreshed every morning.") + "</p>" + kpis + thinNote + "</div></section>\n\n" +
+      '<section class="alt"><div class="wrap grid-2"><div><h2>Business types in ' + esc(place) + "</h2>" + typeHtml + '</div><div><h2>Top cities in ' + esc(loc) + "</h2>" + cityHtml + "</div></div></section>\n\n" +
+      '<section><div class="wrap"><h2>' + recentHeading + "</h2>" + recentHtml + "</div></section>\n\n";
   } else {
-    dataBlock = '<section id="opening-soon-data"><div class="wrap"><h2>' + esc(m.name) + ' opening soon: latest numbers</h2><p class="muted">Last updated ' + esc(updated) + '.</p><div class="kpis"><div class="kpi"><b>' + fmt(d.count) + "</b><span>" + esc(noun) + " in " + esc(m.label) + '</span></div><div class="kpi"><b>' + fmt(sd.count) + "</b><span>" + esc(st.name) + " statewide</span></div></div></div></section>\n\n" +
-      '<section class="alt"><div class="wrap"><h2>Recent ' + esc(m.name) + ' entries</h2><div class="table-wrap"><table><thead><tr><th>Business (masked)</th><th>City</th><th>Application date</th></tr></thead><tbody>' +
-      ((d.samples || []).length ? d.samples.map((r) => "<tr><td>" + esc(r.name) + "</td><td>" + esc(cleanLabel(r.city)) + '</td><td class="nw">' + esc(r.date ? fmtDate(r.date) : "–") + "</td></tr>").join("\n") : '<tr><td colspan="3" class="muted">No recent entries in the latest refresh.</td></tr>') +
+    dataBlock = '<section id="opening-soon-data"><div class="wrap"><h2>' + esc(adj) + ' opening soon: latest numbers</h2><p class="muted">Last updated ' + esc(updated) + '.</p><div class="kpis"><div class="kpi"><b>' + fmt(d.count) + "</b><span>" + esc(noun) + " in " + esc(loc) + '</span></div><div class="kpi"><b>' + fmt(sd.count) + "</b><span>" + esc(statewide) + "</span></div></div></div></section>\n\n" +
+      '<section class="alt"><div class="wrap"><h2>Recent ' + esc(adj) + ' entries</h2><div class="table-wrap"><table><thead><tr><th>Business (masked)</th><th>City</th><th>' + dateLabel + '</th></tr></thead><tbody>' +
+      ((d.samples || []).length ? d.samples.map((r) => "<tr><td>" + esc(openingSafeName(r.name)) + "</td><td>" + esc(cleanLabel(r.city)) + '</td><td class="nw">' + esc(r.date ? formatEntryDate(r.date) : "–") + "</td></tr>").join("\n") : '<tr><td colspan="3" class="muted">No recent entries in the latest refresh.</td></tr>') +
       '</tbody></table></div><p class="muted small">Business names are masked on this page and in the free sample. Subscribers get every row with the full business name, street address, ZIP, and available contact details.</p></div></section>\n\n';
   }
 
-  const users = '<section class="alt"><div class="wrap"><h2>Who uses the ' + esc(m.name) + ' list</h2><ul class="roi">' +
-    OPENING_USERS.map(([v, t]) => "<li><strong>" + v + ":</strong> " + t + "</li>").join("") +
+  const userList = issued ? OPENING_USERS.map(([v, t]) => {
+    if (v === "POS and payments") return [v, "Newly licensed venues set up a POS and payment processor as they prepare to open. Reaching them now gets you in before contracts are signed."];
+    if (v === "Kitchen and hood equipment") return [v, "Newly licensed restaurants and venues are finishing build-outs and buying hoods and equipment."];
+    if (v === "Construction and build-out") return [v, "Contractors and trades can bid finishing work, repairs, and tenant improvements for newly licensed venues."];
+    return [v, t];
+  }) : OPENING_USERS;
+  const users = '<section class="alt"><div class="wrap"><h2>Who uses the ' + esc(adj) + ' list</h2><ul class="roi">' +
+    userList.map(([v, t]) => "<li><strong>" + v + ":</strong> " + t + "</li>").join("") +
     '</ul><p><a href="' + sampleHref + '">Get a free ' + esc(st.name) + ' sample list</a> to see the format for your line of business.</p></div></section>\n\n';
 
   const priceLine = price ? esc(st.name) + " plan: " + money(price.monthly) + "/mo, or " + money(price.annual) + "/mo billed annually." : "";
-  const cta = '<section><div class="wrap"><h2>Get the full ' + esc(m.name) + ' list</h2><p>The free sample shows masked names so you can judge the fit. Subscribers get every new ' + esc(m.name) + ' venue with full business names, addresses, and available contact details, refreshed daily. ' + priceLine + '</p>' +
-    '<div class="cta-row"><a class="btn btn-primary" href="' + sampleHref + '">Get Free Sample List</a><a class="btn btn-outline" href="#metro-sample">Email me the ' + esc(m.name) + ' sample</a>' +
+  const cta = '<section><div class="wrap"><h2>Get the full ' + esc(adj) + ' list</h2><p>The free sample shows masked names so you can judge the fit. Subscribers get every new ' + esc(adj) + ' venue with full business names, addresses, and available contact details. Paid files arrive by email as CSV: Single State weekly on Mondays, National daily only when there are new names. ' + priceLine + '</p>' +
+    '<div class="cta-row"><a class="btn btn-primary" href="' + sampleHref + '">Get Free Sample List</a><a class="btn btn-outline" href="#metro-sample">Email me the ' + esc(adj) + ' sample</a>' +
     (price ? '<a class="btn btn-outline" href="' + checkout("state", st.code) + '"' + checkoutAttrs(checkout("state", st.code)) + ">Subscribe: " + esc(st.name) + " " + money(price.annual) + "/mo billed annually</a>" : "") + "</div></div></section>\n\n";
 
+  const frequency = cadenceNote(st) ? refreshedLine(st)
+    : "Refreshed daily (about 8:15 a.m. Eastern)." + ({
+        MO: " This list covers a rolling window of about three weeks.",
+        WA: " This list covers the past 30 days.",
+        NC: " Temporary permits may be issued the same day.",
+        IL: " Pending applications roll over six weeks."
+      }[st.code] || "");
   const faqs = [
-    ["How many new restaurants and bars are opening in " + m.name + "?", "The latest refresh lists " + fmt(d.count) + " " + noun + " in " + m.label + (o ? ", including " + fmt(o.newLast7) + " added in the last 7 days and " + fmt(o.newLast30) + " in the last 30 days" : "") + ". Statewide, " + st.name + " has " + fmt(sd.count) + " " + nounFor(st) + "."],
-    ["How often is the " + m.name + " list updated?", "Every day, around 8:15 a.m. Eastern. This page was last updated " + updated + "."],
-    ["What kinds of businesses are on the " + m.name + " list?", o && (o.businessTypes || []).length ? "In the latest refresh: " + o.businessTypes.slice(0, 5).map((t) => t.type.toLowerCase() + " (" + fmt(t.count) + ")").join(", ") + "." : "Restaurants, bars, liquor stores, beer and wine stores, and other venues applying for a liquor license."],
+    ["How many new restaurants and bars are opening in " + place + "?", "The latest refresh lists " + fmt(d.count) + " " + noun + " in " + loc + (o ? (o.newLast30 === 0 ? "" : ", including " + fmt(o.newLast7) + " added in the last 7 days and " + fmt(o.newLast30) + " in the last 30 days") : "") + ". " + (st.code === "IL" ? "Illinois coverage is Chicago only." : "Statewide, " + st.name + " has " + fmt(sd.count) + " " + stateNoun + ".")],
+    ...(coverage && (issued || mixed) ? [["What is included in the " + adj + " list?", coverage + (mixed ? "" : " Every venue in the full list is labeled by status.")]] : []),
+    ["How often is the " + adj + " list updated?", (st.code === "TX" ? "Every day, around 8:15 a.m. Eastern." : frequency) + " This page was last updated " + updated + "."],
+    ["What kinds of businesses are on the " + adj + " list?", o && (o.businessTypes || []).length ? "In the latest refresh: " + o.businessTypes.slice(0, 5).map((t) => openingType(t.type).toLowerCase() + " (" + fmt(t.count) + ")").join(", ") + "." : issued ? "Restaurants, bars, liquor stores, beer and wine stores, and other venues with newly issued liquor licenses." : mixed ? "Restaurants, bars, liquor stores, beer and wine stores, and other venues." : "Restaurants, bars, liquor stores, beer and wine stores, and other venues applying for a liquor license."],
     ["Why are business names masked?", "Names are masked on this page and in the free sample. Subscribers receive full business names, street addresses, ZIP codes, and available contact details."],
-    ["Can I get a free " + m.name + " sample?", 'Yes. <a href="' + sampleHref + '">Get the free sample list</a> with no login and no credit card, or use the sample form on this page.'],
-    ["How much does the " + st.name + " list cost?", price ? "The " + st.name + " plan is " + money(price.monthly) + " per month, or " + money(price.annual) + " per month billed annually. It covers every " + st.name + " metro, including " + m.name + "." : "See the pricing page for current plans."],
+    ["Can I get a free " + adj + " sample?", 'Yes. <a href="' + sampleHref + '">Get the free sample list</a> with no login and no credit card, or use the sample form on this page.'],
+    ["How much does the " + st.name + " list cost?", price ? "The " + st.name + " plan is " + money(price.monthly) + " per month, or " + money(price.annual) + " per month billed annually. " + (st.code === "IL" ? "It covers Chicago, Illinois." : "It covers every " + st.name + " metro, including " + place + ".") : "See the pricing page for current plans."],
   ];
 
-  const links = '<p class="muted">More in ' + esc(st.name) + ': <a href="' + statePath(st) + '">' + esc(st.name) + " statewide</a>" +
-    (others.length ? " · " + others.map((x) => '<a href="' + metroPath(st, x) + '">' + esc(openingSoonEnabled(st, x) ? "New restaurants and bars opening in " + x.name : x.name) + "</a>").join(" · ") : "") +
+  const links = '<p class="muted">More in ' + esc(st.name) + ': <a href="' + statePath(st) + '">' + esc(st.code === "IL" ? "Illinois coverage" : st.name + " statewide") + "</a>" +
+    (others.length ? " · " + others.map((x) => '<a href="' + metroPath(st, x) + '">' + esc(openingSoonEnabled(st, x) ? "New restaurants and bars opening in " + openingPlace(x) : x.name) + "</a>").join(" · ") : "") +
     ' · <a href="' + sampleHref + '">Get Free Sample List</a> · <a href="/pricing/">Pricing</a></p>';
 
   const body = '<section class="hero small"><div class="wrap">' + crumbsHtml([["Home", "/"], ["States", "/states/"], [st.name, statePath(st)], [m.name, metroPath(st, m)]]) +
-    '<div class="eyebrow"><span class="dot"></span> ' + esc(m.label) + " · Last updated " + esc(updated) + " " + kindBadge(st) + "</div>\n" +
+    '<div class="eyebrow"><span class="dot"></span> ' + esc(loc) + " · Last updated " + esc(updated) + " " + kindBadge(st) + "</div>\n" +
     "<h1>" + esc(h1) + "</h1>\n" +
-    '<p class="lead">' + esc(sub) + " <strong>" + fmt(d.count) + "</strong> " + esc(noun) + " in " + esc(m.label) + " right now. Reach new " + esc(m.name) + " venues while they are still choosing vendors." + (issued ? " <strong>Newly issued licenses, not pending applications.</strong>" : "") + "</p>\n" +
-    '<div class="cta-row"><a class="btn btn-primary" href="' + sampleHref + '">Get Free Sample List</a><a class="btn btn-outline" href="#metro-sample">Email me the ' + esc(m.name) + " sample</a></div>\n" +
+    '<p class="lead">' + esc(sub) + " <strong>" + fmt(d.count) + "</strong> " + esc(noun) + " in " + esc(loc) + " right now. Reach new " + esc(adj) + " venues while they are still choosing vendors." + (coverage ? " <strong>" + esc(coverage) + "</strong>" : "") + "</p>\n" +
+    '<div class="cta-row"><a class="btn btn-primary" href="' + sampleHref + '">Get Free Sample List</a><a class="btn btn-outline" href="#metro-sample">Email me the ' + esc(adj) + " sample</a></div>\n" +
     "</div></section>\n\n" +
     dataBlock + users +
-    '<section><div class="wrap">' + leadForm({ st, m, id: "metro-sample", heading: "Free " + m.name + " sample list", sub: "No login, no credit card. We'll email a clean, deduplicated sample of upcoming " + m.name + " openings, with plain-English license types included." }) + "</div></section>\n\n" +
+    '<section><div class="wrap">' + leadForm({ st, m, id: "metro-sample", heading: "Free " + adj + " sample list", sub: "No login, no credit card. We'll email a clean, deduplicated sample of " + (issued ? "newly licensed " + adj + " venues" : "upcoming " + adj + " openings") + ", with plain-English license types included." }) + "</div></section>\n\n" +
     cta +
-    '<section class="alt"><div class="wrap"><h2>' + esc(m.name) + " FAQ</h2>" + faqHtml(faqs) + links + "</div></section>";
+    '<section class="alt"><div class="wrap"><h2>' + esc(adj) + " FAQ</h2>" + faqHtml(faqs) + links + "</div></section>";
 
-  const ds = datasetSchema(h1, fmt(d.count) + " " + noun + " in " + m.label + ", updated daily.", metroPath(st, m), d.count, m.label + ", " + st.name, st);
+  const ds = datasetSchema(h1, fmt(d.count) + " " + noun + " in " + loc + ", " + refreshPhrase + ".", metroPath(st, m), d.count, st.code === "IL" ? loc : m.label + ", " + st.name, st);
   ds.dateModified = DATA.generatedAt;
-  ds.keywords = ["new restaurants opening in " + m.name, "new bars opening in " + m.name, "restaurant leads " + m.name, m.name + " new business leads", ...ds.keywords];
+  ds.keywords = ["new restaurants opening in " + place, "new bars opening in " + place, "restaurant leads " + place, adj + " new business leads", ...ds.keywords];
   const schemas = [breadcrumb([["Home", "/"], ["States", "/states/"], [st.name, statePath(st)], [m.name, metroPath(st, m)]]), ds, faqSchema(faqs), productSchema(metroPath(st, m))];
   if (o && (o.recent || []).length) {
-    schemas.push({ "@context": "https://schema.org", "@type": "ItemList", name: "Most recent " + m.name + " entries (business names masked)", numberOfItems: o.recent.length,
-      itemListElement: o.recent.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.name + " (" + r.type + ", " + [r.city, r.postal].filter(Boolean).join(" ") + ")" })) });
+    schemas.push({ "@context": "https://schema.org", "@type": "ItemList", name: "Most recent " + adj + " entries (business names masked)", numberOfItems: o.recent.length,
+      itemListElement: o.recent.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: openingSafeName(r.name) + " (" + openingType(r.type) + ", " + [r.city, r.postal].filter(Boolean).join(" ") + ")" })) });
   }
-  return layout({ path: metroPath(st, m), title, description: desc, body, nav: "/states/", schemas });
+  if (issued) {
+    for (const schema of schemas) {
+      if (schema["@type"] === "Product") {
+        schema.name = BRAND + " – Newly Issued Liquor License Leads";
+        schema.description = schema.description.replace("pending liquor license applications (and newly issued licenses in issued-feed states)", "newly issued liquor licenses (and new license applications in other covered states)");
+      }
+    }
+  }
+  const page = layout({ path: metroPath(st, m), title, description: desc, body, nav: "/states/", schemas });
+  if (!issued) return page;
+  return page
+    .replace("Daily-refreshed lists of pending liquor license and permit applications", "Newly issued liquor license leads")
+    .replace("Listings may contain errors or change as applications are reviewed. Some states include newly issued licenses rather than pending applications, and some combine a pending subset with newly issued licenses; every row is labeled by status and newly issued rows are never described as pending.", "Listings may contain errors or change over time. " + esc(st.name) + " listings are newly issued licenses; other states may list new license applications or a mix of license types. Every row is labeled by status.");
 }
 
 // ---------------- Metro ----------------
