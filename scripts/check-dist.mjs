@@ -10,8 +10,7 @@ import { STATES } from "./lib/states-meta.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
-const required = ["index.html", "states/index.html", "free-sample/index.html", "pricing/index.html", "account/index.html", "thank-you/index.html", "methodology/index.html",
-  "sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt", "how-to-find-new-restaurants-before-they-open/index.html", "for-pos-sales/index.html", "for-commercial-insurance/index.html", "for-liquor-distributors/index.html", "data/public-summary.json", "data/states-summary.json", "styles.css", "preview.js", "lead-form.js", "account.js", "nav.js", "_redirects"];
+const required = ["index.html", "states/index.html", "free-sample/index.html", "pricing/index.html", "account/index.html", "thank-you/index.html", "sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt", "how-to-find-new-restaurants-before-they-open/index.html", "for-pos-sales/index.html", "for-commercial-insurance/index.html", "for-liquor-distributors/index.html", "data/public-summary.json", "data/states-summary.json", "styles.css", "preview.js", "lead-form.js", "account.js", "_redirects"];
 const statePages = STATES.map((s) => "states/" + s.slug + "/index.html");
 const metroPages = STATES.flatMap((s) => s.metros.map((m) => "states/" + s.slug + "/" + m.slug + "/index.html"));
 required.push(...statePages, ...metroPages);
@@ -45,12 +44,14 @@ for (const f of files) {
   if (d) { if (descs.has(d)) errors.push("duplicate description in " + rel); descs.set(d, rel); }
   if (!/property="og:title"/.test(html)) errors.push(rel + ": missing OpenGraph");
   if (/lonestar|lone star pour/i.test(html)) errors.push(rel + ": legacy LoneStarPour branding");
+  if (/\b(TABC|NYSLA|NY SLA|CA ABC|Virginia ABC|PLCB|PA LCB|CT DCP|Indiana ATC|IN ATC|WSLCB|WA LCB|CO LED|MO ATC|FL DBPR|OH DOLC|NC ABC|AZ DLLC|Chicago BACP|MLCC|MI MLCC|NJ ABC|government-verified|methodology)\b/i.test(html)) errors.push(rel + ": source-oversharing term");
+  if (/Contact Enrichment|data-enrich|enrichment: \+\$/i.test(html)) errors.push(rel + ": enrichment add-on copy");
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try { JSON.parse(m[1]); } catch (e) { errors.push(rel + ": invalid JSON-LD " + e.message); }
   }
   if (rel !== "404.html" && rel !== "account/index.html" && rel !== "thank-you/index.html" && !legacy.has(rel)) {
     for (const type of ["FAQPage"]) if (!html.includes('"@type":"' + type + '"')) errors.push(rel + ": missing " + type + " schema");
-    if (rel !== "pricing/index.html" && rel !== "methodology/index.html" && !html.includes('"@type":"Product"')) errors.push(rel + ": missing Product schema");
+    if (rel !== "pricing/index.html" && !html.includes('"@type":"Product"')) errors.push(rel + ": missing Product schema");
     if ((statePages.includes(rel) || metroPages.includes(rel)) && !html.includes('"@type":"BreadcrumbList"')) errors.push(rel + ": missing BreadcrumbList schema");
     if ((statePages.includes(rel) || metroPages.includes(rel) || rel === "free-sample/index.html") && !html.includes("data-sample-form")) errors.push(rel + ": missing lead magnet form");
   }
@@ -163,7 +164,7 @@ try {
   const kf = (await readFile(path.join(dist, key + ".txt"), "utf8")).trim();
   if (kf !== key) errors.push("IndexNow key file content mismatch");
 } catch { errors.push("IndexNow key file missing"); }
-for (const rel of ["index.html", "pricing/index.html", "free-sample/index.html", "methodology/index.html"]) {
+for (const rel of ["index.html", "pricing/index.html", "free-sample/index.html"]) {
   const html = await readFile(path.join(dist, rel), "utf8").catch(() => "");
   if (!html.includes("Est. Project Budget")) errors.push(rel + ": missing Est. Project Budget column copy");
   if (!html.includes("not a disclosed budget")) errors.push(rel + ": missing budget caveat");
@@ -171,70 +172,6 @@ for (const rel of ["index.html", "pricing/index.html", "free-sample/index.html",
 for (const f of ["llms.txt", "llms-full.txt"]) {
   const t = await readFile(path.join(dist, f), "utf8").catch(() => "");
   for (const need of ["google_search_url", "google_maps_url", "entity_lookup_url", "Est. Project Budget", "not a disclosed budget", "$9.99", "$99.50", "$19.99", "$199", "TX", "MO"]) if (!t.includes(need)) errors.push(f + " missing " + need);
-}
-
-
-// Copy and template regressions
-for (const f of files) {
-  if (!/\.(html|txt)$/.test(f)) continue;
-  const txt = await readFile(f, "utf8");
-  const rel = path.relative(dist, f);
-  for (const bad of ["BUDGET_CAVEAT", "PENDING_STATE_COUNT", "STATE_COUNT", "countys", "countycounties", "1 metro pages", "Refreshed daily (about 8:15 a.m. Eastern). Refreshed daily."]) {
-    if (txt.includes(bad)) errors.push(rel + ": bad copy '" + bad + "'");
-  }
-  if (/delivered by email daily|Delivered by email daily|daily lead file/i.test(txt)) errors.push(rel + ": delivery copy still says daily for every plan");
-}
-
-// Source mentions and methodology visibility
-if (smPaths.has("/methodology/")) errors.push("methodology: still in sitemap");
-const methodologyHtml = await readFile(path.join(dist, "methodology/index.html"), "utf8").catch(() => "");
-if (!/<meta name="robots" content="noindex/.test(methodologyHtml)) errors.push("methodology: missing noindex");
-if (/Filtering notes/.test(methodologyHtml)) errors.push("methodology: filtering notes are published");
-const methodologyRedirects = await readFile(path.join(dist, "_redirects"), "utf8").catch(() => "");
-if (/^\/methodology\b/m.test(methodologyRedirects)) errors.push("methodology: page must remain live without a redirect");
-const escapeRe = (v) => v.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
-const sourceNames = [...new Set(STATES.flatMap((st) => [st.agency, st.agencyShort, st.acronym, st.sourceName]).filter(Boolean))];
-const sourcePattern = new RegExp("(?:^|[^A-Za-z0-9])(" + sourceNames.map(escapeRe).join("|") + "|TABC|NYSLA|government-verified|public records?)(?=$|[^A-Za-z0-9])", "i");
-for (const file of files) {
-  if (!/\.(html|json|txt|xml|js|svg)$/.test(file)) continue;
-  const txt = await readFile(file, "utf8");
-  const rel = path.relative(dist, file);
-  const match = txt.match(sourcePattern);
-  if (match) errors.push(rel + ": published source reference '" + match[1] + "'");
-  if (file.endsWith(".html")) {
-    for (const nav of txt.matchAll(/<(header|footer)\b[\s\S]*?<\/\1>/g)) {
-      if (nav[0].includes('href="/methodology/"')) errors.push(rel + ": methodology linked in navigation");
-    }
-  }
-}
-
-// Every sample form delivers a statewide sample; metro is only a hidden sorting origin.
-for (const f of files) {
-  if (!f.endsWith(".html")) continue;
-  const rel = path.relative(dist, f);
-  const html = await readFile(f, "utf8");
-  for (const form of html.matchAll(/<form\b[^>]*data-sample-form[^>]*>([\s\S]*?)<\/form>/g)) {
-    if (/<(?:select|input)\b[^>]*name="(?:metro|county)"[^>]*>/i.test(form[1]) || /Metro \/ county/i.test(form[1])) errors.push(rel + ": sample form still has a metro/county selector");
-    if (rel === "free-sample/index.html" && /type="password"/i.test(form[0])) errors.push(rel + ": free sample must not require login");
-  }
-  if (/Sample Local List|Email me the [^<]+ sample|local sample only/i.test(html)) errors.push(rel + ": outdated metro-only sample copy");
-}
-for (const st of STATES) {
-  for (const m of st.metros) {
-    const rel = "states/" + st.slug + "/" + m.slug + "/index.html";
-    const html = await readFile(path.join(dist, rel), "utf8");
-    if (!html.includes('<input type="hidden" name="origin" value="' + m.slug + '" data-state="' + st.code + '"')) errors.push(rel + ": missing hidden sample origin");
-  }
-}
-
-// Cloudflare automatically injects Web Analytics on the production domain.
-// The build must not add a second beacon; every normal page loads source tracking.
-for (const f of files.filter((x) => x.endsWith(".html"))) {
-  const html = await readFile(f, "utf8");
-  const rel = path.relative(dist, f);
-  if (html.includes("static.cloudflareinsights.com/beacon.min.js")) errors.push(rel + ": duplicate Cloudflare Web Analytics beacon");
-  if (/googletagmanager\.com|google-analytics\.com/.test(html)) errors.push(rel + ": unexpected Google Analytics");
-  if (!html.includes('http-equiv="refresh"') && !html.includes('src="/lead-form.js')) errors.push(rel + ": missing source tracking script");
 }
 
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }

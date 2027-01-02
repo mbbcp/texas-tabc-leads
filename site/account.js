@@ -1,4 +1,4 @@
-// /account/ page: request a magic sign-in link, then add/remove Contact Enrichment.
+// /account/ page: request a magic sign-in link, then set cadence.
 (function () {
   var form = document.getElementById("account-request");
   var status = document.getElementById("account-status");
@@ -31,17 +31,11 @@
     var html = "<h2>Your subscription</h2>" +
       "<p><strong>" + esc(plan) + "</strong> · " + esc(billing) + " · " + esc(d.email) + " · status: " + esc(d.status) + "</p>" +
       "<p>Library access: <strong>" + (d.libraryAccess ? "full library" : "trailing 30 days") + "</strong> — " + esc(library) + "</p>" +
-      "<p>Contact Enrichment: <strong>" + (d.enriched ? "on (+" + esc(d.enrichLabel) + ")" : "off") + "</strong></p>" +
+      "<p>Contact details: <strong>included where available</strong> — no enrichment premium.</p>" +
       "<p>Email cadence: <strong>" + esc(d.deliveryCadence || (d.plan === "national" ? "daily" : "weekly")) + "</strong>" +
       ((d.deliveryCadence || (d.plan === "national" ? "daily" : "weekly")) === "weekly" ? " — one digest every Monday." : " — only on days with new names, never an empty daily email.") + "</p>" +
       '<button class="btn btn-outline" id="cadence-toggle" type="button">Switch to ' + ((d.deliveryCadence || (d.plan === "national" ? "daily" : "weekly")) === "weekly" ? "daily (new names only)" : "weekly (Mondays)") + "</button> ";
-    if (d.enriched) {
-      html += "<p>Your CSV includes best-known decision-maker name, role, phone and/or email, confidence, and evidence columns.</p>" +
-        '<button class="btn btn-outline" id="enrich-toggle" type="button">Remove Contact Enrichment</button>';
-    } else {
-      html += "<p>Add Contact Enrichment for <strong>+" + esc(d.enrichLabel) + "</strong> (prorated today) and your next CSV gains best-known decision-maker name, role, phone and/or email, confidence, and evidence columns on every new lead.</p>" +
-        '<button class="btn btn-primary" id="enrich-toggle" type="button">Add Contact Enrichment – +$' + d.enrichAmount + "/mo</button>";
-    }
+    html += "<p>Your CSV includes best-known decision-maker name, role, phone and/or email where available, with confidence and evidence columns.</p>";
     html += '<p class="form-status" id="panel-status" role="status" aria-live="polite">' + esc(message || "") + "</p>";
     panel.innerHTML = html;
     var cbtn = document.getElementById("cadence-toggle");
@@ -51,24 +45,6 @@
       post({ action: "set-cadence", cadence: next, token: token }).then(function (res) {
         if (res && res.ok) render(res, res.message);
         else { cbtn.disabled = false; var ps = document.getElementById("panel-status"); if (ps) ps.textContent = (res && res.error) || "Something went wrong."; }
-      });
-    });
-    var btn = document.getElementById("enrich-toggle");
-    btn.addEventListener("click", function () {
-      btn.disabled = true;
-      btn.textContent = "Working…";
-      post({ action: d.enriched ? "remove-enrichment" : "add-enrichment", token: token }).then(function (res) {
-        if (res && res.ok) render(res, res.message);
-        else {
-          btn.disabled = false;
-          btn.textContent = d.enriched ? "Remove Contact Enrichment" : "Add Contact Enrichment – +" + d.enrichLabel;
-          var ps = document.getElementById("panel-status");
-          if (ps) ps.textContent = (res && res.error) || "Something went wrong. Please try again.";
-        }
-      }).catch(function () {
-        btn.disabled = false;
-        var ps = document.getElementById("panel-status");
-        if (ps) ps.textContent = "Network error. Please try again.";
       });
     });
   }

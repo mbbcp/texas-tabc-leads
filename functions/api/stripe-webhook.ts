@@ -5,7 +5,7 @@
 import {
   Env, verifyStripeSignature, stripeGet, normalizeMetro, sbUpsertSubscriber, sbUpdateBySubscription,
   sbUpdateByCustomer, sbLogDelivery, fetchPendingApplications, toPaidCsv, sendCsvEmail, mapStripeStatus,
-  normalizeStateCode, sendWelcomeConfirmation, detectEnrichment, ENRICHMENT_AMOUNTS, classifyItems, sbClaimWelcome,
+  normalizeStateCode, sendWelcomeConfirmation, classifyItems, sbClaimWelcome,
 } from "../_lib/shared";
 
 const json = (body: unknown, status = 200) =>
@@ -40,7 +40,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       case "customer.subscription.updated": {
         const s = event.data.object;
         // Recompute enrichment/billing from current items so changes stick.
-        const enriched = await subscriptionEnriched(env, s);
+        const enriched = true; // contact details included for everyone
         const classified = classifyItems(s.items?.data);
         const patch: Record<string, unknown> = {
           status: mapStripeStatus(s.status),
@@ -102,14 +102,14 @@ async function handleCheckout(env: Env, session: any) {
   const ref = String(session.client_reference_id || "");
 
   const planHint: string | null = session.metadata?.plan || null;
-  let enriched = String(session.metadata?.enriched).toLowerCase() === "true";
+  let enriched = true; // contact details included for everyone
   let library = String(session.metadata?.library).toLowerCase() === "true";
   let classified = classifyItems(null);
   if (env.STRIPE_SECRET_KEY && session.id) {
     try {
       const items = await stripeGet(env, `checkout/sessions/${session.id}/line_items?limit=10&expand[]=data.price.product`);
       classified = classifyItems(items.data);
-      enriched = enriched || classified.enriched;
+      
       library = library || classified.library;
     } catch (err: any) {
       console.error("Could not read checkout line items", err?.message || err);
@@ -176,13 +176,12 @@ async function handleCheckout(env: Env, session: any) {
   const coverage = plan === "national" ? "ALL" : stateCode;
   try {
     if (coverage === "TX" && enriched) {
-      // Enriched TX buyers must never get the standard webhook file: the
-      // enriched columns live in the daily delivery job's cache. Send the
-      // confirmation now; the daily job sends the single Enriched welcome CSV.
+      // TX buyers get contact columns from daily delivery cache: in the daily delivery job's cache. Send the
+      // confirmation now; the daily job sends the single welcome CSV.
       const resendId = await sendWelcomeConfirmation(env, email, plan, stateCode, { billing, library });
       await sbUpdateBySubscription(env, claimId, { welcome_sent_at: null });
-      await sbLogDelivery(env, { subscriber_id: saved?.id, email, kind: "welcome", metro: "tx-enriched", status: "sent", provider_id: resendId });
-      return { subscriber: saved?.id, status, plan, state_code: stateCode, delivered: false, note: "confirmation sent; enriched first CSV via daily delivery" };
+      await sbLogDelivery(env, { subscriber_id: saved?.id, email, kind: "welcome", metro: "tx", status: "sent", provider_id: resendId });
+      return { subscriber: saved?.id, status, plan, state_code: stateCode, delivered: false, note: "confirmation sent; first CSV via daily delivery" };
     }
     if (coverage === "TX") {
       // Texas: the live TABC feed is fetched here and the CSV is emailed right
@@ -216,22 +215,3 @@ async function handleCheckout(env: Env, session: any) {
 }
 
 
-/** Enrichment state from a subscription's current items (handles add-on removal).
- *  Subscription item prices carry product as an ID, so amount-matching items
- *  get one product lookup to confirm the Enrichment name/metadata. */
-async function subscriptionEnriched(env: Env, sub: any): Promise<boolean> {
-  const items: any[] = sub?.items?.data || [];
-  if (detectEnrichment(items)) return true;
-  if (!env.STRIPE_SECRET_KEY) return false;
-  for (const item of items) {
-    const price = item?.price || {};
-    if (!ENRICHMENT_AMOUNTS.includes(price.unit_amount) || typeof price.product !== "string") continue;
-    try {
-      const product = await stripeGet(env, `products/${price.product}`);
-      if (detectEnrichment([{ ...item, price: { ...price, product } }])) return true;
-    } catch (err: any) {
-      console.error("Could not read enrichment product", err?.message || err);
-    }
-  }
-  return false;
-}

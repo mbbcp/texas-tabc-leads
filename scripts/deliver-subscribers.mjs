@@ -79,7 +79,7 @@ catch (e) { console.error("Lead library persist failed: " + e.message); }
 
 const rawSubs = await readSubscribers();
 const subs = dedupeSubscribers(rawSubs, coverageFor);
-console.log(`Active subscribers: ${rawSubs.length} rows, ${subs.length} deliveries after dedupe (same email+coverage merged, enriched wins)`);
+console.log(`Active subscribers: ${rawSubs.length} rows, ${subs.length} deliveries after dedupe (same email+coverage merged, best window wins)`);
 if (!subs.length) process.exit(0);
 
 /** Full library for annual subscribers and for a library buyer's first
@@ -116,7 +116,7 @@ for (const s of subs) {
   const fileTag = cov.kind === "legacy-metro" ? "tx-" + cov.coverage : cov.coverage === "ALL" ? "national" : cov.coverage.toLowerCase();
   let csv, count, cohorts;
   try {
-    ({ csv, count, cohorts } = await csvFor(cov, !!s.enriched, fullLibrary));
+    ({ csv, count, cohorts } = await csvFor(cov, true, fullLibrary));
   } catch (e) {
     failed++;
     console.error(`Skipping subscriber ${s.id}: ${e.message}`);
@@ -127,8 +127,8 @@ for (const s of subs) {
   const cadence = cadenceFor(s, cov);
   const decision = shouldSend({ cadence, cohorts, welcome });
   if (!decision.send) { skipped++; console.log(`Skip ${s.email} ${fileTag}: ${decision.reason} (cadence=${cadence})`); continue; }
-  const enriched = !!s.enriched;
-  const edition = enriched ? "Enriched" : "Standard";
+  const enriched = true;
+  const edition = "";
   if (DRY) { console.log(`[dry-run] ${s.email} plan=${s.plan} cadence=${cadence} decision=${decision.reason} enriched=${enriched} -> ${fileTag} (${count} rows, newToday=${cohorts?.["New Today"] ?? "?"})`); continue; }
   let log = { subscriber_id: s.id, email: s.email, kind: welcome ? "welcome" : cadence, metro: fileTag, row_count: count };
   const windowNote = fullLibrary
@@ -147,8 +147,8 @@ for (const s of subs) {
         subject: welcome
           ? `Welcome to Liquor Permit Leads: your ${edition} ${label} liquor license leads`
           : cadence === "weekly" ? `Liquor Permit Leads weekly digest (${edition}): ${label} liquor license leads (${today})` : `Liquor Permit Leads daily update (${edition}): ${label} liquor license leads (${today})`,
-        html: `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><p>${welcome ? "Thanks for subscribing to Liquor Permit Leads. " : ""}Attached is the latest <strong>${edition}</strong> list of ${scope}, cleaned into one consistent format and sorted newest first.${enriched ? " This is your Contact Enrichment file: it includes the Est. Project Budget band, Budget Basis, and Budget Confidence columns (estimated planning bands based on venue/permit type, not disclosed budgets — sort or filter on them to prioritize bigger projects), plus the Best Contact, role, phone, email, confidence, and evidence columns. You will not receive a separate standard file." : " This is the standard file (no contact-enrichment or budget-band columns)."}</p><p><strong>${count}</strong> venues are included${cohorts ? ` — <strong>${cohorts["New Today"]}</strong> new today, <strong>${cohorts["New This Week"]}</strong> new this week, <strong>${cohorts["New This Month"]}</strong> new this month. Filter the <strong>New Cohort</strong> column to see only what's new; rows are sorted newest first` : ""}. ${windowNote}</p><p>${cadence === "weekly" ? "You'll receive one refreshed " + edition + " file every Monday. Filter the New Cohort column for new names this week." : "You'll receive a refreshed " + edition + " file on days with new names — never a daily email with nothing new."} Change cadence anytime on your account page. To change coverage or cancel, just reply to this email.</p><p>— Liquor Permit Leads</p></div>`,
-        attachments: [{ filename: `liquor-permit-leads-${fileTag}-${enriched ? "enriched" : "standard"}-${today}.csv`, content: Buffer.from(csv, "utf8").toString("base64") }],
+        html: `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5"><p>${welcome ? "Thanks for subscribing to Liquor Permit Leads. " : ""}Attached is the latest list of ${scope}, cleaned into one consistent format and sorted newest first.${enriched ? " It includes the Est. Project Budget band, Budget Basis, and Budget Confidence columns (estimated planning bands based on venue/permit type, not disclosed budgets — sort or filter on them to prioritize bigger projects), plus the Best Contact, role, phone, email, confidence, and evidence columns. Contact details are included where available." : " This is the standard file (no contact-enrichment or budget-band columns)."}</p><p><strong>${count}</strong> venues are included${cohorts ? ` — <strong>${cohorts["New Today"]}</strong> new today, <strong>${cohorts["New This Week"]}</strong> new this week, <strong>${cohorts["New This Month"]}</strong> new this month. Filter the <strong>New Cohort</strong> column to see only what's new; rows are sorted newest first` : ""}. ${windowNote}</p><p>${cadence === "weekly" ? "You'll receive one refreshed file every Monday. Filter the New Cohort column for new names this week." : "You'll receive a refreshed file on days with new names — never a daily email with nothing new."} Change cadence anytime on your account page. To change coverage or cancel, just reply to this email.</p><p>— Liquor Permit Leads</p></div>`,
+        attachments: [{ filename: `liquor-permit-leads-${fileTag}-${today}.csv`, content: Buffer.from(csv, "utf8").toString("base64") }],
       }),
     });
     const body = await r.json().catch(() => ({}));
