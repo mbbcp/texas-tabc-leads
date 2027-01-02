@@ -7,13 +7,13 @@
     "page": "https://data.texas.gov/dataset/Pending-Original-New-Primary-and-Subordinate-Licen/mxm5-tdpj",
     "sourceUpdatedAt": "2027-01-01T12:55:04.000Z"
   },
-  "generatedAt": "2027-01-01T22:22:44.750Z",
+  "generatedAt": "2027-01-02T02:01:38.429Z",
   "statewide": {
     "total": 655,
     "primaryApplications": 462,
     "subordinateApplications": 193,
     "retailVenueApplications": 430,
-    "filedLast30Days": 452,
+    "filedLast30Days": 437,
     "filedLast90Days": 570,
     "statuses": {
       "Pending – In Review": 553,
@@ -1350,7 +1350,7 @@
       "county": "Dallas",
       "total": 72,
       "primaryApplications": 39,
-      "filedLast30Days": 59
+      "filedLast30Days": 54
     },
     {
       "county": "Travis",
@@ -1362,13 +1362,13 @@
       "county": "Tarrant",
       "total": 34,
       "primaryApplications": 23,
-      "filedLast30Days": 21
+      "filedLast30Days": 19
     },
     {
       "county": "Bexar",
       "total": 26,
       "primaryApplications": 18,
-      "filedLast30Days": 20
+      "filedLast30Days": 19
     },
     {
       "county": "El Paso",
@@ -1416,7 +1416,7 @@
       "county": "Denton",
       "total": 12,
       "primaryApplications": 9,
-      "filedLast30Days": 10
+      "filedLast30Days": 8
     },
     {
       "county": "Fort Bend",
@@ -1530,7 +1530,7 @@
       "county": "Jones",
       "total": 4,
       "primaryApplications": 2,
-      "filedLast30Days": 2
+      "filedLast30Days": 0
     },
     {
       "county": "Lubbock",
@@ -1770,7 +1770,7 @@
       "county": "Bosque",
       "total": 1,
       "primaryApplications": 1,
-      "filedLast30Days": 1
+      "filedLast30Days": 0
     },
     {
       "county": "Brewster",
@@ -1836,7 +1836,7 @@
       "county": "Floyd",
       "total": 1,
       "primaryApplications": 1,
-      "filedLast30Days": 1
+      "filedLast30Days": 0
     },
     {
       "county": "Franklin",
@@ -1908,7 +1908,7 @@
       "county": "Motley",
       "total": 1,
       "primaryApplications": 1,
-      "filedLast30Days": 1
+      "filedLast30Days": 0
     },
     {
       "county": "Navarro",
@@ -2233,7 +2233,7 @@
       "primaryApplications": 39,
       "subordinateApplications": 33,
       "retailVenueApplications": 36,
-      "filedLast30Days": 59,
+      "filedLast30Days": 54,
       "filedLast90Days": 65,
       "statuses": {
         "Pending – In Review": 56,
@@ -2671,7 +2671,7 @@
       "primaryApplications": 18,
       "subordinateApplications": 8,
       "retailVenueApplications": 16,
-      "filedLast30Days": 20,
+      "filedLast30Days": 19,
       "filedLast90Days": 23,
       "statuses": {
         "Pending – In Review": 23,
@@ -2867,7 +2867,7 @@
       "primaryApplications": 23,
       "subordinateApplications": 11,
       "retailVenueApplications": 21,
-      "filedLast30Days": 21,
+      "filedLast30Days": 19,
       "filedLast90Days": 26,
       "statuses": {
         "Pending – In Review": 30,
