@@ -176,7 +176,8 @@ async function handleCheckout(env: Env, session: any) {
   const coverage = plan === "national" ? "ALL" : stateCode;
   try {
     if (coverage === "TX" && enriched) {
-      // TX buyers get contact columns from daily delivery cache: in the daily delivery job's cache. Send the
+      // Enriched TX buyers must never get the standard webhook file: the
+      // enriched columns live in the daily delivery job's cache. Send the
       // confirmation now; the daily job sends the single welcome CSV.
       const resendId = await sendWelcomeConfirmation(env, email, plan, stateCode, { billing, library });
       await sbUpdateBySubscription(env, claimId, { welcome_sent_at: null });
