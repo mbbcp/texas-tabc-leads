@@ -172,8 +172,8 @@ export async function sendCsvEmail(env: Env, opts: { to: string; metro: string; 
     ? `Welcome to ${BRAND}: your ${label} pending liquor license leads`
     : `${BRAND} weekly digest: ${label} pending liquor license leads (${today})`;
   const intro = opts.kind === "welcome"
-    ? `Thanks for subscribing to ${BRAND}. Attached is the latest list of pending Texas applications for ${label}.`
-    : `Attached is today's refreshed list of pending Texas applications for ${label}.`;
+    ? `Thanks for subscribing to ${BRAND}. Attached is the latest list of pending Texas liquor license applications for ${label}.`
+    : `Attached is today's refreshed list of pending Texas liquor license applications for ${label}.`;
   const html = `<div style="font-family:Arial,sans-serif;color:#14213d;line-height:1.5">
 <p>${escapeHtml(intro)}</p>
 <p><strong>${opts.count}</strong> pending applications are included in the attached CSV, newest filings first.</p>
@@ -409,7 +409,7 @@ export const PLAN_AMOUNTS: Record<number, { plan: PlanKind; billing: BillingInte
 export const LIBRARY_PRICE_IDS: string[] = ["price_1Uq4mxELQRSdKeB6UEGdPiSb", "price_1Uq4myELQRSdKeB6cK0T1eKN", "price_1Uq5GlELQRSdKeB6smkKgggM", "price_1Uq5GpELQRSdKeB6ORRhcQfW", "price_1Uq5GuELQRSdKeB6FYXEdbWB", "price_1Uq5GyELQRSdKeB6oxDS74FX", "price_1Uq5H4ELQRSdKeB6bCoQdVny", "price_1Uq5H9ELQRSdKeB6GepVVBkg", "price_1UqF1lELQRSdKeB6ZjXGXr8Q", "price_1UqF1mELQRSdKeB6uuWRIc5g", "price_1UqF1oELQRSdKeB6yFllUay2", "price_1UqF1oELQRSdKeB6SaNUKqQv", "price_1UqF1pELQRSdKeB6IE8JlBY8", "price_1UqF1qELQRSdKeB6Gp0MYsoX", "price_1UqF1rELQRSdKeB6VFCGfm2x"]; // + v2 $49-$149 // legacy state $149, national $297, then legacy state-band library $297/$249/$199/$149/$99/$79
 export const LIBRARY_AMOUNTS = [4900, 5900, 6900, 7900, 8900, 9900, 14900, 19900, 24900, 29700];
 
-// Legacy enrichment price detection (existing test subscription only; no longer sold):
+// Contact Enrichment add-on: monthly +$50 state / +$100 national;
 // annual +$600/yr state / +$1,200/yr national (same per-month rate).
 export const ENRICHMENT_PRICE_IDS: string[] = [
   "price_1UqF1kELQRSdKeB6xqNtkY8t", "price_1UqF1lELQRSdKeB6GCT6acRz", // v2 state monthly $19.99, annual $119.88
