@@ -1,10 +1,10 @@
 // GET /api/sample-csv?state=TX|CA|...|ALL[&enriched=1]
 // Every sample carries the Est. Project Budget band columns (estimated
 // planning band from venue/permit type, not a disclosed budget — same
-// deterministic model as the enriched subscriber file).
-// enriched=1 adds the Contact Enrichment columns populated on EVERY row with
+// deterministic model as the subscriber file).
+// enriched=1 adds the included contact columns populated on EVERY row with
 // illustrative example contacts (fictional names, 555 numbers, example.com
-// emails) showing the format; real enriched files carry researched contacts.
+// emails) showing the format; real files carry best-known contacts where available.
 // Free, REDACTED sample CSV download built only from the public redacted summary
 // (dist/data/states-summary.json): masked business names, no street addresses, ZIPs,
 // phones, or record IDs. Includes the same three one-click lookup columns as the
@@ -58,7 +58,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (!res.ok) return new Response("Sample data unavailable.", { status: 503 });
   const summary: any = await res.json();
 
-  const enriched = ["1", "true", "yes"].includes((url.searchParams.get("enriched") || "").toLowerCase());
+  const enriched = true; // contact columns included for everyone; legacy enriched param ignored
   const ENRICHMENT_HEADER = ["Best Contact", "Contact Role", "Contact Phone", "Contact Email", "Contact Confidence", "Contact Evidence"];
   const cohortOf = (date: unknown) => {
     const d = String(date || "").slice(0, 10);
@@ -70,7 +70,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const header = ["State", "Date", "First Seen", "New Cohort", "Business (masked)", "Permit Type", "City", "County / Area", "Status", "Street Address",
     "google_search_url", "google_maps_url", "entity_lookup_url", ...BUDGET_HEADER, ...(enriched ? ENRICHMENT_HEADER : [])];
   const lines = [header.map(cell).join(",")];
-  // Illustrative example contacts for the enriched sample: fictional people in
+  // Illustrative example contacts for the sample: fictional people in
   // realistic format, varied by row (some phone-only, some email-only, as in
   // real files). Deterministic so the sample is stable between downloads.
   const EX_NAMES = ["Jane Doe", "John Smith", "Alex Rivera", "Maria Garcia", "David Kim", "Sarah Johnson", "Michael Brown", "Emily Davis", "James Wilson", "Lisa Anderson", "Robert Taylor", "Anna Martinez", "Chris Thompson", "Karen White", "Daniel Harris", "Laura Clark", "Kevin Lewis", "Megan Walker", "Brian Hall", "Rachel Young"];
@@ -127,7 +127,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   return new Response(lines.join("\r\n") + "\r\n", {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="liquor-permit-leads-' + (enriched ? "enriched-" : "") + 'sample-' + tag + '.csv"',
+      "Content-Disposition": 'attachment; filename="liquor-permit-leads-sample-' + tag + '.csv"',
       "Cache-Control": "public, max-age=300",
       "X-Robots-Tag": "noindex",
     },
